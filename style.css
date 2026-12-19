@@ -24,7 +24,7 @@
             box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
         }
         /* Única camada que rola de fato — tudo entre o cabeçalho e a barra de abas fixa embaixo */
-        .app-scroll { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+        .app-scroll { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; container-type: size; /* permite usar 100cqh = altura exata da área rolável (ver .table-wrapper) */ }
         header { flex-shrink: 0; position: relative; text-align: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(30,41,59,0.6); }
         .btn-add-fab {
             position: absolute; top: 0; right: 0;
@@ -177,6 +177,7 @@
         .totais-card { background-color: rgba(7,13,30,0.9); border: 1px solid rgba(30,41,59,0.8); padding: 10px; border-radius: 10px; text-align: center; }
         .totais-card p:first-child { font-size: 9px; text-transform: uppercase; color: #94a3b8; font-weight: 600; }
         .totais-card p:last-child { font-size: 16px; font-weight: 800; margin-top: 3px; font-family: monospace; }
+        .totais-card-info { border-style: dashed; border-color: rgba(251,191,36,0.4); }
         .totais-card-geral { grid-column: span 2; border-color: rgba(52,211,153,0.5); background: linear-gradient(to bottom, rgba(7,13,30,0.9), rgba(2,44,34,0.4)); box-shadow: 0 0 12px rgba(52,211,153,0.1); padding: 12px; }
         .totais-card-geral p:last-child { font-size: 22px; }
 
@@ -213,6 +214,13 @@
         .wl-variacao { font-size: 12px; font-weight: 700; margin-top: 2px; }
         .wl-ts { font-size: 9px; font-weight: 600; color: #475569; margin-top: 3px; letter-spacing: 0.2px; }
         .wl-del { background: none; border: none; color: #f87171; font-size: 17px; margin-left: 10px; cursor: pointer; padding: 4px; }
+        /* Reordenar: ▲▼ empilhados à ESQUERDA (longe do ✕ de apagar, para não tocar no errado) */
+        .wl-ordem { display: flex; flex-direction: column; gap: 3px; margin-right: 10px; flex-shrink: 0; }
+        .wl-mover { width: 34px; height: 24px; padding: 0; border-radius: 7px; background: rgba(30,41,59,0.9); border: 1px solid rgba(51,65,85,0.9); color: #94a3b8; font-size: 10px; line-height: 1; cursor: pointer; -webkit-appearance: none; appearance: none; }
+        .wl-mover:active { background: rgba(6,182,212,0.25); border-color: #06b6d4; color: #67e8f9; transform: scale(0.94); }
+        .wl-mover:disabled { opacity: 0.25; pointer-events: none; }
+        @keyframes wlFlash { from { background-color: rgba(6,182,212,0.28); } to { background-color: transparent; } }
+        .wl-row.wl-movido { animation: wlFlash 0.8s ease-out; }
 
         /* CARTÕES DE CATEGORIA (aba Carteira) */
         .cat-card { border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; width: 100%; border: 1px solid rgba(255,255,255,0.08); }
@@ -221,7 +229,7 @@
         .cat-card-sub { font-size: 9.5px; color: rgba(255,255,255,0.5); margin-top: 3px; line-height: 1.3; }
         .cat-card-lucro { font-size: 16px; font-weight: 800; margin-top: 8px; font-family: monospace; }
         .cat-card-acoes { background: linear-gradient(135deg, rgba(52,211,153,0.20), rgba(10,18,40,0.94)); border-color: rgba(52,211,153,0.35); }
-        .cat-card-opcoes { background: linear-gradient(135deg, rgba(251,191,36,0.20), rgba(10,18,40,0.94)); border-color: rgba(251,191,36,0.35); }
+        .cat-card-opcoes { background: linear-gradient(135deg, rgba(251,191,36,0.20), rgba(10,18,40,0.94)); border-color: rgba(251,191,36,0.35); border-style: dashed; }
         .cat-card-rf { background: linear-gradient(135deg, rgba(56,189,248,0.20), rgba(10,18,40,0.94)); border-color: rgba(56,189,248,0.35); }
         .cat-card-geral { background: linear-gradient(135deg, rgba(167,139,250,0.22), rgba(10,18,40,0.94)); border-color: rgba(167,139,250,0.4); margin-top: 2px; margin-bottom: 16px; }
         .cat-card-tudojunto { background: linear-gradient(135deg, rgba(45,212,191,0.24), rgba(10,18,40,0.94)); border-color: rgba(45,212,191,0.45); margin-bottom: 16px; }
@@ -230,9 +238,13 @@
         /* TABELA */
         .table-container { background-color: rgba(10,18,40,0.94); border: 1px solid rgba(30,41,59,0.8); border-radius: 10px; overflow: hidden; width: 100%; }
         .table-header { padding: 8px 10px; background-color: #0d1527; border-bottom: 1px solid rgba(30,41,59,0.8); display: flex; justify-content: space-between; align-items: center; }
-        .table-wrapper { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
+        /* A tabela rola POR DENTRO (horizontal e vertical) para o cabeçalho poder ficar fixo (sticky).
+           Altura máxima = área rolável inteira menos a barra "Histórico/badge" (~40px).
+           1ª linha: valor de reserva para navegadores sem unidades cqh; 2ª: o valor exato. */
+        .table-wrapper { overflow: auto; width: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; max-height: calc(100dvh - 330px); }
+        @supports (height: 1cqh) { .table-wrapper { max-height: calc(100cqh - 42px); } }
         table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; font-family: monospace; min-width: 730px; }
-        th { background-color: #070d1e; padding: 8px; color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 9px; }
+        th { background-color: #070d1e; padding: 8px; color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 9px; position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 0 rgba(30,41,59,0.9); }
         td { padding: 8px; border-bottom: 1px solid rgba(30,41,59,0.6); color: #e2e8f0; }
         .badge { padding: 3px 6px; border-radius: 6px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block; }
         .badge-put { background-color: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.55); }
@@ -264,7 +276,9 @@
             html, body { height: auto !important; overflow: visible !important; }
             body { background: white !important; color: black !important; padding: 0 !important; }
             .app-frame { height: auto !important; overflow: visible !important; border: none !important; box-shadow: none !important; background: transparent !important; }
-            .app-scroll { overflow: visible !important; }
+            .app-scroll { overflow: visible !important; container-type: normal !important; }
+            .table-wrapper { overflow: visible !important; max-height: none !important; }
+            th { position: static !important; box-shadow: none !important; }
             header, .tabs-nav, .btn-instrumento-container, .ticker-preco, .backup-container, .widgets-grid, .totais-container, footer, .col-acao, .clear-btn { display: none !important; }
             .section-card { background: transparent !important; border: none !important; padding: 0 !important; }
             #zonaTabelaImpressao { border: none !important; background: transparent !important; }
