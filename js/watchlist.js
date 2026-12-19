@@ -3,6 +3,10 @@
     // ===== WATCHLIST =====
     let watchlist = JSON.parse(localStorage.getItem('agenda_watchlist')) || [];
     let watchlistLoop = null;
+    // Último resultado conhecido de cada ticker (objeto de preço, ou null = "sem dados").
+    // Serve para redesenhar a lista na hora (ao reordenar ou a cada refresh) sem voltar
+    // ao "A carregar..." enquanto a cotação nova não chega.
+    let wlCache = {};
 
     function persistirWatchlist() {
         localStorage.setItem('agenda_watchlist', JSON.stringify(watchlist));
@@ -38,13 +42,34 @@
 
     function removerTickerWatchlist(ticker) {
         watchlist = watchlist.filter(t => t !== ticker);
+        delete wlCache[ticker];
         persistirWatchlist();
-        renderizarWatchlist();
+        desenharWatchlist(); // não precisa buscar preços de novo só por apagar uma linha
+    }
+
+    // Sobe (delta = -1) ou desce (delta = +1) um ticker na lista. A ordem fica gravada
+    // (localStorage) e já vai no backup, porque o backup guarda o array `watchlist` inteiro.
+    function moverTickerWatchlist(ticker, delta) {
+        const i = watchlist.indexOf(ticker);
+        const j = i + delta;
+        if (i === -1 || j < 0 || j >= watchlist.length) return;
+        [watchlist[i], watchlist[j]] = [watchlist[j], watchlist[i]];
+        persistirWatchlist();
+        desenharWatchlist();
+        // Pisca a linha que mexeu, para o olho conseguir acompanhar para onde ela foi.
+        const el = document.getElementById('wlLinha_' + ticker);
+        if (el) {
+            el.classList.add('wl-movido');
+            setTimeout(() => el.classList.remove('wl-movido'), 900);
+        }
     }
 
     function linhaWatchlistHTML(ticker, dados) {
         const cor = corAvatarTicker(ticker);
         const letra = ticker.charAt(0);
+        const pos = watchlist.indexOf(ticker);
+        const ehPrimeiro = pos <= 0;
+        const ehUltimo = pos === watchlist.length - 1;
         let precoHtml, variacaoHtml = '', selo = '';
 
         if (dados === undefined) {
@@ -62,6 +87,10 @@
 
         return `
             <div class="wl-row" id="wlLinha_${ticker}">
+                <div class="wl-ordem">
+                    <button class="wl-mover" aria-label="Subir ${ticker}" onclick="moverTickerWatchlist('${ticker}', -1)" ${ehPrimeiro ? 'disabled' : ''}>▲</button>
+                    <button class="wl-mover" aria-label="Descer ${ticker}" onclick="moverTickerWatchlist('${ticker}', 1)" ${ehUltimo ? 'disabled' : ''}>▼</button>
+                </div>
                 <div class="wl-avatar" style="background-color:${cor};">${letra}</div>
                 <div class="wl-info">
                     <div class="wl-ticker">${ticker}</div>
@@ -76,7 +105,9 @@
             </div>`;
     }
 
-    async function renderizarWatchlist() {
+    // Desenha a lista inteira a partir da ordem atual + último preço conhecido (cache).
+    // Tickers ainda sem cache aparecem como "A carregar...". Não faz nenhum pedido de rede.
+    function desenharWatchlist() {
         const container = document.getElementById('watchlistContainer');
         if (!container) return;
 
@@ -84,15 +115,24 @@
             container.innerHTML = '<div class="rf-empty">Nenhum ativo na watchlist. Adicione um ticker acima.</div>';
             return;
         }
+        container.innerHTML = watchlist.map(t => linhaWatchlistHTML(t, wlCache[t])).join('');
+    }
 
-        // Mostra a lista já com "a carregar", depois vai preenchendo linha a linha
-        container.innerHTML = watchlist.map(t => linhaWatchlistHTML(t, undefined)).join('');
+    async function renderizarWatchlist() {
+        const container = document.getElementById('watchlistContainer');
+        if (!container) return;
+
+        // Mostra a lista já com o último preço conhecido (ou "a carregar"), depois vai atualizando linha a linha
+        desenharWatchlist();
+        if (watchlist.length === 0) return;
 
         // Todos os pedidos disparados ao mesmo tempo (antes era um ticker de cada vez em fila,
         // por isso a fila inteira ficava presa em "A carregar..." se um deles fosse lento).
         // Cada linha atualiza-se sozinha assim que o SEU preço chega, sem esperar pelas outras.
         watchlist.forEach(async (ticker) => {
             const dados = await buscarPrecoYahoo(ticker);
+            if (!watchlist.includes(ticker)) return; // apagado enquanto a cotação vinha a caminho
+            wlCache[ticker] = dados;
             const el = document.getElementById('wlLinha_' + ticker);
             if (el) el.outerHTML = linhaWatchlistHTML(ticker, dados);
         });

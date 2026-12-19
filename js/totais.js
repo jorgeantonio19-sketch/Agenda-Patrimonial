@@ -1,20 +1,37 @@
 // totais.js — cartões de categoria, cash Tastytrade e totais consolidados
 
     // ===== CARTÕES DE CATEGORIA (aba Carteira) =====
-    let ultimoValorAplicado = 0, ultimoValorRetido = 0;
+    let ultimoValorAplicado = 0;
+    // Já não é usado: as opções agora são só informativas e não entram em nenhuma soma.
+    // A variável continua declarada só por compatibilidade com outros módulos.
+    let ultimoValorRetido = 0;
+    let ultimoGanhoOpcoes = 0;   // ganho acumulado LÍQUIDO das opções (USD) — só informativo
     let ultimoCapitalRF = 0, ultimoJurosRF = 0;
+    let totaisProntos = false;   // vira true após a 1ª cotação das ações (evita mostrar um Valor Geral parcial)
+
+    // Ganho/prejuízo com sinal explícito ("+$12.00" / "-$3.50"), na moeda de exibição escolhida.
+    function formatarGanhoUSD(valor) {
+        return (valor >= 0 ? '+' : '-') + formatarMoeda(Math.abs(valor), 'USD');
+    }
 
     function atualizarCategoriasCarteira() {
         const elA = document.getElementById('catAcoesValor');
         if (!elA) return; // secção ainda não está no DOM
 
+        // Renda fixa convertida para USD (para somar com as ações antes de formatar na moeda escolhida).
+        const capitalRFemUSD = taxasCambio.EURUSD ? (ultimoCapitalRF * taxasCambio.EURUSD) : ultimoCapitalRF;
+
         document.getElementById('catAcoesValor').textContent = formatarMoeda(ultimoValorAplicado, 'USD');
-        document.getElementById('catOpcoesValor').textContent = formatarMoeda(ultimoValorRetido, 'USD');
+
+        // Opções: só informativo (ganho acumulado). Não entra em nenhuma soma do património.
+        const elOpcoes = document.getElementById('catOpcoesValor');
+        elOpcoes.textContent = formatarGanhoUSD(ultimoGanhoOpcoes);
+        elOpcoes.style.color = ultimoGanhoOpcoes >= 0 ? '' : '#f87171';
+
         document.getElementById('catRendaFixaValor').textContent = fmtEUR(ultimoCapitalRF);
 
-        // Total geral: soma tudo em USD (renda fixa convertida) antes de formatar na moeda escolhida.
-        const capitalRFemUSD = taxasCambio.EURUSD ? (ultimoCapitalRF * taxasCambio.EURUSD) : ultimoCapitalRF;
-        const totalAlocado = ultimoValorAplicado + ultimoValorRetido + capitalRFemUSD;
+        // Total geral alocado = Ações + Renda Fixa (as opções ficam de fora de propósito).
+        const totalAlocado = ultimoValorAplicado + capitalRFemUSD;
         document.getElementById('catGeralAlocado').textContent = formatarMoeda(totalAlocado, 'USD');
 
         const lucroEl = document.getElementById('catGeralLucro');
@@ -22,13 +39,22 @@
         lucroEl.textContent = sinal + fmtEUR(ultimoJurosRF);
         lucroEl.style.color = ultimoJurosRF >= 0 ? '#34d399' : '#f87171';
 
+        // Valor Geral (Património Líquido) = Ações + Cash Tastytrade + Renda Fixa.
+        // Calculado aqui (e não só em calcularTotaisConsolidados) para acompanhar também
+        // as mudanças de Renda Fixa, que chegam fora do ciclo de 1 minuto dos totais.
+        const elGeral = document.getElementById('totalValorGeral');
+        if (elGeral && totaisProntos) {
+            const valorGeral = ultimoValorAplicado + obterCashTastytrade() + capitalRFemUSD;
+            elGeral.innerText = formatarMoeda(valorGeral, 'USD');
+        }
+
         atualizarTudoJunto();
         if (typeof desenharPizza === 'function') desenharPizza();
     }
 
     // ===== TUDO JUNTO (Cash + Ações + Renda Fixa, convertido para $/€/R$ com câmbio real) =====
-    // Opções fica de fora de propósito: é garantia retida já contabilizada dentro do Cash/margem
-    // da conta — somar também contaria o mesmo dinheiro duas vezes.
+    // Opções fica de fora de propósito: é só informativo (ganho acumulado) e a garantia retida
+    // já está contabilizada dentro do Cash/margem da conta.
     async function atualizarTudoJunto() {
         const el = document.getElementById('tjValorUSD');
         if (!el) return; // secção ainda não está no DOM
@@ -82,22 +108,16 @@
     // ===== TOTAIS CONSOLIDADOS (IBKR + TASTYTRADE) =====
     async function calcularTotaisConsolidados() {
         const elAplicado = document.getElementById('totalValorAplicado');
-        const elRetido = document.getElementById('totalValorRetido');
+        const elGanho = document.getElementById('totalGanhoOpcoes');
         const elGeral = document.getElementById('totalValorGeral');
         const elAtualizado = document.getElementById('totaisUltimaAtualizacao');
-        const elPremioHistorico = document.getElementById('totalPremioHistorico');
-        if (!elAplicado || !elRetido || !elGeral) return;
+        if (!elAplicado || !elGanho || !elGeral) return;
 
-        // Ações e Opções pedidas todas ao mesmo tempo (antes eram uma a uma, em fila —
-        // com 7 posições isso podia significar 7x o tempo de espera de um único pedido).
-        // Opções vendidas agora vêm de calcularOpcoesVendidas() (agenda.js) — derivadas
-        // do Histórico, não mais da lista manual POSICOES_CONSOLIDADAS (removida).
+        // Só as ações precisam de cotação. As opções são apenas informativas: o ganho
+        // acumulado sai direto do Histórico, sem pedir nenhum preço de opção à Yahoo
+        // (menos pedidos a cada minuto). Posições vindas de calcularAcoesDetidas() (agenda.js).
         const acoesAtuais = calcularAcoesDetidas();
-        const opcoesAtuais = calcularOpcoesVendidas();
-        const [resultadosAcoes, resultadosOpcoes] = await Promise.all([
-            Promise.all(acoesAtuais.map(pos => buscarPrecoYahoo(pos.ticker))),
-            Promise.all(opcoesAtuais.map(pos => buscarPrecoOpcaoYahoo(pos)))
-        ]);
+        const resultadosAcoes = await Promise.all(acoesAtuais.map(pos => buscarPrecoYahoo(pos.ticker)));
 
         // Valor Aplicado (Ações): quantidade x preço atual
         let valorAplicado = 0;
@@ -108,43 +128,25 @@
             else falhaAcao = true;
         });
 
-        // Valor Retido (Opções): preço atual de recompra x contratos x 100
-        let valorRetido = 0;
-        let valorRetidoPorTicker = {};
-        let falhaOpcao = false;
-        opcoesAtuais.forEach((pos, i) => {
-            const dados = resultadosOpcoes[i];
-            if (dados && dados.preco !== null && dados.preco !== undefined) {
-                const valor = dados.preco * pos.contratos * 100;
-                valorRetido += valor;
-                valorRetidoPorTicker[pos.ticker] = (valorRetidoPorTicker[pos.ticker] || 0) + valor;
-            } else falhaOpcao = true;
-        });
-
-        const valorGeral = valorAplicado - valorRetido + obterCashTastytrade();
-
         elAplicado.innerText = formatarMoeda(valorAplicado, 'USD');
-        elRetido.innerText = formatarMoeda(valorRetido, 'USD');
-        elGeral.innerText = formatarMoeda(valorGeral, 'USD');
 
-        // Prémio Total Recebido (Histórico): TODAS as vendas de CALL/PUT já registadas,
-        // abertas ou já fechadas/expiradas — não é a mesma conta de "Valor Retido" acima
-        // (que é só exposição das posições ainda em aberto, ao preço de recompra atual).
-        if (elPremioHistorico) {
-            const premioHistorico = calcularPremioTotalOpcoes();
-            elPremioHistorico.innerText = formatarMoeda(premioHistorico, 'USD');
-        }
+        // Opções · Ganho Acumulado (líquido): prémios recebidos nas vendas de CALL/PUT
+        // menos o que foi pago nas recompras (Prémio de Fechamento). Só informativo —
+        // não soma nem subtrai do Valor Geral.
+        const ganhoOpcoes = calcularGanhoAcumuladoOpcoes();
+        elGanho.innerText = formatarGanhoUSD(ganhoOpcoes);
+        elGanho.style.color = ganhoOpcoes >= 0 ? '#fbbf24' : '#f87171';
 
         if (elAtualizado) {
             const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
-            let aviso = '';
-            if (falhaAcao || falhaOpcao) aviso = ' · ⚠️ Algum preço usou o último valor conhecido';
+            const aviso = falhaAcao ? ' · ⚠️ Algum preço usou o último valor conhecido' : '';
             elAtualizado.innerText = `Atualizado às ${hora}${aviso}`;
         }
 
         ultimoValorAplicado = valorAplicado;
-        ultimoValorRetido = valorRetido;
-        ultimoValorRetidoPorTicker = valorRetidoPorTicker;
+        ultimoGanhoOpcoes = ganhoOpcoes;
+        totaisProntos = true;
+        // Atualiza os cartões de categoria, o Valor Geral (Ações + Cash + Renda Fixa), o Tudo Junto e a pizza.
         if (typeof atualizarCategoriasCarteira === 'function') atualizarCategoriasCarteira();
     }
 

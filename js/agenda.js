@@ -320,6 +320,8 @@
 
     // ===== OPÇÕES VENDIDAS EM ABERTO — derivadas automaticamente do Histórico =====
     // Substitui a antiga lista manual POSICOES_CONSOLIDADAS.opcoesVendidas (estado.js).
+    // (Hoje nenhum cartão/gráfico usa esta lista — as opções passaram a ser só informativas.
+    // Fica disponível para futuras telas, ex: lista de posições abertas.)
     // Considera "aberta" uma venda de opção que: ainda não tem prémio de fechamento
     // registado (não foi recomprada/rolada) E ainda não passou da data de exercício.
     // Roda de novo sempre que chamada — nunca fica desatualizada quando um item é
@@ -344,16 +346,24 @@
             }));
     }
 
-    // ===== PRÉMIO TOTAL RECEBIDO — TODO o histórico de vendas de CALL/PUT =====
-    // Diferente de calcularOpcoesVendidas() (só posições ainda abertas, usada pro gráfico
-    // e pro "Valor Retido"), esta soma TODA venda de opção já registada, aberta, fechada
-    // ou expirada — é "quanto já foi ganho em prémio", não "quanto está em risco agora".
-    // Cada operação já grava o valor em módulo (Math.abs), convertido pra USD conforme a
-    // moeda da própria operação (op.moeda), pra não misturar BRL/EUR com USD na soma.
-    function calcularPremioTotalOpcoes() {
+    // ===== GANHO ACUMULADO (LÍQUIDO) DAS OPÇÕES — TODO o histórico de vendas de CALL/PUT =====
+    // Soma TODA venda de opção já registada (aberta, fechada ou expirada):
+    //     prémio recebido  −  prémio pago na recompra (campo "Prémio no Fechamento", se houver)
+    // É a mesma conta da coluna P&L do Histórico (ver gerarCelulaPnL), só que somada de tudo.
+    // Opções ainda abertas ou expiradas sem recompra contam o prémio inteiro; rolagens descontam
+    // o que custou fechar a anterior. O resultado pode ser negativo (rolagem feita com prejuízo).
+    // Só informativo: não entra em nenhuma soma do património.
+    // Cada operação é convertida pra USD conforme a sua própria moeda (op.moeda), pra não
+    // misturar BRL/EUR com USD.
+    function calcularGanhoAcumuladoOpcoes() {
         return agenda
             .filter(op => op.instrumento === 'OPCAO' && op.direcao === 'VENDA')
-            .reduce((total, op) => total + converterParaUSD(Math.abs(op.valorEfeito), op.moeda || 'USD'), 0);
+            .reduce((total, op) => {
+                const recebido = Math.abs(op.valorEfeito);
+                const temFechamento = op.premioFechamento !== null && op.premioFechamento !== undefined && !isNaN(op.premioFechamento);
+                const recompra = temFechamento ? op.premioFechamento : 0;
+                return total + converterParaUSD(recebido - recompra, op.moeda || 'USD');
+            }, 0);
     }
 
     // ===== PROCESSAR AGENDA =====

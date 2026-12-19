@@ -25,15 +25,11 @@
         let dados = [];
 
         if (modoPizza === 'quantidade') {
-            // Fatia por ticker, somando ações detidas + equivalente de opções vendidas
-            // (cada contrato controla 100 ações — é o que dá a tickers só-opções, como
-            // a Ford, uma fatia própria em vez de sumirem do gráfico).
+            // Fatia por ticker, só com as ações detidas. As opções não entram: são apenas
+            // informativas (ganho acumulado) e não fazem parte do património.
             const porTicker = {};
             calcularAcoesDetidas().forEach(pos => {
                 if (pos.qtd > 0) porTicker[pos.ticker] = (porTicker[pos.ticker] || 0) + pos.qtd;
-            });
-            calcularOpcoesVendidas().forEach(pos => {
-                porTicker[pos.ticker] = (porTicker[pos.ticker] || 0) + (pos.contratos * 100);
             });
             Object.keys(porTicker).forEach(ticker => {
                 if (porTicker[ticker] > 0) dados.push({ nome: ticker, valor: porTicker[ticker] });
@@ -41,9 +37,8 @@
             if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
 
         } else if (modoPizza === 'dinheiro') {
-            // Fatia por ticker: valor de mercado das ações (preço em cache × quantidade)
-            // + valor retido nas opções vendidas desse mesmo ticker (já calculado em
-            // totais.js). Renda Fixa entra como fatia única separada.
+            // Fatia por ticker: valor de mercado das ações (preço em cache × quantidade).
+            // As opções não entram (só informativas). Renda Fixa entra como fatia única separada.
             const porTicker = {};
             calcularAcoesDetidas().forEach(pos => {
                 const dp = cachePrecos[pos.ticker];
@@ -52,18 +47,14 @@
                     if (valor > 0) porTicker[pos.ticker] = (porTicker[pos.ticker] || 0) + valor;
                 }
             });
-            Object.keys(ultimoValorRetidoPorTicker || {}).forEach(ticker => {
-                const valor = ultimoValorRetidoPorTicker[ticker];
-                if (valor) porTicker[ticker] = (porTicker[ticker] || 0) + valor;
-            });
             Object.keys(porTicker).forEach(ticker => {
                 if (porTicker[ticker] > 0) dados.push({ nome: ticker, valor: porTicker[ticker] });
             });
             if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
 
         } else if (modoPizza === 'tipo') {
-            // Só 2 fatias: Renda Variável (Ações + Opções) vs Renda Fixa
-            const rendaVariavel = (ultimoValorAplicado || 0) + (ultimoValorRetido || 0);
+            // Só 2 fatias: Renda Variável (Ações) vs Renda Fixa
+            const rendaVariavel = ultimoValorAplicado || 0;
             if (rendaVariavel > 0) dados.push({ nome: 'Renda Variável', valor: rendaVariavel });
             if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
         }
