@@ -15,7 +15,6 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<body>
 <div class="app-frame">
     <header>
         <button type="button" class="btn-add-fab" onclick="abrirModalRegisto()" aria-label="Novo registo">+</button>
@@ -354,16 +353,12 @@
                         <p>Valor Aplicado (Ações)</p>
                         <p id="totalValorAplicado" style="color: #34d399;">A calcular...</p>
                     </div>
-                    <div class="totais-card">
-                        <p>Valor Retido (Opções)</p>
-                        <p id="totalValorRetido" style="color: #fbbf24;">A calcular...</p>
-                    </div>
-                    <div class="totais-card">
-                        <p>Prémio Total Recebido (Histórico)</p>
-                        <p id="totalPremioHistorico" style="color: #fbbf24;">A calcular...</p>
+                    <div class="totais-card totais-card-info">
+                        <p>Opções · Ganho Acumulado</p>
+                        <p id="totalGanhoOpcoes" style="color: #fbbf24;">A calcular...</p>
                     </div>
                     <div class="totais-card totais-card-geral">
-                        <p style="color: #34d399 !important;">Valor Geral (Patrimônio Líquido)</p>
+                        <p style="color: #34d399 !important;">Valor Geral (Patrimônio Líquido) · Ações + Cash + Renda Fixa</p>
                         <p id="totalValorGeral" style="color: #34d399;">A calcular...</p>
                     </div>
                 </div>
@@ -396,8 +391,9 @@
                 <div class="cat-card-valor" id="catAcoesValor">$0.00</div>
             </div>
             <div class="cat-card cat-card-opcoes">
-                <div class="cat-card-titulo">🎲 Opções</div>
+                <div class="cat-card-titulo">🎲 Opções · Ganho Acumulado</div>
                 <div class="cat-card-valor" id="catOpcoesValor">$0.00</div>
+                <div class="cat-card-sub">Prémios recebidos − recompras · só informativo, não entra no património</div>
             </div>
             <div class="cat-card cat-card-rf">
                 <div class="cat-card-titulo">💰 Renda Fixa</div>
@@ -407,7 +403,7 @@
             <div class="cat-card cat-card-geral">
                 <div class="cat-card-titulo">📦 Total Geral Alocado</div>
                 <div class="cat-card-valor" id="catGeralAlocado">$0.00</div>
-                <div class="cat-card-sub">Ações + Opções + Renda Fixa · sem conversão cambial ($/€)</div>
+                <div class="cat-card-sub">Ações + Renda Fixa · as opções ficam de fora (só informativas)</div>
                 <div class="cat-card-lucro" id="catGeralLucro">+€0,00</div>
                 <div class="cat-card-sub">Lucro/Prejuízo — juros da Renda Fixa (Ações/Opções ainda sem custo de compra registado)</div>
             </div>

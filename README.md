@@ -75,20 +75,23 @@ agenda-patrimonial/
    opções e deteção do estado do mercado (NYSE/NASDAQ aberto/fechado).
 6. **totais.js** — cartões de categoria na aba Carteira (Ações, Opções,
    Renda Fixa, "Tudo Junto"), saldo manual da Tastytrade e cálculo dos
-   totais consolidados (IBKR + Tastytrade), incluindo o card "Prémio Total
-   Recebido (Histórico)" (ver `calcularPremioTotalOpcoes()` em `agenda.js`).
+   totais consolidados (IBKR + Tastytrade). As opções são **só informativas**:
+   o card "Opções · Ganho Acumulado" mostra o ganho líquido do Histórico (ver
+   `calcularGanhoAcumuladoOpcoes()` em `agenda.js`) e não entra em nenhuma
+   soma. O Valor Geral = Ações + Cash + Renda Fixa.
 7. **agenda.js** — núcleo da app: formulário de nova operação (instrumento,
    direção, campos dinâmicos), gravar/editar/excluir, filtros do histórico,
    cálculo de P&L, dias até expiração e o processamento geral da agenda.
    Inclui `calcularAcoesDetidas()` e `calcularOpcoesVendidas()` — derivam
    automaticamente do Histórico as posições reais de ações e as opções
-   vendidas ainda em aberto, usadas pelo gráfico (`grafico.js`) e pelos
-   totais (`totais.js`). Inclui também `calcularPremioTotalOpcoes()` — soma
-   TODO o histórico de vendas de CALL/PUT (abertas, fechadas ou expiradas),
-   usada só pelo card "Prémio Total Recebido" em `totais.js` (métrica
-   diferente de `calcularOpcoesVendidas()`, que é só exposição em aberto).
+   vendidas ainda em aberto (desde 19/12/2026 nenhum cartão/gráfico usa a
+   lista de opções abertas — fica disponível para futuras telas). Inclui também
+   `calcularGanhoAcumuladoOpcoes()` — soma TODO o histórico de vendas de
+   CALL/PUT (abertas, fechadas ou expiradas): prémio recebido menos o prémio
+   pago no fechamento (recompra), igual à coluna P&L do Histórico. Usada só
+   pelo card "Opções · Ganho Acumulado" em `totais.js`.
 8. **grafico.js** — gráfico de pizza da composição da carteira (aba
-   Carteira).
+   Carteira). Só ações e Renda Fixa; as opções não entram.
 9. **backup.js** — exportar CSV, exportar/copiar backup em texto, importar
    backup, imprimir histórico, limpar todos os dados e restaurar backup
    automático de segurança.
@@ -369,3 +372,34 @@ que eu identifico o módulo certo a mexer.
   documentado neste README nem estava na árvore de pastas — adicionado
   agora, mas o conteúdo exato do ficheiro (funções que expõe) ainda precisa
   ser confirmado numa próxima conversa.
+
+### 2026-12-19 — Opções informativas, título fixo no Histórico e reordenar a Watch
+- **Opções só informativas**: o card "Valor Retido (Opções)" e o card "Prémio
+  Total Recebido (Histórico)" foram fundidos num só, **"Opções · Ganho
+  Acumulado"** (borda tracejada = informativo), que mostra o ganho **líquido**:
+  prémios recebidos nas vendas de CALL/PUT − prémio pago no fechamento
+  (recompra/rolagem). Pode ficar negativo. Mesma conta da coluna P&L do
+  Histórico, somada de tudo.
+  - `js/agenda.js`: `calcularPremioTotalOpcoes()` virou
+    `calcularGanhoAcumuladoOpcoes()` (agora desconta `premioFechamento`).
+  - `js/totais.js`: reescrito. **Valor Geral = Ações + Cash + Renda Fixa**
+    (antes era Ações − Retido + Cash, sem Renda Fixa). **Total Geral Alocado =
+    Ações + Renda Fixa** (opções fora). Passou a diferir do "Tudo Junto" só
+    pelo Cash. A app **deixou de pedir preços de opções** à Yahoo a cada minuto.
+    O Valor Geral agora também acompanha mudanças na Renda Fixa na hora.
+    `ultimoValorRetido` continua declarado mas já não é usado.
+  - `js/grafico.js`: as opções saem dos 3 modos da pizza (Quantidade, Dinheiro,
+    Var. vs Fixa).
+  - `index.html`: cards ajustados, ids `totalValorRetido` e
+    `totalPremioHistorico` substituídos por `totalGanhoOpcoes`; removido o
+    `<body>` duplicado.
+- **Título fixo no Histórico** (`style.css`): a tabela rola por dentro
+  (`.table-wrapper` com `max-height`) e o `thead` fica `sticky`. A altura vem de
+  `100cqh` — o `.app-scroll` virou `container-type: size`; navegadores sem
+  `cqh` usam uma altura de reserva. Na impressão tudo isso é desligado.
+- **Reordenar a Watch** (`js/watchlist.js`, `style.css`): botões ▲▼ à esquerda de
+  cada linha. A ordem fica no localStorage e no backup (o backup já guardava o
+  array inteiro). Novo `wlCache` guarda o último preço de cada ticker: mover ou
+  apagar uma linha redesenha na hora, e o refresh de 1 min já não volta para
+  "A carregar...". Novas funções `moverTickerWatchlist()` e `desenharWatchlist()`.
+- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v22'`.
