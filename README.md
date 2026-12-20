@@ -526,20 +526,14 @@ que eu identifico o módulo certo a mexer.
 - `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v26'` + `menu.js`, `rendimentos.js` e
   `dicionario.js` em `ASSETS`.
 
-## v27
+### Acrescentado ao pacote v26
 
-- **Contato**: `CONTATO_EMAIL` em `js/menu.js` agora é `agendapatrimonial.app@gmail.com`
-  (Menu → Suporte mostra o link `mailto:` com o assunto "Agenda Patrimonial v27").
-  `APP_VERSAO` → `v27`.
-- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v27'`.
-
-## v28
-
-- **Contato**: novo `CONTATO_TELEFONE` em `js/menu.js` (968 687 184, link `tel:+351…`), mostrado
-  em Menu → Suporte junto do e-mail. Vazio = não aparece. `APP_VERSAO` → `v28`.
-- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v28'`.
-
-## v29
-
-- **WhatsApp**: Menu → Suporte mostra link `wa.me/351968687184` (mensagem inicial com a versão) e o link de ligar.
-- `APP_VERSAO` → `v29`; `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v29'`.
+- **Contato** (`js/menu.js`): `CONTATO_EMAIL` e `CONTATO_TELEFONE` (WhatsApp, 968 687 184) em Menu → Suporte,
+  com links `mailto:`, `wa.me/351…` e `tel:+351…`. Telefone vazio = não aparece.
+- **Filtros no Histórico**: "Ativo" e "Tipo" saíram da Carteira e foram para o topo do Histórico (lado a lado),
+  junto com o resumo do ativo filtrado (Capital Alocado, Ações Detidas, PM, dividendos). O Histórico virou uma
+  coluna: filtros e resumo em cima, tabela ocupando o resto da altura (cabeçalho continua fixo).
+- **Menu → Dados e Backups** (`telaDados`): Exportar, Importar, CSV/Excel, Imprimir histórico, código de
+  segurança gerado, Restaurar Emergência e Limpar Tudo ("zona de cuidado"). Saíram da Carteira e do rodapé do Menu.
+  `imprimirSeguro()` fecha a tela e imprime o Histórico (filtros ficam fora da impressão).
+- `APP_VERSAO = 'v26'`, `CACHE_NAME = 'agenda-patrimonial-v26'`.

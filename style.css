@@ -408,3 +408,24 @@
         .sup-bloco summary { color: #e2e8f0; font-weight: 700; font-size: 13px; cursor: pointer; }
         .sup-bloco details p { margin-top: 6px; }
         @media print { .tela-sub, .menu-grid { display: none !important; } }
+
+/* v26: filtros no Histórico, tela Dados e Backups */
+.menu-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media print { .filtros-hist { display: none !important; } }
+.filtros-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.filtros-hist { margin-bottom: 8px; }
+#aba-historico .widgets-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+#aba-historico .widget { padding: 6px 4px; }
+#aba-historico .widget.pm-highlight { grid-column: auto; }
+#aba-historico .widget p:last-child { font-size: 12px; }
+#aba-historico #resumoDividendos { margin: 0 0 8px; }
+/* Histórico: filtros/resumo em cima e a tabela ocupa o resto da altura (cabeçalho continua fixo) */
+@supports (height: 1cqh) {
+    #aba-historico.active { display: flex; flex-direction: column; height: 100cqh; }
+    #aba-historico .table-container { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    #aba-historico .table-wrapper { flex: 1 1 auto; min-height: 0; max-height: none; }
+}
+@media print {
+    #aba-historico.active { display: block !important; height: auto !important; }
+    #aba-historico .table-container { display: block !important; }
+}

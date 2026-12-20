@@ -364,6 +364,30 @@
         </div>
     </div>
 
+    <!-- TELA: 💾 Dados e Backups -->
+    <div class="tela-sub" id="telaDados">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaDados')" aria-label="Voltar">←</button><span>💾 Dados e Backups</span></div>
+        <div class="tela-corpo">
+            <div class="sup-bloco"><h3>Cópia de segurança</h3>Os seus dados ficam só neste aparelho. Exporte de vez em quando para não os perder.</div>
+            <div class="backup-container" style="border-top:none; margin-top:0; padding-top:0;">
+                <button onclick="exportarBackupMobile()" class="btn-backup">📥 Exportar</button>
+                <button onclick="importarBackup()" class="btn-backup">📤 Importar</button>
+                <button onclick="exportarCSV()" class="btn-backup">📊 CSV/Excel</button>
+                <button onclick="imprimirSeguro()" class="btn-backup btn-print">🖨️ Imprimir histórico</button>
+                <input type="file" id="fileInput" style="display: none;" accept=".json" onchange="processarArquivoBackup(event)">
+            </div>
+            <div id="zonaExportacao">
+                <label style="color: #fbbf24;">Código de Segurança Gerado:</label>
+                <textarea id="txtBackup" readonly onclick="this.select()"></textarea>
+                <button onclick="copiarTextoBackup()" class="btn-submit" style="padding: 6px; font-size: 11px; background: #2563eb;">📋 Copiar Código</button>
+            </div>
+            <div class="sup-bloco" style="margin-top:16px;"><h3>Zona de cuidado</h3>
+                <button onclick="restaurarBackupOculto()" class="btn-backup" style="width:100%; margin-bottom:8px;">🛠️ Restaurar Emergência</button>
+                <button onclick="limparTudo()" class="btn-backup" style="width:100%; color:#f87171; border-color:rgba(248,113,113,0.5);">🗑️ Limpar Tudo (apaga o histórico)</button>
+            </div>
+        </div>
+    </div>
+
     <!-- TELA: 🛟 Suporte e Informações -->
     <div class="tela-sub" id="telaSuporte">
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaSuporte')" aria-label="Voltar">←</button><span>🛟 Suporte e Informações</span></div>
@@ -485,43 +509,6 @@
 
         <!-- ABA 2: CARTEIRA -->
         <div class="tab-pane active" id="aba-carteira">
-            <div class="section-card" style="padding: 10px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                    <div style="flex-grow: 1;">
-                        <label>🔍 Escolher Filtro</label>
-                        <select id="filtroAtivo" style="color: #fbbf24; font-weight: 700; height: 36px; font-size: 12px;"></select>
-                    </div>
-                    <div style="margin-top: 12px;">
-                        <button onclick="limparTudo()" class="clear-btn">Limpar Tudo</button>
-                    </div>
-                </div>
-                <div style="margin-top: 8px;">
-                    <label>🗂️ Filtrar por Tipo</label>
-                    <select id="filtroTipo" style="color: #67e8f9; font-weight: 700; height: 36px; font-size: 12px;" onchange="processarAgenda()">
-                        <option value="TODOS">Todos os Tipos</option>
-                        <option value="CALL">Apenas CALL</option>
-                        <option value="PUT">Apenas PUT</option>
-                        <option value="ACAO">Apenas Ações</option>
-                        <option value="FII">Apenas FIIs</option>
-                        <option value="REIT">Apenas REITs</option>
-                        <option value="ETF">Apenas ETFs</option>
-                        <option value="DIV">Apenas Dividendos</option>
-                    </select>
-                </div>
-                <div class="backup-container">
-                    <button onclick="exportarBackupMobile()" class="btn-backup">📥 Exportar</button>
-                    <button onclick="importarBackup()" class="btn-backup">📤 Importar</button>
-                    <button onclick="exportarCSV()" class="btn-backup">📊 CSV/Excel</button>
-                    <button onclick="imprimirSeguro()" class="btn-backup btn-print">🖨️ Imprimir</button>
-                    <input type="file" id="fileInput" style="display: none;" accept=".json" onchange="processarArquivoBackup(event)">
-                </div>
-                <div id="zonaExportacao">
-                    <label style="color: #fbbf24;">Código de Segurança Gerado:</label>
-                    <textarea id="txtBackup" readonly onclick="this.select()"></textarea>
-                    <button onclick="copiarTextoBackup()" class="btn-submit" style="padding: 6px; font-size: 11px; background: #2563eb;">📋 Copiar Código</button>
-                </div>
-            </div>
-
             <!-- GRÁFICO DE PIZZA -->
             <div class="chart-container">
                 <div class="chart-title">📈 Distribuição da Carteira</div>
@@ -560,23 +547,6 @@
                     <input type="text" inputmode="decimal" id="cashTastytrade" placeholder="0.00" style="color: #67e8f9; border-color: #06b6d4;" oninput="salvarCashTastytrade()">
                 </div>
             </div>
-
-            <!-- WIDGETS -->
-            <div class="widgets-grid">
-                <div class="widget">
-                    <p>Capital Alocado</p>
-                    <p id="resumoTotalAplicado" style="color: #34d399;">Selecione Ativo</p>
-                </div>
-                <div class="widget">
-                    <p>Ações Detidas</p>
-                    <p id="resumoTotalAcoes" style="color: #fbbf24;">0</p>
-                </div>
-                <div class="widget pm-highlight">
-                    <p style="color: #34d399 !important;">Preço Médio Real (PM)</p>
-                    <p id="resumoPM" style="color: #34d399;">$0.000</p>
-                </div>
-            </div>
-            <div id="resumoDividendos" style="display:none; margin:-4px 0 12px; padding:8px 12px; border-radius:10px; background:rgba(6,95,70,0.18); border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; font-size:12px; text-align:center;"></div>
 
             <!-- ===== TOTAL ALOCADO POR CATEGORIA ===== -->
             <div class="cat-card cat-card-acoes">
@@ -662,6 +632,44 @@
 
         <!-- ABA 3: HISTÓRICO -->
         <div class="tab-pane" id="aba-historico">
+            <div class="section-card filtros-hist" style="padding: 8px 10px;">
+                <div class="filtros-grid">
+                    <div>
+                        <label>🔍 Ativo</label>
+                        <select id="filtroAtivo" style="color: #fbbf24; font-weight: 700; height: 36px; font-size: 12px;"></select>
+                    </div>
+                    <div>
+                        <label>🗂️ Tipo</label>
+                        <select id="filtroTipo" style="color: #67e8f9; font-weight: 700; height: 36px; font-size: 12px;" onchange="processarAgenda()">
+                            <option value="TODOS">Todos</option>
+                            <option value="CALL">CALL</option>
+                            <option value="PUT">PUT</option>
+                            <option value="ACAO">Ações</option>
+                            <option value="FII">FIIs</option>
+                            <option value="REIT">REITs</option>
+                            <option value="ETF">ETFs</option>
+                            <option value="DIV">Dividendos</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <!-- RESUMO DO ATIVO FILTRADO -->
+            <div class="widgets-grid">
+                <div class="widget">
+                    <p>Capital Alocado</p>
+                    <p id="resumoTotalAplicado" style="color: #34d399;">Selecione Ativo</p>
+                </div>
+                <div class="widget">
+                    <p>Ações Detidas</p>
+                    <p id="resumoTotalAcoes" style="color: #fbbf24;">0</p>
+                </div>
+                <div class="widget pm-highlight">
+                    <p style="color: #34d399 !important;">Preço Médio Real (PM)</p>
+                    <p id="resumoPM" style="color: #34d399;">$0.000</p>
+                </div>
+            </div>
+            <div id="resumoDividendos" style="display:none; margin:-4px 0 12px; padding:8px 12px; border-radius:10px; background:rgba(6,95,70,0.18); border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; font-size:12px; text-align:center;"></div>
+
             <div class="table-container" id="zonaTabelaImpressao">
                 <div class="table-header">
                     <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #94a3b8;">Histórico</span>
@@ -716,13 +724,13 @@
                 <button type="button" class="menu-item" onclick="abrirTela('telaCalculadoras')"><span class="mi-ic">🧮</span><b>Calculadoras</b><span class="mi-sub">Juros, strike, rolagem, payoff</span></button>
                 <button type="button" class="menu-item" onclick="abrirRendimentos()"><span class="mi-ic">💰</span><b>Rendimentos</b><span class="mi-sub">Dividendos recebidos</span></button>
                 <button type="button" class="menu-item" onclick="abrirDicionario()"><span class="mi-ic">📖</span><b>Dicionário</b><span class="mi-sub">Aprenda a investir</span></button>
+                <button type="button" class="menu-item" onclick="abrirTela('telaDados')"><span class="mi-ic">💾</span><b>Dados e Backups</b><span class="mi-sub">Exportar, importar, imprimir</span></button>
                 <button type="button" class="menu-item" onclick="abrirTela('telaSuporte')"><span class="mi-ic">🛟</span><b>Suporte</b><span class="mi-sub">Sobre, contato, FAQ</span></button>
                 <button type="button" class="menu-item soon"><span class="mi-ic">📈</span><b>Relatórios</b><span class="mi-sub">Evolução do património</span></button>
                 <button type="button" class="menu-item soon"><span class="mi-ic">📚</span><b>Livros e Cursos</b><span class="mi-sub">Links de afiliados</span></button>
             </div>
             <div class="section-card" style="text-align:center;">
                 <div style="color:#94a3b8; font-size:12px;">© 2026 · <span id="footerNome">Jorge Costa</span> · Todos os direitos reservados</div>
-                <button onclick="restaurarBackupOculto()" class="btn-emergency" style="margin-top:10px;">🛠️ Restaurar Emergência</button>
             </div>
         </div>
 
