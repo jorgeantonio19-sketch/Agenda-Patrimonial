@@ -537,3 +537,17 @@ que eu identifico o módulo certo a mexer.
   segurança gerado, Restaurar Emergência e Limpar Tudo ("zona de cuidado"). Saíram da Carteira e do rodapé do Menu.
   `imprimirSeguro()` fecha a tela e imprime o Histórico (filtros ficam fora da impressão).
 - `APP_VERSAO = 'v26'`, `CACHE_NAME = 'agenda-patrimonial-v26'`.
+
+## v27
+
+- **Moedas do Histórico coerentes** (`js/agenda.js`): com um ativo filtrado, Capital Alocado, PM, Ref., Fluxo, P&L e
+  resumo de dividendos ficam TODOS na moeda do próprio ativo (R$ para B3, $ para EUA, € ...). Antes o capital e o fluxo
+  eram convertidos para a moeda de exibição e o PM/Ref. não. Quando o ativo não está na moeda de exibição, o cartão
+  do Capital mostra o equivalente convertido em letra pequena ("≈ $161.06"). Novo `formatarNativo()`.
+- **Preço atual dentro do retângulo "Ativo"** (`#precoAtualAtivo`): aparece à direita do ticker, verde/vermelho pela
+  variação do dia, e atualiza a cada 60 s e no "puxar para atualizar". Ativos em BRL sem ponto no ticker são pedidos
+  à Yahoo com o sufixo `.SA` (`tickerYahooDoAtivo()`). O cartão do PM ganhou a linha "▲ +x% atual vs PM".
+- **Gráfico de pizza renovado** (`js/grafico.js`): donut nítido (retina) com a fatia selecionada no centro (% , nome e
+  valor); fatias e legenda ordenadas da maior para a menor; cores todas distintas (Renda Fixa verde e Caixa cinza fixas);
+  legenda em linhas com barrinha proporcional; toque numa fatia ou na legenda destaca a fatia.
+- `APP_VERSAO = 'v27'`, `CACHE_NAME = 'agenda-patrimonial-v27'`.

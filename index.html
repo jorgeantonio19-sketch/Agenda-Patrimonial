@@ -636,7 +636,10 @@
                 <div class="filtros-grid">
                     <div>
                         <label>🔍 Ativo</label>
-                        <select id="filtroAtivo" style="color: #fbbf24; font-weight: 700; height: 36px; font-size: 12px;"></select>
+                        <div class="sel-preco">
+                            <select id="filtroAtivo" style="color: #fbbf24; font-weight: 700; height: 36px; font-size: 12px;"></select>
+                            <span id="precoAtualAtivo" class="sel-preco-val" data-pm="0"></span>
+                        </div>
                     </div>
                     <div>
                         <label>🗂️ Tipo</label>
@@ -658,6 +661,7 @@
                 <div class="widget">
                     <p>Capital Alocado</p>
                     <p id="resumoTotalAplicado" style="color: #34d399;">Selecione Ativo</p>
+                    <p id="resumoCapitalConv" class="widget-sub"></p>
                 </div>
                 <div class="widget">
                     <p>Ações Detidas</p>
@@ -666,6 +670,7 @@
                 <div class="widget pm-highlight">
                     <p style="color: #34d399 !important;">Preço Médio Real (PM)</p>
                     <p id="resumoPM" style="color: #34d399;">$0.000</p>
+                    <p id="resumoPMvar" class="widget-sub"></p>
                 </div>
             </div>
             <div id="resumoDividendos" style="display:none; margin:-4px 0 12px; padding:8px 12px; border-radius:10px; background:rgba(6,95,70,0.18); border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; font-size:12px; text-align:center;"></div>
