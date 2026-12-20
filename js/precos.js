@@ -31,15 +31,32 @@
     // mais recente não sobrescreva o cache com um preço desatualizado.
     let pedidoAtualPreco = {};
 
-    async function buscarPrecoYahoo(ticker) {
-        if (cachePrecos[ticker] && (Date.now() - cachePrecos[ticker].ts) < 60000) return cachePrecos[ticker];
+    // Quando true, buscarPrecoYahoo ignora o cache de 60s e vai sempre à rede.
+    // Ligado só durante o "puxar para atualizar" (atualizar.js).
+    let ignorarCachePrecos = false;
 
+    // Pedidos em andamento, por ticker. Se dois módulos pedem o mesmo ticker ao mesmo tempo
+    // (ex: Totais + Watchlist), os dois recebem a MESMA resposta, em vez de dispararem dois
+    // pedidos que se atropelam (o mais antigo era descartado e devolvia o preço velho do cache).
+    let precosEmVoo = {};
+
+    function buscarPrecoYahoo(ticker) {
+        if (!ignorarCachePrecos && cachePrecos[ticker] && (Date.now() - cachePrecos[ticker].ts) < 60000) return Promise.resolve(cachePrecos[ticker]);
+        if (precosEmVoo[ticker]) return precosEmVoo[ticker];
+        const p = buscarPrecoYahooRede(ticker).finally(() => { delete precosEmVoo[ticker]; });
+        precosEmVoo[ticker] = p;
+        return p;
+    }
+
+    async function buscarPrecoYahooRede(ticker) {
         const meuPedido = Date.now();
         pedidoAtualPreco[ticker] = meuPedido;
 
         const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=5d`;
         const fontes = [
-            `/api/preco?symbol=${encodeURIComponent(ticker)}`, // servidor próprio (Vercel) — sem CORS, mais rápido/fiável
+            // servidor próprio (Vercel) — sem CORS, mais rápido/fiável. Na atualização forçada o "&_=" faz
+            // o pedido furar também o cache de 30s da borda da Vercel (s-maxage em api/preco.js).
+            `/api/preco?symbol=${encodeURIComponent(ticker)}` + (ignorarCachePrecos ? `&_=${meuPedido}` : ''),
             `https://corsproxy.io/?url=${encodeURIComponent(yahooUrl)}&_=${meuPedido}`, // _= evita cache do proxy
             `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}&_=${meuPedido}`,
             yahooUrl
