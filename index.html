@@ -218,6 +218,15 @@
     </div><!-- fim modal-registo-content -->
     </div><!-- fim modalGlossario -->
 
+    <!-- MODAL: DETALHE DO ATIVO (toque numa linha da Watchlist) -->
+    <div class="modal-overlay" id="modalAtivo" onclick="if(event.target===this) fecharDetalheAtivo()">
+    <div class="modal-registo-content modal-ativo-content">
+        <div class="modal-registo-header"><span id="ativoTitulo">📊 Ativo</span>
+            <span style="display:flex;gap:8px;"><button class="modal-close" id="ativoRefresh" onclick="recarregarDetalheAtivo()" aria-label="Recarregar">↻</button><button class="modal-close" onclick="fecharDetalheAtivo()" aria-label="Fechar">✕</button></span></div>
+        <div class="modal-registo-body" id="ativoCorpo"></div>
+    </div>
+    </div><!-- fim modalAtivo -->
+
     <!-- MODAL: SIMULADOR DE PAYOFF — Fase 2 -->
     <div class="modal-overlay" id="modalSimulador" onclick="if(event.target===this) fecharModalSimulador()">
     <div class="modal-registo-content">
@@ -602,6 +611,8 @@
 <script src="/js/backup.js"></script>
 <script src="/js/simulador.js"></script>
 <script src="/js/rolagem.js"></script>
+<script src="/js/atualizar.js"></script>
+<script src="/js/ativo.js"></script>
 <script src="/js/app.js"></script>
 </body>
 </html>

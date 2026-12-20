@@ -16,7 +16,8 @@ agenda-patrimonial/
 ├── vercel.json
 ├── icon.png
 ├── api/
-│   └── preco.js
+│   ├── preco.js
+│   └── ativo.js
 └── js/
     ├── estado.js
     ├── persistencia.js
@@ -29,6 +30,8 @@ agenda-patrimonial/
     ├── backup.js
     ├── simulador.js
     ├── rolagem.js
+    ├── atualizar.js
+    ├── ativo.js
     └── app.js
 ```
 
@@ -57,6 +60,12 @@ agenda-patrimonial/
   telemóvel) que busca a cotação na Yahoo Finance e devolve ao browser.
   Existe para evitar o bloqueio de CORS que a Yahoo aplica a pedidos feitos
   diretamente do browser.
+- **ativo.js** — função serverless do ecrã de detalhe do ativo. Junta numa só
+  resposta: gráfico (1D 5D 1M 6M 1A 5A), indicadores, perfil, dividendos e
+  notícias da Yahoo Finance. Cada secção é independente (se uma falhar as outras
+  seguem; o campo `diagnostico` diz quais funcionaram). O quoteSummary exige
+  cookie+crumb, que a função obtém e guarda ~30 min. Com `&parte=grafico`
+  devolve só o gráfico (usado ao trocar de período).
 
 ### js/ (carregados nesta ordem no index.html — a ordem importa)
 
@@ -403,3 +412,45 @@ que eu identifico o módulo certo a mexer.
   apagar uma linha redesenha na hora, e o refresh de 1 min já não volta para
   "A carregar...". Novas funções `moverTickerWatchlist()` e `desenharWatchlist()`.
 - `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v22'`.
+
+### 2026-12-19 (2) — Sem "elástico" no Histórico e Watch reordenada arrastando
+- **Elástico do iOS no Histórico** (`style.css`): a tabela com rolagem interna
+  esticava ao puxar nas bordas e deixava um buraco em branco. `.table-wrapper`
+  passou de `overscroll-behavior: contain` para **`none`**, que desliga o
+  "bounce" também na própria tabela (Safari 16+).
+- **Watch: segurar e arrastar** (`js/watchlist.js`, `style.css`): os botões ▲▼
+  saíram. Segurar ~0,35 s numa linha "levanta-a"; arrastar para cima/baixo move;
+  soltar grava a ordem (localStorage + backup). Um toque rápido ou uma rolagem
+  normal não ativam o arrasto, e o ✕ de apagar não arrasta. Perto da borda de
+  cima/baixo a lista rola sozinha. Durante o arrasto o refresh de preços não
+  mexe no DOM (só atualiza o cache). Novas funções: `moverTickerParaIndice()`,
+  `iniciarArrastoWatchlist()` e as auxiliares `wlIniciarArrasto()`,
+  `wlAtualizarArrasto()`, `wlAutoRolar()`, `wlTerminarArrasto()`. Constantes
+  `WL_SEGURAR_MS` (350) e `WL_TOLERANCIA_PX` (8) ajustam a sensibilidade.
+  `moverTickerWatchlist()` (▲▼) foi removida.
+- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v23'`.
+
+## v24
+
+- **Puxar para atualizar em todas as abas** (`js/atualizar.js`, novo): puxar o
+  ecrã para baixo, estando no topo, atualiza a app inteira — câmbio, cotações
+  (Totais, Pizza, Tudo Junto), Watchlist, Histórico e Renda Fixa — e ainda
+  pergunta ao Service Worker se há versão nova. Mostra "Puxe para atualizar" →
+  "Solte para atualizar" → "A atualizar…" → "Atualizado às HH:MM". Não dispara
+  se a página ou a tabela do Histórico estiver rolada, nem durante o arrasto de
+  um ativo na Watch. Constantes `PTR_LIMIAR` (64), `PTR_MAX` (110).
+  Função reutilizável: `atualizarTudo()`.
+- **precos.js**: `buscarPrecoYahoo()` agora partilha pedidos iguais em voo e,
+  durante `atualizarTudo()` (`ignorarCachePrecos`), ignora o cache de 60 s e
+  acrescenta `&_=` ao `/api/preco` para furar o cache da borda da Vercel.
+- **watchlist.js**: `renderizarWatchlist()` passa a esperar todas as cotações
+  (para o "puxar" saber quando acabou). Toque numa linha abre o detalhe.
+- **Detalhe do ativo** (`js/ativo.js` + `api/ativo.js`, novos; modal em
+  `index.html`): cotação, gráfico com arrastar-dedo para ver preço/data,
+  barra das 52 semanas, indicadores (valor de mercado, P/L, dividendos, beta,
+  margens, caixa…), consenso dos analistas, dividendos recentes, perfil e
+  notícias. Preços na moeda do próprio ativo. Linha cinzenta no fim mostra
+  o diagnóstico (`gráfico ✓ · indicadores ✗ …`). Se a API falhar, mostra o
+  preço que a Watch já tem e o botão "Tentar de novo".
+- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v24'` + `atualizar.js` e
+  `ativo.js` na lista `ASSETS`.

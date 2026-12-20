@@ -24,7 +24,7 @@
             box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
         }
         /* Única camada que rola de fato — tudo entre o cabeçalho e a barra de abas fixa embaixo */
-        .app-scroll { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; container-type: size; /* permite usar 100cqh = altura exata da área rolável (ver .table-wrapper) */ }
+        .app-scroll { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; position: relative; container-type: size; /* permite usar 100cqh = altura exata da área rolável (ver .table-wrapper) */ }
         header { flex-shrink: 0; position: relative; text-align: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(30,41,59,0.6); }
         .btn-add-fab {
             position: absolute; top: 0; right: 0;
@@ -214,11 +214,10 @@
         .wl-variacao { font-size: 12px; font-weight: 700; margin-top: 2px; }
         .wl-ts { font-size: 9px; font-weight: 600; color: #475569; margin-top: 3px; letter-spacing: 0.2px; }
         .wl-del { background: none; border: none; color: #f87171; font-size: 17px; margin-left: 10px; cursor: pointer; padding: 4px; }
-        /* Reordenar: ▲▼ empilhados à ESQUERDA (longe do ✕ de apagar, para não tocar no errado) */
-        .wl-ordem { display: flex; flex-direction: column; gap: 3px; margin-right: 10px; flex-shrink: 0; }
-        .wl-mover { width: 34px; height: 24px; padding: 0; border-radius: 7px; background: rgba(30,41,59,0.9); border: 1px solid rgba(51,65,85,0.9); color: #94a3b8; font-size: 10px; line-height: 1; cursor: pointer; -webkit-appearance: none; appearance: none; }
-        .wl-mover:active { background: rgba(6,182,212,0.25); border-color: #06b6d4; color: #67e8f9; transform: scale(0.94); }
-        .wl-mover:disabled { opacity: 0.25; pointer-events: none; }
+        /* Reordenar: segurar ~0,35s numa linha e arrastar para cima/baixo */
+        .wl-row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        .wl-row.wl-arrastando { position: relative; z-index: 20; background: rgba(15,23,42,0.98); border-radius: 12px; border-bottom-color: transparent; box-shadow: 0 12px 30px rgba(0,0,0,0.65); transition: none; will-change: transform; }
+        .wl-dica { text-align: center; font-size: 10px; color: #475569; padding: 10px 0 6px; }
         @keyframes wlFlash { from { background-color: rgba(6,182,212,0.28); } to { background-color: transparent; } }
         .wl-row.wl-movido { animation: wlFlash 0.8s ease-out; }
 
@@ -240,8 +239,10 @@
         .table-header { padding: 8px 10px; background-color: #0d1527; border-bottom: 1px solid rgba(30,41,59,0.8); display: flex; justify-content: space-between; align-items: center; }
         /* A tabela rola POR DENTRO (horizontal e vertical) para o cabeçalho poder ficar fixo (sticky).
            Altura máxima = área rolável inteira menos a barra "Histórico/badge" (~40px).
-           1ª linha: valor de reserva para navegadores sem unidades cqh; 2ª: o valor exato. */
-        .table-wrapper { overflow: auto; width: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; max-height: calc(100dvh - 330px); }
+           1ª linha: valor de reserva para navegadores sem unidades cqh; 2ª: o valor exato.
+           overscroll-behavior: none = sem "elástico" do iOS (com "contain" a tabela ainda esticava
+           e deixava um buraco em branco ao puxar nas bordas). */
+        .table-wrapper { overflow: auto; width: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior: none; max-height: calc(100dvh - 330px); }
         @supports (height: 1cqh) { .table-wrapper { max-height: calc(100cqh - 42px); } }
         table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; font-family: monospace; min-width: 730px; }
         th { background-color: #070d1e; padding: 8px; color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 9px; position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 0 rgba(30,41,59,0.9); }
@@ -288,3 +289,48 @@
             .text-green, .text-blue, .text-amber { color: black !important; }
             .badge { border: 1px solid #000 !important; color: #000 !important; background: transparent !important; }
         }
+
+        /* ===== PUXAR PARA ATUALIZAR ===== */
+        .ptr-ind { position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #94a3b8; font-size: 12px; font-weight: 700; transform: translateY(-56px); pointer-events: none; z-index: 5; }
+        .ptr-seta { display: inline-block; font-size: 16px; transition: transform 0.2s; }
+        .ptr-ind.pronto .ptr-seta { transform: rotate(180deg); }
+        .ptr-ind.pronto { color: #e2e8f0; }
+        .ptr-ind.carregando .ptr-seta { animation: ptrGirar 0.8s linear infinite; }
+        .ptr-ind.ok { color: #34d399; }
+        @keyframes ptrGirar { to { transform: rotate(360deg); } }
+
+        /* ===== DETALHE DO ATIVO ===== */
+        .wl-row { cursor: pointer; -webkit-tap-highlight-color: rgba(59,130,246,0.15); }
+        .modal-ativo-content { max-height: 92dvh; }
+        #ativoCorpo { padding-bottom: 24px; overscroll-behavior: contain; }
+        #ativoRefresh.girando { animation: ptrGirar 0.8s linear infinite; }
+        .ativo-nome { color: #f8fafc; font-size: 16px; font-weight: 800; }
+        .ativo-mini { color: #64748b; font-size: 11px; margin-top: 2px; }
+        .ativo-topo { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+        .ativo-preco { color: #f8fafc; font-size: 28px; font-weight: 800; }
+        .ativo-var { font-size: 14px; font-weight: 700; }
+        .ativo-periodos { display: flex; gap: 6px; margin: 14px 0 6px; }
+        .ativo-per { flex: 1; padding: 6px 0; border-radius: 8px; border: none; background: rgba(30,41,59,0.9); color: #94a3b8; font-size: 12px; font-weight: 700; -webkit-appearance: none; appearance: none; }
+        .ativo-per.ativa { background: #2563eb; color: #fff; }
+        .ativo-scrub { font-size: 12px; font-weight: 700; color: #cbd5e1; min-height: 16px; margin-bottom: 4px; }
+        .ativo-canvas { width: 100%; height: 170px; display: block; touch-action: pan-y; transition: opacity 0.2s; }
+        .ativo-secao { color: #f59e0b; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; margin: 18px 0 6px; }
+        .ativo-grade { background: rgba(15,23,42,0.7); border: 1px solid rgba(30,41,59,0.8); border-radius: 10px; padding: 2px 12px; }
+        .ativo-lin { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(30,41,59,0.7); font-size: 13px; color: #94a3b8; }
+        .ativo-lin:last-child { border-bottom: none; }
+        .ativo-lin span:last-child { color: #f1f5f9; font-weight: 700; text-align: right; }
+        .ativo-52 { padding: 4px 2px; }
+        .ativo-52-barra { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f87171, #fbbf24, #34d399); margin: 10px 0 6px; }
+        .ativo-52-ponto { position: absolute; top: -4px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: #f8fafc; box-shadow: 0 0 0 2px #0b1329; }
+        .ativo-52-nums { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; font-weight: 700; }
+        .ativo-desc { color: #94a3b8; font-size: 12.5px; line-height: 1.5; margin-top: 10px; max-height: 5.8em; overflow: hidden; }
+        .ativo-desc.aberta { max-height: none; }
+        .ativo-btn { margin-top: 10px; padding: 9px 16px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-weight: 700; font-size: 13px; -webkit-appearance: none; appearance: none; }
+        .ativo-btn-leve { background: rgba(30,41,59,0.9); color: #cbd5e1; padding: 6px 12px; font-size: 12px; }
+        .ativo-link { color: #60a5fa; text-decoration: none; }
+        .ativo-nt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 8px; background: rgba(15,23,42,0.7); border: 1px solid rgba(30,41,59,0.8); border-radius: 10px; text-decoration: none; }
+        .ativo-nt-img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #1e293b; }
+        .ativo-nt-tit { color: #f1f5f9; font-size: 13px; font-weight: 700; line-height: 1.35; }
+        .ativo-vazio, .ativo-erro { color: #64748b; font-size: 13px; text-align: center; padding: 24px 8px; }
+        .ativo-diag { color: #475569; font-size: 10.5px; text-align: center; margin-top: 20px; line-height: 1.5; }
+        @media print { .ptr-ind, #modalAtivo { display: none !important; } }

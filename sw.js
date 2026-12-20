@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agenda-patrimonial-v22';
+const CACHE_NAME = 'agenda-patrimonial-v24';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,8 @@ const ASSETS = [
   './js/backup.js',
   './js/simulador.js',
   './js/rolagem.js',
+  './js/atualizar.js',
+  './js/ativo.js',
   './js/app.js'
 ];
 
