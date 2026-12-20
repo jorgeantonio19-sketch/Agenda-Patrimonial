@@ -123,7 +123,7 @@
         };
         r.readAsText(f);
     }
-    function imprimirSeguro() { if (agenda.length===0) { alert('Sem dados para imprimir.'); return; } mudarAba('historico'); setTimeout(()=>window.print(),300); }
+    function imprimirSeguro() { if (agenda.length===0) { alert('Sem dados para imprimir.'); return; } fecharTela('telaDados'); mudarAba('historico'); setTimeout(()=>window.print(),300); }
     function limparTudo() {
         const nome = localStorage.getItem('agenda_owner_name') || "Proprietário";
         if (confirm('Tem a certeza que deseja apagar todo o histórico?')) {
