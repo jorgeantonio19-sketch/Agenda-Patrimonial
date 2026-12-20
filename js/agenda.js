@@ -293,6 +293,52 @@
         processarAgenda(); desenharPizza();
     });
 
+    // Formata um valor NA MOEDA DO PRÓPRIO ATIVO (sem converter para a moeda de exibição).
+    // Usado no Histórico, para PM, preço, fluxo e capital ficarem todos na mesma moeda (R$ para B3, $ para EUA, € ...).
+    function formatarNativo(valor, moeda, casas) {
+        casas = (casas === undefined) ? 2 : casas;
+        return simboloMoeda(moeda || 'USD') + Number(valor).toLocaleString('en-US', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    }
+
+    // Símbolo que a Yahoo entende: ativos da B3 (moeda BRL) precisam do sufixo .SA
+    function tickerYahooDoAtivo(ticker, moeda) {
+        if (moeda === 'BRL' && ticker.indexOf('.') === -1) return ticker + '.SA';
+        return ticker;
+    }
+
+    // Preço atual do ativo filtrado: mostra dentro do retângulo "Ativo" e a variação sobre o PM no cartão do PM
+    let precoAtivoPedido = 0;
+    async function atualizarPrecoAtivoFiltrado() {
+        const el = document.getElementById('precoAtualAtivo');
+        const elVar = document.getElementById('resumoPMvar');
+        if (!el) return;
+        const filtro = document.getElementById('filtroAtivo').value || 'TODOS';
+        if (filtro === 'TODOS') { el.textContent = ''; if (elVar) elVar.textContent = ''; return; }
+        const moeda = (agenda.find(i => i.ticker === filtro) || {}).moeda || 'USD';
+        const meu = ++precoAtivoPedido;
+        el.style.color = '#94a3b8'; el.textContent = '…';
+        let dados = null;
+        try { dados = await buscarPrecoYahoo(tickerYahooDoAtivo(filtro, moeda)); } catch (e) {}
+        if (!dados && moeda === 'BRL') { try { dados = await buscarPrecoYahoo(filtro); } catch (e) {} }
+        if (meu !== precoAtivoPedido) return; // o filtro mudou enquanto esperava
+        if (!dados || !dados.preco) { el.style.color = '#64748b'; el.textContent = '—'; if (elVar) elVar.textContent = ''; return; }
+        el.style.color = dados.variacao > 0 ? '#34d399' : (dados.variacao < 0 ? '#f87171' : '#e2e8f0');
+        el.textContent = formatarNativo(dados.preco, moeda);
+        el.title = 'Preço atual' + (dados.variacao ? ' (' + (dados.variacao > 0 ? '+' : '') + dados.variacao.toFixed(2) + '% no dia)' : '');
+        const pm = parseFloat(el.dataset.pm || '0');
+        if (elVar) {
+            if (pm > 0) {
+                const v = (dados.preco / pm - 1) * 100;
+                elVar.style.color = v >= 0 ? '#34d399' : '#f87171';
+                elVar.textContent = (v >= 0 ? '▲ +' : '▼ ') + v.toFixed(1) + '% atual vs PM';
+            } else { elVar.textContent = ''; }
+        }
+    }
+    setInterval(() => {
+        const aba = document.getElementById('aba-historico');
+        if (aba && aba.classList.contains('active') && !document.hidden) atualizarPrecoAtivoFiltrado();
+    }, 60000);
+
     // ===== P&L REALIZADO (SÓ QUANDO PRÉMIO DE FECHAMENTO FOI PREENCHIDO) =====
     function gerarCelulaPnL(op) {
         if (op.instrumento !== 'OPCAO' || op.premioFechamento === null || op.premioFechamento === undefined || isNaN(op.premioFechamento)) {
@@ -302,7 +348,7 @@
         const pnl = op.direcao === 'VENDA' ? (valorBruto - op.premioFechamento) : (op.premioFechamento - valorBruto);
         const cor = pnl >= 0 ? '#34d399' : '#f87171';
         const sinal = pnl >= 0 ? '+' : '-';
-        return `<td style="color:${cor};font-weight:700;">${sinal}${formatarMoeda(Math.abs(pnl), op.moeda || 'USD')}</td>`;
+        return `<td style="color:${cor};font-weight:700;">${sinal}${formatarNativo(Math.abs(pnl), op.moeda)}</td>`;
     }
 
     // ===== CÉLULA DE EXPIRAÇÃO (SÓ OPÇÕES) =====
@@ -437,7 +483,7 @@
         } else {
             const total = divs.reduce((s, op) => s + (op.dividendo || 0), 0);
             const rend = capitalAlocado > 0 ? ` · rendimento s/ custo: <b>${(total / capitalAlocado * 100).toFixed(2)}%</b>` : '';
-            texto = `💰 Dividendos de ${filtro}: <b>${formatarMoeda(total, moedaAtivo)}</b> · ${divs.length} pagamento(s)${rend}`;
+            texto = `💰 Dividendos de ${filtro}: <b>${formatarNativo(total, moedaAtivo)}</b> · ${divs.length} pagamento(s)${rend}`;
         }
         el.innerHTML = texto;
         el.style.display = 'block';
@@ -498,7 +544,7 @@
                     <td>${dirTxt}</td>
                     <td>${refTxt}</td>
                     <td>${ehDiv ? '—' : fmtQtd(op.qtdOriginal)}</td>
-                    <td class="${corValor}">${sinal}${formatarMoeda(valorFluxo, op.moeda || 'USD')}</td>
+                    <td class="${corValor}">${sinal}${formatarNativo(valorFluxo, op.moeda)}</td>
                     <td style="color:${acoesPorAtivo[t]>0?'#fbbf24':'#64748b'};font-weight:600;">${fmtQtd(acoesPorAtivo[t])}</td>
                     <td class="text-green" style="font-weight:700;">${simboloMoeda(op.moeda)}${pmExib.toFixed(3)}</td>
                     ${gerarCelulaExercicio(op)}
@@ -516,6 +562,8 @@
             let total = 0; Object.keys(acoesPorAtivo).forEach(k => total += acoesPorAtivo[k]);
             document.getElementById('resumoTotalAplicado').innerText = "Selecione Ativo";
             document.getElementById('resumoTotalAplicado').style.color = "#94a3b8";
+            document.getElementById('resumoCapitalConv').textContent = '';
+            document.getElementById('precoAtualAtivo').dataset.pm = '0';
             document.getElementById('resumoTotalAcoes').innerText = fmtQtd(total);
             document.getElementById('resumoPM').innerText = "Múltiplos Ativos";
             document.getElementById('resumoPM').style.color = "#94a3b8";
@@ -525,11 +573,16 @@
             const acoes = acoesPorAtivo[filtro] || 0;
             const pm = acoes > 0 ? (din / acoes) : 0;
             const moedaAtivo = (agenda.find(i => i.ticker === filtro) || {}).moeda || 'USD';
-            document.getElementById('resumoTotalAplicado').innerText = formatarMoeda(Math.max(0,din), moedaAtivo);
+            document.getElementById('resumoTotalAplicado').innerText = formatarNativo(Math.max(0,din), moedaAtivo);
+            // se o ativo não está na moeda de exibição, mostra o equivalente convertido em letra pequena
+            document.getElementById('resumoCapitalConv').textContent = (moedaAtivo !== moedaExibicao && taxasCambio.EURUSD && taxasCambio.USDBRL && din > 0)
+                ? '≈ ' + formatarMoeda(din, moedaAtivo) : '';
+            document.getElementById('precoAtualAtivo').dataset.pm = String(pm);
             document.getElementById('resumoTotalAplicado').style.color = "#34d399";
             document.getElementById('resumoTotalAcoes').innerText = fmtQtd(acoes);
             document.getElementById('resumoPM').innerText = `${simboloMoeda(moedaAtivo)}${pm.toFixed(3)}`;
             document.getElementById('resumoPM').style.color = "#34d399";
             atualizarResumoDividendos(filtro, din, moedaAtivo);
         }
+        atualizarPrecoAtivoFiltrado();
     }

@@ -1,12 +1,21 @@
 // grafico.js — gráfico de pizza da carteira
 
     // ===== GRÁFICO DE PIZZA =====
-    const CORES = ['#f59e0b','#34d399','#38bdf8','#f87171','#a78bfa','#fb923c','#4ade80','#60a5fa','#e879f9','#fbbf24'];
+    // Paleta com cores bem distintas (sem repetir nas primeiras 15 fatias). Renda Fixa e Caixa têm cor fixa.
+    const CORES = ['#f59e0b','#38bdf8','#f87171','#a78bfa','#fb923c','#e879f9','#60a5fa','#facc15','#2dd4bf','#f472b6','#818cf8','#a3e635','#fda4af','#67e8f9','#c084fc'];
+    const CORES_FIXAS = { 'Renda Fixa': '#34d399', 'Caixa': '#94a3b8' };
+    function corDaFatia(nome, i) {
+        if (CORES_FIXAS[nome]) return CORES_FIXAS[nome];
+        return i < CORES.length ? CORES[i] : 'hsl(' + ((i * 47) % 360) + ',65%,62%)';
+    }
+    let pizzaSelNome = null;      // fatia destacada (toque na fatia ou na legenda); null = a maior
+    let pizzaGeom = null;         // geometria da última pintura, para saber em que fatia o toque caiu
     const MAPA_BTN_PIZZA = { quantidade: 'btnModoQtd', dinheiro: 'btnModoValor', tipo: 'btnModoTipo', classe: 'btnModoClasse' };
     let modoPizza = localStorage.getItem('agenda_pizza_modo') || 'dinheiro';
 
     function mudarModoPizza(modo) {
         modoPizza = modo;
+        pizzaSelNome = null;
         localStorage.setItem('agenda_pizza_modo', modo);
         desenharPizza();
     }
@@ -81,27 +90,81 @@
             if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
         }
 
-        ctx.clearRect(0, 0, 150, 150);
+        // Canvas nítido em ecrãs retina: tamanho CSS fixo, resolução x devicePixelRatio
+        const TAM = 180, dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== TAM * dpr) { canvas.width = TAM * dpr; canvas.height = TAM * dpr; canvas.style.width = TAM + 'px'; canvas.style.height = TAM + 'px'; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, TAM, TAM);
         legenda.innerHTML = '';
+        const FONTE = '-apple-system, "Segoe UI", sans-serif';
+        const cx = TAM / 2, cy = TAM / 2, R = 82, r = 52;
 
         if (dados.length === 0) {
-            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(75,75,65,0,Math.PI*2); ctx.fill();
-            ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('Sem dados', 75, 79);
-            if (modoPizza === 'dinheiro') { ctx.font = '9px sans-serif'; ctx.fillText('(a aguardar preços...)', 75, 92); }
+            pizzaGeom = null;
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = R - r; ctx.beginPath(); ctx.arc(cx, cy, (R + r) / 2, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#475569'; ctx.font = '600 12px ' + FONTE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('Sem dados', cx, cy - (modoPizza === 'dinheiro' ? 6 : 0));
+            if (modoPizza === 'dinheiro') { ctx.font = '10px ' + FONTE; ctx.fillText('a aguardar preços…', cx, cy + 10); }
             return;
         }
 
-        const total = dados.reduce((s,d) => s + d.valor, 0);
+        // Fatias da maior para a menor (legenda e cores seguem essa ordem)
+        dados.sort((a, b) => b.valor - a.valor);
+        const total = dados.reduce((s, d) => s + d.valor, 0);
+        dados.forEach((d, i) => { d.cor = corDaFatia(d.nome, i); d.pct = d.valor / total * 100; });
+        let selIdx = dados.findIndex(d => d.nome === pizzaSelNome);
+        if (selIdx < 0) selIdx = 0;
+
         let angulo = -Math.PI / 2;
+        const arcos = [];
         dados.forEach((d, i) => {
             const fatia = (d.valor / total) * Math.PI * 2;
-            const cor = CORES[i % CORES.length];
-            ctx.beginPath(); ctx.moveTo(75,75); ctx.arc(75,75,65,angulo,angulo+fatia); ctx.closePath();
-            ctx.fillStyle = cor; ctx.fill();
+            const ini = angulo, fim = angulo + fatia;
+            const sel = (i === selIdx);
+            const Rf = sel ? R + 4 : R;
+            ctx.beginPath(); ctx.arc(cx, cy, Rf, ini, fim); ctx.arc(cx, cy, r, fim, ini, true); ctx.closePath();
+            ctx.fillStyle = d.cor; ctx.globalAlpha = sel ? 1 : 0.9; ctx.fill(); ctx.globalAlpha = 1;
             ctx.strokeStyle = '#0b1329'; ctx.lineWidth = 2; ctx.stroke();
-            angulo += fatia;
-            const pct = ((d.valor/total)*100).toFixed(1);
-            legenda.innerHTML += `<div class="legend-item"><div class="legend-dot" style="background:${cor}"></div><span class="legend-label">${d.nome}</span><span class="legend-pct">${pct}%</span></div>`;
+            arcos.push([ini, fim]);
+            angulo = fim;
+        });
+        pizzaGeom = { cx, cy, R, r, TAM, arcos, nomes: dados.map(d => d.nome) };
+
+        // Centro: percentagem, nome e (quando faz sentido) o valor da fatia selecionada
+        const sd = dados[selIdx];
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f8fafc'; ctx.font = '800 22px ' + FONTE;
+        ctx.fillText(sd.pct.toFixed(1) + '%', cx, cy - 10);
+        ctx.fillStyle = sd.cor; ctx.font = '700 11px ' + FONTE;
+        let nomeTxt = sd.nome;
+        while (nomeTxt.length > 3 && ctx.measureText(nomeTxt).width > 2 * r - 14) nomeTxt = nomeTxt.slice(0, -2) + '…';
+        ctx.fillText(nomeTxt, cx, cy + 7);
+        if (modoPizza !== 'quantidade') {
+            ctx.fillStyle = '#94a3b8'; ctx.font = '600 10px ' + FONTE;
+            ctx.fillText(formatarMoeda(sd.valor, 'USD', 0), cx, cy + 22);
+        }
+
+        // Legenda: do maior para o menor, com barrinha proporcional e % à direita. Toque = destaca a fatia.
+        const maior = dados[0].valor;
+        dados.forEach((d, i) => {
+            const larg = Math.max(2, d.valor / maior * 100);
+            legenda.innerHTML += `<div class="legend-item${i === selIdx ? ' sel' : ''}" data-nome="${d.nome.replace(/"/g, '&quot;')}"><div class="legend-dot" style="background:${d.cor}"></div><span class="legend-label">${d.nome}</span><span class="legend-bar"><i style="width:${larg.toFixed(1)}%;background:${d.cor}"></i></span><span class="legend-pct">${d.pct.toFixed(1)}%</span></div>`;
         });
     }
+
+    // Toque na legenda ou na própria fatia: destaca e mostra os dados dela no centro
+    function selecionarFatiaPizza(nome) { pizzaSelNome = nome; desenharPizza(); }
+    document.addEventListener('click', function (e) {
+        const item = e.target.closest && e.target.closest('#pizzaLegenda .legend-item');
+        if (item) { selecionarFatiaPizza(item.dataset.nome); return; }
+        const cv = e.target.id === 'pizzaCanvas' ? e.target : null;
+        if (!cv || !pizzaGeom) return;
+        const rect = cv.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * pizzaGeom.TAM / rect.width - pizzaGeom.cx;
+        const y = (e.clientY - rect.top) * pizzaGeom.TAM / rect.height - pizzaGeom.cy;
+        const dist = Math.sqrt(x * x + y * y);
+        if (dist < pizzaGeom.r - 4 || dist > pizzaGeom.R + 8) return;
+        let ang = Math.atan2(y, x); if (ang < -Math.PI / 2) ang += Math.PI * 2;
+        const i = pizzaGeom.arcos.findIndex(a => ang >= a[0] && ang < a[1]);
+        if (i >= 0) selecionarFatiaPizza(pizzaGeom.nomes[i]);
+    });
