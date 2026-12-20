@@ -31,6 +31,9 @@ agenda-patrimonial/
     ├── simulador.js
     ├── rolagem.js
     ├── juros.js
+    ├── menu.js
+    ├── rendimentos.js
+    ├── dicionario.js
     ├── atualizar.js
     ├── ativo.js
     └── app.js
@@ -485,3 +488,58 @@ que eu identifico o módulo certo a mexer.
   Função pura testável: `simularJurosCompostos()`.
 - **CSV**: coluna Instrumento mostra FII/REIT e os dividendos saem com o valor recebido.
 - `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v25'` + `juros.js` em `ASSETS`.
+
+## v26 — Fase 1 do projeto "centro de controle do investidor"
+
+- **Menu em cartões** (`index.html`, `style.css`, `js/menu.js`, novo): a aba Menu
+  ficou com a moeda de exibição, uma grade de cartões (Calculadoras, Rendimentos,
+  Dicionário, Suporte; Relatórios e Livros e Cursos aparecem "em breve") e o rodapé.
+  Cada cartão abre uma **tela cheia** (`.tela-sub`, com ← para voltar) por
+  `abrirTela(id)` / `fecharTela(id)`. As telas ficam no nível do corpo da página (não
+  dentro do `.app-scroll`) porque o "puxar para atualizar" aplica `transform` ao
+  conteúdo e isso quebraria elementos `position: fixed`. Modais (z-index 1000) abrem
+  por cima das telas (900).
+- **Calculadoras**: lista com Juros Compostos, Distância até o Strike, Rolagem e
+  Simulador de Payoff. Os blocos antigos foram movidos para telas próprias com os
+  **mesmos ids**, por isso `calcularJuros()`, `calcularDistanciaStrike()` e
+  `calcularRolagem()` continuam iguais. O gráfico de juros redesenha-se sozinho ao
+  abrir a tela (ResizeObserver).
+- **Rendimentos** (`js/rendimentos.js`, novo): abas Por mês / Por ano / Por ativo,
+  total recebido e média mensal (conta todos os meses desde o 1º dividendo, inclusive
+  os vazios). Soma em USD e mostra na moeda de exibição.
+- **Dicionário do Investidor** (`js/dicionario.js`, novo): ~45 termos em 4 categorias
+  (Básico, Indicadores, Dividendos, Opções) com busca sem acentos. Mantém o botão para
+  o Glossário de Opções antigo. Para acrescentar termos, edite o array `DICIONARIO`.
+- **Suporte e informações**: sobre, para quem, objetivo, contato, 6 perguntas
+  frequentes, política de privacidade e termos. O e-mail de contato vem da constante
+  `CONTATO_EMAIL` no topo de `js/menu.js` (vazia = mostra "em breve"). `APP_VERSAO`
+  também está lá. *Os textos de privacidade e termos descrevem o que a app faz hoje;
+  convém revê-los se o comportamento mudar.*
+- **ETF** como novo instrumento (mesmo mecanismo de FII/REIT: `instrumento: 'ACAO'` +
+  `classe: 'ETF'`), com selo, filtro "Apenas ETFs" e rótulo "Cotas".
+- **Diversificação por classe**: novo modo 🧩 Classe na pizza da Carteira — Ações,
+  FIIs, REITs, ETFs, Renda Fixa e Caixa (reserva da Tastytrade). Nova função
+  `classePorTicker()` em `agenda.js`.
+- **Correção na pizza**: a Renda Fixa (em EUR) passou a ser convertida para USD nos
+  modos Dinheiro, Var/Fixa e Classe, igual ao que os totais já faziam. Antes o valor
+  em euros era somado cru ao das ações em dólares.
+- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v26'` + `menu.js`, `rendimentos.js` e
+  `dicionario.js` em `ASSETS`.
+
+## v27
+
+- **Contato**: `CONTATO_EMAIL` em `js/menu.js` agora é `agendapatrimonial.app@gmail.com`
+  (Menu → Suporte mostra o link `mailto:` com o assunto "Agenda Patrimonial v27").
+  `APP_VERSAO` → `v27`.
+- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v27'`.
+
+## v28
+
+- **Contato**: novo `CONTATO_TELEFONE` em `js/menu.js` (968 687 184, link `tel:+351…`), mostrado
+  em Menu → Suporte junto do e-mail. Vazio = não aparece. `APP_VERSAO` → `v28`.
+- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v28'`.
+
+## v29
+
+- **WhatsApp**: Menu → Suporte mostra link `wa.me/351968687184` (mensagem inicial com a versão) e o link de ligar.
+- `APP_VERSAO` → `v29`; `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v29'`.

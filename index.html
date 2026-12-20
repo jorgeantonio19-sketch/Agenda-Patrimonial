@@ -44,6 +44,7 @@
                     <button type="button" class="popup-btn" id="popBtnOpcao" onclick="selecionarInstrumento('OPCAO')">🎲 OPÇÃO</button>
                     <button type="button" class="popup-btn" id="popBtnFii" onclick="selecionarInstrumento('FII')">🏢 FII</button>
                     <button type="button" class="popup-btn" id="popBtnReit" onclick="selecionarInstrumento('REIT')">🏙️ REIT</button>
+                    <button type="button" class="popup-btn" id="popBtnEtf" onclick="selecionarInstrumento('ETF')">🧺 ETF</button>
                 </div>
             </div>
 
@@ -223,6 +224,178 @@
     </div><!-- fim modal-registo-content -->
     </div><!-- fim modalGlossario -->
 
+
+    <!-- TELA: 🧮 Calculadoras -->
+    <div class="tela-sub" id="telaCalculadoras">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaCalculadoras')" aria-label="Voltar">←</button><span>🧮 Calculadoras</span></div>
+        <div class="tela-corpo">
+            <div class="section-card">
+                <button type="button" class="lista-link" onclick="abrirTela('telaJuros')"><span>📈 Juros Compostos</span><span>›</span></button>
+                <button type="button" class="lista-link" onclick="abrirTela('telaStrike')"><span>🎯 Distância até o Strike</span><span>›</span></button>
+                <button type="button" class="lista-link" onclick="abrirTela('telaRolagem')"><span>🔄 Rolagem de Opções</span><span>›</span></button>
+                <button type="button" class="lista-link" onclick="abrirModalSimulador()"><span>🧮 Simulador de Payoff</span><span>›</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA: 📈 Juros Compostos -->
+    <div class="tela-sub" id="telaJuros">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaJuros')" aria-label="Voltar">←</button><span>📈 Juros Compostos</span></div>
+        <div class="tela-corpo">
+            <div class="section-card">
+                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">📈 Juros Compostos</label>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">CAPITAL INICIAL</label>
+                        <input type="number" inputmode="decimal" step="any" id="jurosCapital" placeholder="0.00" oninput="calcularJuros()">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">APORTE MENSAL</label>
+                        <input type="number" inputmode="decimal" step="any" id="jurosAporte" placeholder="0.00" oninput="calcularJuros()">
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">TAXA (%)</label>
+                        <input type="number" inputmode="decimal" step="any" id="jurosTaxa" placeholder="0.00" oninput="calcularJuros()">
+                        <div class="juros-alterna"><button type="button" id="jurosTaxaMes" class="juros-alt" onclick="jurosDefinirTaxa('MES')">ao mês</button><button type="button" id="jurosTaxaAno" class="juros-alt active" onclick="jurosDefinirTaxa('ANO')">ao ano</button></div>
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">PRAZO</label>
+                        <input type="number" inputmode="decimal" step="any" id="jurosPrazo" placeholder="0" oninput="calcularJuros()">
+                        <div class="juros-alterna"><button type="button" id="jurosPrazoMes" class="juros-alt" onclick="jurosDefinirPrazo('MES')">meses</button><button type="button" id="jurosPrazoAno" class="juros-alt active" onclick="jurosDefinirPrazo('ANO')">anos</button></div>
+                    </div>
+                </div>
+                <div id="jurosResultado" style="margin-top:12px; text-align:center; font-size:24px; font-weight:800; color:#34d399;">—</div>
+                <div style="text-align:center; font-size:11px; color:#64748b;">valor final</div>
+                <div id="jurosDetalhe" class="juros-detalhe"></div>
+                <div id="jurosGraficoWrap" style="display:none; margin-top:10px;">
+                    <canvas id="jurosCanvas" style="width:100%; height:150px; display:block;"></canvas>
+                    <div style="display:flex; justify-content:center; gap:14px; font-size:10px; color:#94a3b8; margin-top:4px;"><span><span style="color:#60a5fa;">■</span> investido</span><span><span style="color:#34d399;">■</span> juros</span></div>
+                </div>
+                <details id="jurosTabelaWrap" style="display:none; margin-top:10px;">
+                    <summary style="color:#94a3b8; font-size:12px; font-weight:700; cursor:pointer;">📋 Tabela ano a ano</summary>
+                    <div style="overflow-x:auto; margin-top:6px;">
+                        <table class="juros-tabela"><thead><tr><th>Período</th><th>Investido</th><th>Juros</th><th>Total</th></tr></thead><tbody id="jurosTabelaCorpo"></tbody></table>
+                    </div>
+                </details>
+                <div style="color:#475569; font-size:10px; margin-top:8px;">Aporte no fim de cada mês. Taxa anual tratada como efetiva (equivale a ((1+taxa)^(1/12) − 1) por mês). Valores na moeda de exibição, sem câmbio. Simulação: não considera impostos nem inflação.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA: 🎯 Distância até o Strike -->
+    <div class="tela-sub" id="telaStrike">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaStrike')" aria-label="Voltar">←</button><span>🎯 Distância até o Strike</span></div>
+        <div class="tela-corpo">
+            <div class="section-card">
+                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">🎯 Calculadora de Distância (Strike)</label>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">PREÇO ATUAL</label>
+                        <input type="number" id="calcPrecoAtual" placeholder="0.00" step="0.01" oninput="calcularDistanciaStrike()">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">STRIKE</label>
+                        <input type="number" id="calcStrike" placeholder="0.00" step="0.01" oninput="calcularDistanciaStrike()">
+                    </div>
+                </div>
+                <div id="calcResultado" style="margin-top:10px; text-align:center; font-size:22px; font-weight:800; color:#67e8f9;">—</div>
+                <div id="calcResultadoLabel" style="text-align:center; font-size:11px; color:#64748b;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA: 🔄 Rolagem de Opções -->
+    <div class="tela-sub" id="telaRolagem">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRolagem')" aria-label="Voltar">←</button><span>🔄 Rolagem de Opções</span></div>
+        <div class="tela-corpo">
+            <div class="section-card">
+                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">🔄 Calculadora de Rolagem</label>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">CUSTO P/ FECHAR ATUAL ($)</label>
+                        <input type="number" id="rolCustoFechar" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">PRÉMIO DA NOVA VENDA ($)</label>
+                        <input type="number" id="rolPremioNovo" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">STRIKE NOVO ($)</label>
+                        <input type="number" id="rolStrikeNovo" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:10px; color:#64748b;">DIAS ATÉ NOVO VENC.</label>
+                        <input type="number" id="rolDias" placeholder="0" step="1" oninput="calcularRolagem()">
+                    </div>
+                </div>
+                <div id="rolResultado" style="margin-top:10px; text-align:center; font-size:22px; font-weight:800; color:#67e8f9;">—</div>
+                <div id="rolResultadoLabel" style="text-align:center; font-size:11px; color:#64748b;"></div>
+                <div id="rolResultadoAnualizado" style="text-align:center; font-size:10px; color:#475569; margin-top:2px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA: 💰 Rendimentos -->
+    <div class="tela-sub" id="telaRendimentos">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRendimentos')" aria-label="Voltar">←</button><span>💰 Rendimentos</span></div>
+        <div class="tela-corpo">
+            <div class="seg3">
+                <button type="button" id="rendAbaMES" class="active" onclick="rendimentosAba('MES')">Por mês</button>
+                <button type="button" id="rendAbaANO" onclick="rendimentosAba('ANO')">Por ano</button>
+                <button type="button" id="rendAbaATIVO" onclick="rendimentosAba('ATIVO')">Por ativo</button>
+            </div>
+            <div class="rend-tot"><div><small>Total recebido</small><b id="rendTotal">—</b></div><div><small>Média por mês</small><b id="rendMedia">—</b></div></div>
+            <div id="rendLista"></div>
+            <div style="color:#475569; font-size:10px; margin-top:14px;">Soma os lançamentos 💰 Dividendo do Registo, convertidos para a moeda de exibição. A média conta todos os meses desde o primeiro dividendo, inclusive os sem pagamento.</div>
+        </div>
+    </div>
+
+    <!-- TELA: 📖 Dicionário do Investidor -->
+    <div class="tela-sub" id="telaDicionario">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaDicionario')" aria-label="Voltar">←</button><span>📖 Dicionário do Investidor</span></div>
+        <div class="tela-corpo">
+            <input type="search" id="dicBusca" class="dic-busca" placeholder="🔎 Buscar termo (ex.: P/L, strike, yield)" oninput="renderizarDicionario()" autocomplete="off" autocapitalize="off">
+            <button type="button" class="btn-backup" style="width:100%; margin-bottom:6px; text-align:left; display:flex; justify-content:space-between;" onclick="abrirModalGlossario()"><span>📖 Glossário de Opções (guia completo)</span><span>›</span></button>
+            <div id="dicLista"></div>
+        </div>
+    </div>
+
+    <!-- TELA: 🛟 Suporte e Informações -->
+    <div class="tela-sub" id="telaSuporte">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaSuporte')" aria-label="Voltar">←</button><span>🛟 Suporte e Informações</span></div>
+        <div class="tela-corpo">
+            <div class="sup-bloco"><h3>Sobre o aplicativo</h3>A <b>Agenda Patrimonial</b> é um caderno digital do investidor: regista compras, vendas, opções, dividendos e renda fixa, calcula preço médio, mostra a carteira, a Watchlist e algumas calculadoras. <span id="supVersao"></span></div>
+            <div class="sup-bloco"><h3>Para quem foi desenvolvido</h3>Para quem acompanha a própria carteira (ações, FIIs, REITs, ETFs e opções) e quer controlo simples, sem criar conta e sem enviar os seus dados para ninguém.</div>
+            <div class="sup-bloco"><h3>Objetivo</h3>Ser o lugar único onde o investidor vê o que tem, o que ganhou e o que aprendeu: operações, rendimentos, ferramentas de cálculo e educação financeira.</div>
+            <div class="sup-bloco"><h3>Contato</h3><div id="supContato"></div></div>
+            <div class="sup-bloco"><h3>Perguntas frequentes</h3>
+                <details><summary>Onde ficam guardados os meus dados?</summary><p>Só no seu aparelho, no armazenamento do navegador/app. Não há conta nem base de dados na nuvem. Por isso faça backup (Histórico → Exportar) de vez em quando: se apagar os dados do site no iPhone, os registos desaparecem.</p></details>
+                <details><summary>Como atualizo os preços?</summary><p>Puxe qualquer ecrã para baixo, estando no topo. A app atualiza câmbio, cotações, Watchlist e Renda Fixa. Os preços também se atualizam sozinhos de minuto a minuto.</p></details>
+                <details><summary>Por que o preço pode estar atrasado?</summary><p>As cotações vêm da Yahoo Finance, que não é fonte oficial e pode ter atraso (e, em alguns ativos, falhas). Confirme na sua corretora antes de decidir.</p></details>
+                <details><summary>Como lanço um FII, REIT ou ETF?</summary><p>Botão + → Instrumento → escolha FII, REIT ou ETF. A quantidade aceita casas decimais. Para ativos da B3 use o sufixo .SA no ticker (ex.: XPLG11.SA) e a moeda R$ BRL.</p></details>
+                <details><summary>Como registo um dividendo?</summary><p>Botão + → escolha o instrumento → botão 💰 Dividendo → ticker, data e valor recebido. O dividendo não altera cotas nem preço médio. Veja o total em Menu → Rendimentos.</p></details>
+                <details><summary>As calculadoras são recomendação de investimento?</summary><p>Não. São simulações com os números que você digita (sem impostos nem inflação). Servem para estudar cenários.</p></details>
+            </div>
+            <div class="sup-bloco"><h3>Política de privacidade</h3>
+                <p><b>Os seus registos ficam no seu aparelho.</b> Operações, Watchlist, Renda Fixa e preferências são guardados localmente. A app não tem conta de utilizador e não guarda a sua carteira em nenhum servidor.</p>
+                <p style="margin-top:8px;"><b>O que sai do aparelho:</b> para mostrar cotações, a app envia apenas o <i>símbolo</i> dos ativos (ex.: AAPL) ao servidor da própria app (Vercel), que consulta a Yahoo Finance. Se isso falhar, tenta serviços públicos de proxy (corsproxy.io, allorigins), que podem ver o símbolo consultado e o seu endereço IP. As imagens das notícias vêm dos servidores da Yahoo. Não são enviadas quantidades, preços de compra nem valores da sua carteira.</p>
+                <p style="margin-top:8px;">A app não tem publicidade nem ferramentas de análise de comportamento. Se no futuro existirem links de afiliados, serão identificados como tal.</p>
+                <p style="margin-top:8px;"><b>Apagar tudo:</b> limpe os dados do site nas definições do navegador (no iPhone: Ajustes → Safari → Avançado → Dados de Sites). Faça backup antes se quiser guardar os registos.</p>
+                <p style="margin-top:8px; color:#64748b;">Última atualização: 20/12/2026.</p></div>
+            <div class="sup-bloco"><h3>Termos de utilização</h3>
+                <p>1. A Agenda Patrimonial é uma ferramenta de <b>registo e informação</b>. Não é aconselhamento financeiro, jurídico ou fiscal, nem recomendação de compra ou venda.</p>
+                <p style="margin-top:6px;">2. Cotações, indicadores, dividendos e notícias vêm de terceiros e podem ter atraso, erros ou lacunas. Confirme na fonte oficial antes de decidir.</p>
+                <p style="margin-top:6px;">3. Cálculos e simulações dependem dos dados inseridos e não consideram impostos, taxas nem inflação, salvo indicação em contrário.</p>
+                <p style="margin-top:6px;">4. A app é fornecida “como está”, sem garantias. Investir envolve risco de perda; as decisões e os resultados são da sua responsabilidade.</p>
+                <p style="margin-top:6px;">5. Mantenha cópias de segurança (Exportar): os dados vivem só no seu aparelho. As funcionalidades podem mudar ao longo do tempo.</p>
+                <p style="margin-top:8px; color:#64748b;">Última atualização: 20/12/2026.</p></div>
+        </div>
+    </div>
+
     <!-- MODAL: DETALHE DO ATIVO (toque numa linha da Watchlist) -->
     <div class="modal-overlay" id="modalAtivo" onclick="if(event.target===this) fecharDetalheAtivo()">
     <div class="modal-registo-content modal-ativo-content">
@@ -331,6 +504,7 @@
                         <option value="ACAO">Apenas Ações</option>
                         <option value="FII">Apenas FIIs</option>
                         <option value="REIT">Apenas REITs</option>
+                        <option value="ETF">Apenas ETFs</option>
                         <option value="DIV">Apenas Dividendos</option>
                     </select>
                 </div>
@@ -352,9 +526,10 @@
             <div class="chart-container">
                 <div class="chart-title">📈 Distribuição da Carteira</div>
                 <div class="pizza-modo-seletor">
-                    <button class="pizza-modo-btn" id="btnModoQtd" onclick="mudarModoPizza('quantidade')">🔢 Quantidade</button>
+                    <button class="pizza-modo-btn" id="btnModoQtd" onclick="mudarModoPizza('quantidade')">🔢 Qtd.</button>
                     <button class="pizza-modo-btn" id="btnModoValor" onclick="mudarModoPizza('dinheiro')">💰 Dinheiro</button>
-                    <button class="pizza-modo-btn" id="btnModoTipo" onclick="mudarModoPizza('tipo')">📊 Var. vs Fixa</button>
+                    <button class="pizza-modo-btn" id="btnModoClasse" onclick="mudarModoPizza('classe')">🧩 Classe</button>
+                    <button class="pizza-modo-btn" id="btnModoTipo" onclick="mudarModoPizza('tipo')">📊 Var/Fixa</button>
                 </div>
                 <div class="chart-wrap">
                     <canvas id="pizzaCanvas" width="150" height="150"></canvas>
@@ -537,96 +712,13 @@
                 </div>
                 <div style="color:#475569; font-size:10px; margin-top:6px;">Converte os valores totais da Agenda com câmbio ao vivo. Não altera o que já está gravado.</div>
             </div>
-            <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">🎯 Calculadora de Distância (Strike)</label>
-                <div style="display:flex; gap:8px; margin-top:8px;">
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">PREÇO ATUAL</label>
-                        <input type="number" id="calcPrecoAtual" placeholder="0.00" step="0.01" oninput="calcularDistanciaStrike()">
-                    </div>
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">STRIKE</label>
-                        <input type="number" id="calcStrike" placeholder="0.00" step="0.01" oninput="calcularDistanciaStrike()">
-                    </div>
-                </div>
-                <div id="calcResultado" style="margin-top:10px; text-align:center; font-size:22px; font-weight:800; color:#67e8f9;">—</div>
-                <div id="calcResultadoLabel" style="text-align:center; font-size:11px; color:#64748b;"></div>
-            </div>
-            <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">🔄 Calculadora de Rolagem</label>
-                <div style="display:flex; gap:8px; margin-top:8px;">
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">CUSTO P/ FECHAR ATUAL ($)</label>
-                        <input type="number" id="rolCustoFechar" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
-                    </div>
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">PRÉMIO DA NOVA VENDA ($)</label>
-                        <input type="number" id="rolPremioNovo" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
-                    </div>
-                </div>
-                <div style="display:flex; gap:8px; margin-top:8px;">
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">STRIKE NOVO ($)</label>
-                        <input type="number" id="rolStrikeNovo" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
-                    </div>
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">DIAS ATÉ NOVO VENC.</label>
-                        <input type="number" id="rolDias" placeholder="0" step="1" oninput="calcularRolagem()">
-                    </div>
-                </div>
-                <div id="rolResultado" style="margin-top:10px; text-align:center; font-size:22px; font-weight:800; color:#67e8f9;">—</div>
-                <div id="rolResultadoLabel" style="text-align:center; font-size:11px; color:#64748b;"></div>
-                <div id="rolResultadoAnualizado" style="text-align:center; font-size:10px; color:#475569; margin-top:2px;"></div>
-            </div>
-            <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">📈 Juros Compostos</label>
-                <div style="display:flex; gap:8px; margin-top:8px;">
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">CAPITAL INICIAL</label>
-                        <input type="number" inputmode="decimal" step="any" id="jurosCapital" placeholder="0.00" oninput="calcularJuros()">
-                    </div>
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">APORTE MENSAL</label>
-                        <input type="number" inputmode="decimal" step="any" id="jurosAporte" placeholder="0.00" oninput="calcularJuros()">
-                    </div>
-                </div>
-                <div style="display:flex; gap:8px; margin-top:8px;">
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">TAXA (%)</label>
-                        <input type="number" inputmode="decimal" step="any" id="jurosTaxa" placeholder="0.00" oninput="calcularJuros()">
-                        <div class="juros-alterna"><button type="button" id="jurosTaxaMes" class="juros-alt" onclick="jurosDefinirTaxa('MES')">ao mês</button><button type="button" id="jurosTaxaAno" class="juros-alt active" onclick="jurosDefinirTaxa('ANO')">ao ano</button></div>
-                    </div>
-                    <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">PRAZO</label>
-                        <input type="number" inputmode="decimal" step="any" id="jurosPrazo" placeholder="0" oninput="calcularJuros()">
-                        <div class="juros-alterna"><button type="button" id="jurosPrazoMes" class="juros-alt" onclick="jurosDefinirPrazo('MES')">meses</button><button type="button" id="jurosPrazoAno" class="juros-alt active" onclick="jurosDefinirPrazo('ANO')">anos</button></div>
-                    </div>
-                </div>
-                <div id="jurosResultado" style="margin-top:12px; text-align:center; font-size:24px; font-weight:800; color:#34d399;">—</div>
-                <div style="text-align:center; font-size:11px; color:#64748b;">valor final</div>
-                <div id="jurosDetalhe" class="juros-detalhe"></div>
-                <div id="jurosGraficoWrap" style="display:none; margin-top:10px;">
-                    <canvas id="jurosCanvas" style="width:100%; height:150px; display:block;"></canvas>
-                    <div style="display:flex; justify-content:center; gap:14px; font-size:10px; color:#94a3b8; margin-top:4px;"><span><span style="color:#60a5fa;">■</span> investido</span><span><span style="color:#34d399;">■</span> juros</span></div>
-                </div>
-                <details id="jurosTabelaWrap" style="display:none; margin-top:10px;">
-                    <summary style="color:#94a3b8; font-size:12px; font-weight:700; cursor:pointer;">📋 Tabela ano a ano</summary>
-                    <div style="overflow-x:auto; margin-top:6px;">
-                        <table class="juros-tabela"><thead><tr><th>Período</th><th>Investido</th><th>Juros</th><th>Total</th></tr></thead><tbody id="jurosTabelaCorpo"></tbody></table>
-                    </div>
-                </details>
-                <div style="color:#475569; font-size:10px; margin-top:8px;">Aporte no fim de cada mês. Taxa anual tratada como efetiva (equivale a ((1+taxa)^(1/12) − 1) por mês). Valores na moeda de exibição, sem câmbio. Simulação: não considera impostos nem inflação.</div>
-            </div>
-            <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">📚 Referência</label>
-                <button type="button" onclick="abrirModalGlossario()" class="btn-backup" style="width:100%; margin-top:8px; text-align:left; display:flex; align-items:center; justify-content:space-between;">
-                    <span>📖 Glossário de Opções (Call/Put, ITM/OTM...)</span>
-                    <span>›</span>
-                </button>
-                <button type="button" onclick="abrirModalSimulador()" class="btn-backup" style="width:100%; margin-top:8px; text-align:left; display:flex; align-items:center; justify-content:space-between;">
-                    <span>🧮 Simulador de Payoff</span>
-                    <span>›</span>
-                </button>
+            <div class="menu-grid">
+                <button type="button" class="menu-item" onclick="abrirTela('telaCalculadoras')"><span class="mi-ic">🧮</span><b>Calculadoras</b><span class="mi-sub">Juros, strike, rolagem, payoff</span></button>
+                <button type="button" class="menu-item" onclick="abrirRendimentos()"><span class="mi-ic">💰</span><b>Rendimentos</b><span class="mi-sub">Dividendos recebidos</span></button>
+                <button type="button" class="menu-item" onclick="abrirDicionario()"><span class="mi-ic">📖</span><b>Dicionário</b><span class="mi-sub">Aprenda a investir</span></button>
+                <button type="button" class="menu-item" onclick="abrirTela('telaSuporte')"><span class="mi-ic">🛟</span><b>Suporte</b><span class="mi-sub">Sobre, contato, FAQ</span></button>
+                <button type="button" class="menu-item soon"><span class="mi-ic">📈</span><b>Relatórios</b><span class="mi-sub">Evolução do património</span></button>
+                <button type="button" class="menu-item soon"><span class="mi-ic">📚</span><b>Livros e Cursos</b><span class="mi-sub">Links de afiliados</span></button>
             </div>
             <div class="section-card" style="text-align:center;">
                 <div style="color:#94a3b8; font-size:12px;">© 2026 · <span id="footerNome">Jorge Costa</span> · Todos os direitos reservados</div>
@@ -660,6 +752,9 @@
 <script src="/js/simulador.js"></script>
 <script src="/js/rolagem.js"></script>
 <script src="/js/juros.js"></script>
+<script src="/js/menu.js"></script>
+<script src="/js/rendimentos.js"></script>
+<script src="/js/dicionario.js"></script>
 <script src="/js/atualizar.js"></script>
 <script src="/js/ativo.js"></script>
 <script src="/js/app.js"></script>

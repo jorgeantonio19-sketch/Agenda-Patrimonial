@@ -360,3 +360,51 @@
         .juros-tabela { min-width: 0; width: 100%; font-family: -apple-system, sans-serif; font-size: 11px; }
         .juros-tabela th { position: static; box-shadow: none; }
         @media print { #jurosGraficoWrap { display: none !important; } }
+
+        /* ===== ETF ===== */
+        .btn-trigger-etf { background-color: rgba(56,189,248,0.2); color: #7dd3fc; border: 1px solid #38bdf8; }
+        .popup-btn.active-etf { background-color: rgba(56,189,248,0.3); color: #7dd3fc; border-color: #38bdf8; }
+        .badge-etf { background-color: rgba(56,189,248,0.2); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.55); }
+        .pizza-modo-btn { font-size: 10px; padding: 7px 2px; }
+
+        /* ===== MENU EM CARTÕES + TELAS ===== */
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .menu-item { position: relative; text-align: left; background: rgba(15,23,42,0.9); border: 1px solid rgba(30,41,59,0.9); border-radius: 14px; padding: 14px 12px; min-height: 96px; color: #e2e8f0; -webkit-appearance: none; appearance: none; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: rgba(59,130,246,0.15); }
+        .menu-item:active { background: rgba(30,41,59,0.9); }
+        .menu-item .mi-ic { font-size: 24px; display: block; }
+        .menu-item b { display: block; margin-top: 6px; font-size: 14px; color: #f8fafc; }
+        .menu-item .mi-sub { font-size: 11px; color: #64748b; }
+        .menu-item.soon { opacity: 0.55; pointer-events: none; }
+        .menu-item.soon::after { content: "em breve"; position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 800; text-transform: uppercase; color: #fbbf24; border: 1px solid rgba(251,191,36,0.5); border-radius: 6px; padding: 2px 5px; }
+        .tela-sub { display: none; position: fixed; inset: 0; z-index: 900; flex-direction: column; background-color: #070d1e; }
+        .tela-sub.active { display: flex; }
+        .tela-topo { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; border-bottom: 1px solid #1e293b; font-weight: 800; color: #f8fafc; font-size: 16px; }
+        .tela-voltar { width: 34px; height: 34px; border-radius: 10px; border: none; background: #1e293b; color: #94a3b8; font-size: 18px; -webkit-appearance: none; appearance: none; }
+        .tela-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: none; padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+        .lista-link { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 4px; border: none; border-bottom: 1px solid rgba(30,41,59,0.7); background: none; color: #e2e8f0; font-size: 14px; font-family: inherit; text-align: left; }
+        .lista-link:last-child { border-bottom: none; }
+        .lista-link span:last-child { color: #64748b; }
+        .seg3 { display: flex; gap: 6px; margin-bottom: 12px; }
+        .seg3 button { flex: 1; padding: 8px 0; border-radius: 8px; border: none; background: #1e293b; color: #94a3b8; font-size: 12px; font-weight: 700; -webkit-appearance: none; appearance: none; }
+        .seg3 button.active { background: #2563eb; color: #fff; }
+        .rend-tot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .rend-tot div { background: rgba(15,23,42,0.9); border: 1px solid #1e293b; border-radius: 10px; padding: 10px; text-align: center; }
+        .rend-tot small { display: block; font-size: 9px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+        .rend-tot b { font-size: 16px; color: #34d399; }
+        .rend-ano { display: flex; justify-content: space-between; color: #f59e0b; font-size: 12px; font-weight: 800; text-transform: uppercase; margin: 14px 0 4px; }
+        .rend-lin { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(30,41,59,0.7); font-size: 13px; }
+        .rend-lin b { color: #34d399; white-space: nowrap; }
+        .rend-lin small { display: block; color: #64748b; font-size: 11px; margin-top: 2px; }
+        .vazio-msg { color: #64748b; font-size: 13px; text-align: center; padding: 28px 8px; line-height: 1.5; }
+        .dic-busca { width: 100%; margin-bottom: 12px; }
+        .dic-cat { color: #f59e0b; font-size: 12px; font-weight: 800; text-transform: uppercase; margin: 16px 0 6px; }
+        .dic-termo { background: rgba(15,23,42,0.7); border: 1px solid rgba(30,41,59,0.8); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+        .dic-termo b { color: #f8fafc; font-size: 14px; }
+        .dic-termo div { color: #94a3b8; font-size: 12.5px; line-height: 1.5; margin-top: 3px; }
+        .sup-bloco { background: rgba(15,23,42,0.7); border: 1px solid rgba(30,41,59,0.8); border-radius: 12px; padding: 12px; margin-bottom: 10px; color: #94a3b8; font-size: 13px; line-height: 1.55; }
+        .sup-bloco h3 { color: #f8fafc; font-size: 14px; margin-bottom: 6px; }
+        .sup-bloco details { border-top: 1px solid rgba(30,41,59,0.7); padding: 9px 0; }
+        .sup-bloco details:first-of-type { border-top: none; }
+        .sup-bloco summary { color: #e2e8f0; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .sup-bloco details p { margin-top: 6px; }
+        @media print { .tela-sub, .menu-grid { display: none !important; } }
