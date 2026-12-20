@@ -12,12 +12,12 @@
         const linhas = linhasOrdenadas.map(op => [
             op.data,
             op.ticker,
-            op.instrumento === 'ACAO' ? 'AÇÃO' : 'OPÇÃO',
+            op.instrumento === 'ACAO' ? ((op.classe && op.classe !== 'ACAO') ? op.classe : 'AÇÃO') : 'OPÇÃO',
             op.instrumento === 'OPCAO' ? op.tipoOpcao : '',
             op.direcao,
             op.preco.toFixed(2),
             op.qtdOriginal,
-            op.valorEfeito.toFixed(2),
+            (op.direcao === 'DIVIDENDO' ? op.dividendo : op.valorEfeito).toFixed(2),
             (op.premioFechamento !== null && op.premioFechamento !== undefined) ? op.premioFechamento.toFixed(2) : '',
             op.dataExercicio ? op.dataExercicio.split('-').reverse().join('/') : ''
         ]);

@@ -15,21 +15,30 @@
         const popup = document.getElementById('popupInstrumento');
         popup.style.display = (popup.style.display === 'flex') ? 'none' : 'flex';
     }
+    // Tipos do Registo. FII e REIT são guardados como instrumento 'ACAO' + campo `classe`
+    // (assim posições, totais e pizza continuam a tratá-los como renda variável).
+    const TIPOS_INSTRUMENTO = {
+        ACAO:  { txt: '📊 AÇÃO',  trig: 'btn-trigger-acao',  pop: 'popBtnAcao',  ativo: 'active-acao' },
+        OPCAO: { txt: '🎲 OPÇÃO', trig: 'btn-trigger-opcao', pop: 'popBtnOpcao', ativo: 'active-opcao' },
+        FII:   { txt: '🏢 FII',   trig: 'btn-trigger-fii',   pop: 'popBtnFii',   ativo: 'active-fii' },
+        REIT:  { txt: '🏙️ REIT',  trig: 'btn-trigger-reit',  pop: 'popBtnReit',  ativo: 'active-reit' }
+    };
+    function classeDoItem(op) { return op.classe || 'ACAO'; }
+    // Quantidade com casas decimais: arredonda a 6 casas para não acumular erro de vírgula flutuante
+    function arredQtd(n) { return Math.round((Number(n) || 0) * 1e6) / 1e6; }
+    function fmtQtd(n) { return String(arredQtd(n)); }
+
     function selecionarInstrumento(tipo) {
         document.getElementById('instrumento').value = tipo;
         localStorage.setItem('agenda_instrumento_ativo', tipo);
-        const btnAcao = document.getElementById('popBtnAcao');
-        const btnOpcao = document.getElementById('popBtnOpcao');
         const trigger = document.getElementById('idBtnInstrumentoTrigger');
-        trigger.classList.remove('btn-trigger-padrao','btn-trigger-acao','btn-trigger-opcao');
-        if (tipo === 'ACAO') {
-            btnAcao.classList.add('active-acao'); btnOpcao.classList.remove('active-opcao');
-            trigger.innerHTML = "📊 AÇÃO"; trigger.classList.add('btn-trigger-acao');
-        } else if (tipo === 'OPCAO') {
-            btnAcao.classList.remove('active-acao'); btnOpcao.classList.add('active-opcao');
-            trigger.innerHTML = "🎲 OPÇÃO"; trigger.classList.add('btn-trigger-opcao');
+        trigger.classList.remove('btn-trigger-padrao', ...Object.values(TIPOS_INSTRUMENTO).map(t => t.trig));
+        Object.values(TIPOS_INSTRUMENTO).forEach(t => { const b = document.getElementById(t.pop); if (b) b.classList.remove(t.ativo); });
+        const cfg = TIPOS_INSTRUMENTO[tipo];
+        if (cfg) {
+            const b = document.getElementById(cfg.pop); if (b) b.classList.add(cfg.ativo);
+            trigger.innerHTML = cfg.txt; trigger.classList.add(cfg.trig);
         } else {
-            btnAcao.classList.remove('active-acao'); btnOpcao.classList.remove('active-opcao');
             trigger.innerHTML = "🎸 Instrumento"; trigger.classList.add('btn-trigger-padrao');
         }
         document.getElementById('popupInstrumento').style.display = 'none';
@@ -46,14 +55,26 @@
         const sel = document.getElementById('direcao');
         const bt = document.getElementById('btnTouro');
         const bu = document.getElementById('btnUrso');
-        if (dir === 'VENDA') { sel.className = "direcao-balao direcao-venda"; bu.classList.add('active'); bt.classList.remove('active'); }
-        else { sel.className = "direcao-balao direcao-compra"; bt.classList.add('active'); bu.classList.remove('active'); }
+        const bd = document.getElementById('btnDiv');
+        bt.classList.toggle('active', dir === 'COMPRA');
+        bu.classList.toggle('active', dir === 'VENDA');
+        if (bd) bd.classList.toggle('active', dir === 'DIVIDENDO');
+        sel.className = "direcao-balao " + (dir === 'VENDA' ? "direcao-venda" : "direcao-compra");
+        aplicarModoDividendo();
+    }
+    // No modo Dividendo só interessa a data, o ativo e o valor recebido: esconde cotas/preço/PM.
+    function aplicarModoDividendo() {
+        const inst = document.getElementById('instrumento').value;
+        const div = inst !== 'OPCAO' && document.getElementById('direcao').value === 'DIVIDENDO';
+        document.getElementById('containerQtd').style.display = div ? 'none' : '';
+        document.getElementById('containerPrecoRef').style.display = div ? 'none' : '';
+        if (inst !== 'OPCAO') document.getElementById('containerPrecoMedioData').style.display = div ? 'none' : 'flex';
     }
 
     // ===== PRÉMIO =====
     function calcularPremioUnitarioDinamico() {
         if (document.getElementById('instrumento').value !== 'OPCAO') return;
-        const qtd = parseInt(document.getElementById('qtdAcoes').value) || 0;
+        const qtd = parseFloat(document.getElementById('qtdAcoes').value) || 0;
         const fin = parseFloat(document.getElementById('valorFinanceiro').value) || 0;
         const box = document.getElementById('boxPremioUnitario');
         box.innerText = (qtd > 0 && fin >= 0) ? `${simboloMoeda(formMoedaSelecionada)}${(fin/qtd).toFixed(2)} /ação` : `${simboloMoeda(formMoedaSelecionada)}0.00 /ação`;
@@ -70,7 +91,16 @@
         const cde = document.getElementById('containerDataExercicio');
         const cpf = document.getElementById('containerPremioFechamento');
         const so = document.getElementById('tipoOpcao');
-        if (inst === 'ACAO') {
+        // Botão 💰 Dividendo e opções da Direção dependem do instrumento
+        const bd = document.getElementById('btnDiv');
+        if (bd) bd.style.display = inst === 'OPCAO' ? 'none' : '';
+        const selDir = document.getElementById('direcao');
+        const dirAtual = selDir.value;
+        selDir.innerHTML = inst === 'OPCAO'
+            ? '<option value="VENDA">Venda/Rolagem (Recebe Prêmio)</option><option value="COMPRA">Compra (Aloca Capital)</option>'
+            : '<option value="COMPRA">Compra (Aloca Capital)</option><option value="VENDA">Venda (Realiza Capital)</option><option value="DIVIDENDO">Dividendo (Recebido)</option>';
+        selDir.value = [...selDir.options].some(o => o.value === dirAtual) ? dirAtual : (inst === 'OPCAO' ? 'VENDA' : 'COMPRA');
+        if (inst !== 'OPCAO') {
             ccp.style.display='none'; cvo.style.display='none'; cpmd.style.display='flex'; so.disabled=true;
             cde.style.display='none'; cpf.style.display='none';
             cd.classList.add('span-full'); cf.classList.add('span-full');
@@ -105,8 +135,16 @@
         const ifin = document.getElementById('valorFinanceiro');
         const lp = document.getElementById('labelPrecoRef');
         const lv = document.getElementById('labelVagaDinamica');
-        if (inst === 'ACAO') { lp.innerText="Preço da Ação ($)"; lf.innerText="Valor Financeiro ($)"; ifin.style.color="#f8fafc"; }
+        const lq = document.getElementById('labelQtd');
+        if (inst !== 'OPCAO') {
+            const ehFundo = inst === 'FII' || inst === 'REIT';
+            lq.innerText = ehFundo ? "Cotas" : "Qtd. Ações";
+            lp.innerText = ehFundo ? "Preço da Cota ($)" : "Preço da Ação ($)";
+            if (dir === 'DIVIDENDO') { lf.innerText = "Dividendo Recebido ($)"; ifin.style.color = "#34d399"; }
+            else { lf.innerText = "Valor Financeiro ($)"; ifin.style.color = "#f8fafc"; }
+        }
         else {
+            lq.innerText = "Qtd. Ações (Lote)";
             lp.innerText="Preço Ref. Strike ($)";
             if (dir === 'VENDA') { lf.innerText="Prémio Recebido ($)"; lv.innerText="Prémio Rec. / Ação ($)"; ifin.style.color="#34d399"; }
             else { lf.innerText="Prémio Pago ($)"; lv.innerText="Prémio Pago / Ação ($)"; ifin.style.color="#f87171"; }
@@ -121,18 +159,26 @@
         const dataRaw = document.getElementById('dataOp').value;
         const dataFormatada = dataRaw.split('-').reverse().join('/');
         const direcao = document.getElementById('direcao').value;
-        const instrumento = document.getElementById('instrumento').value;
+        const tipoSel = document.getElementById('instrumento').value;   // ACAO | OPCAO | FII | REIT
+        const instrumento = tipoSel === 'OPCAO' ? 'OPCAO' : 'ACAO';
+        const classe = (tipoSel === 'FII' || tipoSel === 'REIT') ? tipoSel : 'ACAO';
+        const ehDividendo = instrumento === 'ACAO' && direcao === 'DIVIDENDO';
         const tipoOpcao = instrumento === 'OPCAO' ? document.getElementById('tipoOpcao').value : 'N/A';
         const preco = parseFloat(document.getElementById('precoAtivo').value) || 0;
-        const qtd = parseInt(document.getElementById('qtdAcoes').value) || 0;
+        const qtd = arredQtd(parseFloat(document.getElementById('qtdAcoes').value));
         const valorBruto = parseFloat(document.getElementById('valorFinanceiro').value) || 0;
-        const precoMedioData = instrumento === 'ACAO' ? (parseFloat(document.getElementById('precoMedioData').value) || 0) : 0;
+        const precoMedioData = (instrumento === 'ACAO' && !ehDividendo) ? (parseFloat(document.getElementById('precoMedioData').value) || 0) : 0;
         const dataExercicio = instrumento === 'OPCAO' ? document.getElementById('dataExercicio').value : '';
         const premioFechamentoRaw = instrumento === 'OPCAO' ? document.getElementById('premioFechamento').value : '';
         const premioFechamento = premioFechamentoRaw !== '' ? parseFloat(premioFechamentoRaw) : null;
 
-        let valorEfeito = 0, qtdEfeito = 0;
-        if (instrumento === 'OPCAO') {
+        if (ehDividendo && !(valorBruto > 0)) { alert('Indique o valor do dividendo recebido.'); return; }
+        let valorEfeito = 0, qtdEfeito = 0, dividendo = 0;
+        let precoGravar = preco, qtdGravar = qtd;
+        if (ehDividendo) {
+            // Dividendo não mexe em cotas nem em preço médio: só regista o valor recebido
+            dividendo = valorBruto; precoGravar = 0; qtdGravar = 0;
+        } else if (instrumento === 'OPCAO') {
             valorEfeito = (direcao === 'VENDA') ? -valorBruto : valorBruto; qtdEfeito = 0;
         } else {
             if (direcao === 'COMPRA') { valorEfeito = valorBruto; qtdEfeito = qtd; }
@@ -142,14 +188,14 @@
         if (idItemEditando !== null) {
             const idx = agenda.findIndex(i => i.id === idItemEditando);
             if (idx !== -1) {
-                agenda[idx] = { ...agenda[idx], ticker, data: dataFormatada, direcao, instrumento, tipoOpcao, preco, qtdOriginal: qtd, qtdEfeito, valorEfeito, precoMedioData, dataExercicio, premioFechamento, moeda: formMoedaSelecionada };
+                agenda[idx] = { ...agenda[idx], ticker, data: dataFormatada, direcao, instrumento, classe, dividendo, tipoOpcao, preco: precoGravar, qtdOriginal: qtdGravar, qtdEfeito, valorEfeito, precoMedioData, dataExercicio, premioFechamento, moeda: formMoedaSelecionada };
             }
             idItemEditando = null;
             document.getElementById('btnSubmitForm').innerText = "Gravar na Agenda";
             document.getElementById('btnSubmitForm').classList.remove('btn-edit-mode');
             document.getElementById('tituloFormulario').innerText = "✍️ Registar Movimento";
         } else {
-            agenda.push({ id: Date.now() + Math.floor(Math.random()*1000), ticker, data: dataFormatada, direcao, instrumento, tipoOpcao, preco, qtdOriginal: qtd, qtdEfeito, valorEfeito, precoMedioData, dataExercicio, premioFechamento, moeda: formMoedaSelecionada });
+            agenda.push({ id: Date.now() + Math.floor(Math.random()*1000), ticker, data: dataFormatada, direcao, instrumento, classe, dividendo, tipoOpcao, preco: precoGravar, qtdOriginal: qtdGravar, qtdEfeito, valorEfeito, precoMedioData, dataExercicio, premioFechamento, moeda: formMoedaSelecionada });
         }
 
         persistirDadosAgenda(agenda);
@@ -182,7 +228,7 @@
         const partes = item.data.split('/');
         if (partes.length === 3) document.getElementById('dataOp').value = `${partes[2]}-${partes[1]}-${partes[0]}`;
         document.getElementById('ativo').value = item.ticker;
-        selecionarInstrumento(item.instrumento);
+        selecionarInstrumento(item.instrumento === 'OPCAO' ? 'OPCAO' : classeDoItem(item));
         if (item.instrumento === 'OPCAO') {
             document.getElementById('tipoOpcao').value = item.tipoOpcao;
             document.getElementById('dataExercicio').value = item.dataExercicio || '';
@@ -192,7 +238,7 @@
         document.getElementById('direcao').value = item.direcao;
         document.getElementById('precoAtivo').value = item.preco;
         document.getElementById('qtdAcoes').value = item.qtdOriginal;
-        document.getElementById('valorFinanceiro').value = Math.abs(item.valorEfeito);
+        document.getElementById('valorFinanceiro').value = item.direcao === 'DIVIDENDO' ? item.dividendo : Math.abs(item.valorEfeito);
         atualizarEstiloDirecao(); ajustarLabelsDinamicos();
         if (item.instrumento === 'OPCAO') calcularPremioUnitarioDinamico();
         document.getElementById('tituloFormulario').innerText = "✏️ Modo de Edição Ativo";
@@ -310,7 +356,7 @@
         ordenada.forEach(op => {
             if (op.instrumento !== 'ACAO') return;
             if (!posicoes[op.ticker]) posicoes[op.ticker] = { qtd: 0, moeda: op.moeda || 'USD' };
-            posicoes[op.ticker].qtd += op.qtdEfeito;
+            posicoes[op.ticker].qtd = arredQtd(posicoes[op.ticker].qtd + op.qtdEfeito);
             posicoes[op.ticker].moeda = op.moeda || 'USD';
         });
         return Object.keys(posicoes)
@@ -366,6 +412,27 @@
             }, 0);
     }
 
+    // ===== DIVIDENDOS RECEBIDOS (informativo) =====
+    // Soma as operações "Dividendo". Com um ativo filtrado: valor na moeda do ativo + rendimento
+    // acumulado sobre o capital alocado. Com "TODOS": total convertido para USD.
+    function atualizarResumoDividendos(filtro, capitalAlocado, moedaAtivo) {
+        const el = document.getElementById('resumoDividendos');
+        if (!el) return;
+        const divs = agenda.filter(op => op.direcao === 'DIVIDENDO' && (filtro === 'TODOS' || op.ticker === filtro));
+        if (!divs.length) { el.style.display = 'none'; return; }
+        let texto;
+        if (filtro === 'TODOS') {
+            const totalUSD = divs.reduce((s, op) => s + converterParaUSD(op.dividendo || 0, op.moeda || 'USD'), 0);
+            texto = `💰 Dividendos recebidos (todos): <b>${formatarMoeda(totalUSD, 'USD')}</b> · ${divs.length} pagamento(s)`;
+        } else {
+            const total = divs.reduce((s, op) => s + (op.dividendo || 0), 0);
+            const rend = capitalAlocado > 0 ? ` · rendimento s/ custo: <b>${(total / capitalAlocado * 100).toFixed(2)}%</b>` : '';
+            texto = `💰 Dividendos de ${filtro}: <b>${formatarMoeda(total, moedaAtivo)}</b> · ${divs.length} pagamento(s)${rend}`;
+        }
+        el.innerHTML = texto;
+        el.style.display = 'block';
+    }
+
     // ===== PROCESSAR AGENDA =====
     function processarAgenda() {
         const filtro = document.getElementById('filtroAtivo').value || 'TODOS';
@@ -390,29 +457,38 @@
             const t = op.ticker;
             if (!dineroPorAtivo[t]) { dineroPorAtivo[t] = 0; acoesPorAtivo[t] = 0; }
             dineroPorAtivo[t] += op.valorEfeito;
-            acoesPorAtivo[t] += op.qtdEfeito;
+            acoesPorAtivo[t] = arredQtd(acoesPorAtivo[t] + op.qtdEfeito);
             const pmEvo = acoesPorAtivo[t] > 0 ? (dineroPorAtivo[t] / acoesPorAtivo[t]) : 0;
             const passaFiltroAtivo = (filtro === 'TODOS' || t === filtro);
             const passaFiltroTipo = (filtroTipo === 'TODOS')
-                || (filtroTipo === 'ACAO' && op.instrumento === 'ACAO')
+                || (filtroTipo === 'ACAO' && op.instrumento === 'ACAO' && classeDoItem(op) === 'ACAO')
+                || (filtroTipo === 'FII' && op.instrumento === 'ACAO' && classeDoItem(op) === 'FII')
+                || (filtroTipo === 'REIT' && op.instrumento === 'ACAO' && classeDoItem(op) === 'REIT')
+                || (filtroTipo === 'DIV' && op.direcao === 'DIVIDENDO')
                 || (filtroTipo === 'CALL' && op.instrumento === 'OPCAO' && op.tipoOpcao === 'CALL')
                 || (filtroTipo === 'PUT' && op.instrumento === 'OPCAO' && op.tipoOpcao === 'PUT');
             if (passaFiltroAtivo && passaFiltroTipo) {
-                const corValor = op.valorEfeito < 0 ? 'text-green' : '';
-                const sinal = op.valorEfeito < 0 ? '+' : '-';
-                let badgeCls = op.instrumento === 'ACAO' ? 'badge-acao' : (op.tipoOpcao === 'PUT' ? 'badge-put' : 'badge-call');
-                let badgeTxt = op.instrumento === 'ACAO' ? 'AÇÃO' : op.tipoOpcao;
-                let dirTxt = op.direcao === 'VENDA' ? '<span class="text-green">VD</span>' : '<span class="text-blue">CP</span>';
+                const ehDiv = op.direcao === 'DIVIDENDO';
+                const corValor = (ehDiv || op.valorEfeito < 0) ? 'text-green' : '';
+                const sinal = (ehDiv || op.valorEfeito < 0) ? '+' : '-';
+                const cls = classeDoItem(op);
+                let badgeCls = ehDiv ? 'badge-div' : (op.instrumento === 'ACAO' ? (cls === 'FII' ? 'badge-fii' : cls === 'REIT' ? 'badge-reit' : 'badge-acao') : (op.tipoOpcao === 'PUT' ? 'badge-put' : 'badge-call'));
+                let badgeTxt = ehDiv ? 'DIV ' + cls.replace('ACAO', 'AÇÃO') : (op.instrumento === 'ACAO' ? (cls === 'ACAO' ? 'AÇÃO' : cls) : op.tipoOpcao);
+                let dirTxt = ehDiv ? '<span class="text-green">💰</span>' : (op.direcao === 'VENDA' ? '<span class="text-green">VD</span>' : '<span class="text-blue">CP</span>');
                 let pmExib = op.instrumento === 'ACAO' && op.precoMedioData ? op.precoMedioData : pmEvo;
+                const valorFluxo = ehDiv ? op.dividendo : Math.abs(op.valorEfeito);
+                const refTxt = ehDiv
+                    ? (acoesPorAtivo[t] > 0 ? `${simboloMoeda(op.moeda)}${(op.dividendo / acoesPorAtivo[t]).toFixed(3)}<span style="font-size:8px;color:#64748b;">/cota</span>` : '—')
+                    : `${simboloMoeda(op.moeda)}${op.preco.toFixed(2)}`;
                 linhasHTML.push(`<tr>
                     <td style="padding-left:8px;color:#64748b;">${op.data.substring(0,5)}</td>
                     <td class="text-amber"><b>${op.ticker}</b></td>
                     <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
                     <td>${dirTxt}</td>
-                    <td>${simboloMoeda(op.moeda)}${op.preco.toFixed(2)}</td>
-                    <td>${op.qtdOriginal}</td>
-                    <td class="${corValor}">${sinal}${formatarMoeda(Math.abs(op.valorEfeito), op.moeda || 'USD')}</td>
-                    <td style="color:${acoesPorAtivo[t]>0?'#fbbf24':'#64748b'};font-weight:600;">${acoesPorAtivo[t]}</td>
+                    <td>${refTxt}</td>
+                    <td>${ehDiv ? '—' : fmtQtd(op.qtdOriginal)}</td>
+                    <td class="${corValor}">${sinal}${formatarMoeda(valorFluxo, op.moeda || 'USD')}</td>
+                    <td style="color:${acoesPorAtivo[t]>0?'#fbbf24':'#64748b'};font-weight:600;">${fmtQtd(acoesPorAtivo[t])}</td>
                     <td class="text-green" style="font-weight:700;">${simboloMoeda(op.moeda)}${pmExib.toFixed(3)}</td>
                     ${gerarCelulaExercicio(op)}
                     ${gerarCelulaPnL(op)}
@@ -429,9 +505,10 @@
             let total = 0; Object.keys(acoesPorAtivo).forEach(k => total += acoesPorAtivo[k]);
             document.getElementById('resumoTotalAplicado').innerText = "Selecione Ativo";
             document.getElementById('resumoTotalAplicado').style.color = "#94a3b8";
-            document.getElementById('resumoTotalAcoes').innerText = total;
+            document.getElementById('resumoTotalAcoes').innerText = fmtQtd(total);
             document.getElementById('resumoPM').innerText = "Múltiplos Ativos";
             document.getElementById('resumoPM').style.color = "#94a3b8";
+            atualizarResumoDividendos('TODOS', 0, 'USD');
         } else {
             const din = dineroPorAtivo[filtro] || 0;
             const acoes = acoesPorAtivo[filtro] || 0;
@@ -439,8 +516,9 @@
             const moedaAtivo = (agenda.find(i => i.ticker === filtro) || {}).moeda || 'USD';
             document.getElementById('resumoTotalAplicado').innerText = formatarMoeda(Math.max(0,din), moedaAtivo);
             document.getElementById('resumoTotalAplicado').style.color = "#34d399";
-            document.getElementById('resumoTotalAcoes').innerText = acoes;
+            document.getElementById('resumoTotalAcoes').innerText = fmtQtd(acoes);
             document.getElementById('resumoPM').innerText = `${simboloMoeda(moedaAtivo)}${pm.toFixed(3)}`;
             document.getElementById('resumoPM').style.color = "#34d399";
+            atualizarResumoDividendos(filtro, din, moedaAtivo);
         }
     }
