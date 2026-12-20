@@ -126,8 +126,8 @@
         .btn-trigger-padrao { background-color: rgba(13,148,136,0.2); color: #2dd4bf; border: 1px solid #2dd4bf; }
         .btn-trigger-acao { background-color: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid #06b6d4; }
         .btn-trigger-opcao { background-color: rgba(234,179,8,0.2); color: #fef08a; border: 1px solid #eab305; }
-        .popup-menu { display: none; flex-direction: row; position: absolute; top: 46px; left: 50%; transform: translateX(-50%); background-color: rgba(15,23,42,0.95); border: 1px solid #475569; border-radius: 12px; padding: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 100; gap: 10px; min-width: 240px; }
-        .popup-btn { flex: 1; padding: 12px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; cursor: pointer; border: 1px solid transparent; color: #cbd5e1; background-color: #334155; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .popup-menu { display: none; flex-direction: row; flex-wrap: wrap; position: absolute; top: 46px; left: 50%; transform: translateX(-50%); background-color: rgba(15,23,42,0.95); border: 1px solid #475569; border-radius: 12px; padding: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 100; gap: 10px; min-width: 280px; }
+        .popup-btn { flex: 1 1 40%; padding: 12px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; cursor: pointer; border: 1px solid transparent; color: #cbd5e1; background-color: #334155; display: flex; flex-direction: column; align-items: center; gap: 4px; }
         .popup-btn.active-acao { background-color: rgba(6,182,212,0.3); color: #67e8f9; border-color: #06b6d4; }
         .popup-btn.active-opcao { background-color: rgba(234,179,8,0.3); color: #fef08a; border-color: #eab305; }
 
@@ -334,3 +334,29 @@
         .ativo-vazio, .ativo-erro { color: #64748b; font-size: 13px; text-align: center; padding: 24px 8px; }
         .ativo-diag { color: #475569; font-size: 10.5px; text-align: center; margin-top: 20px; line-height: 1.5; }
         @media print { .ptr-ind, #modalAtivo { display: none !important; } }
+
+        /* ===== FII / REIT / DIVIDENDO ===== */
+        .btn-trigger-fii { background-color: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; }
+        .btn-trigger-reit { background-color: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid #a855f7; }
+        .popup-btn.active-fii { background-color: rgba(16,185,129,0.3); color: #6ee7b7; border-color: #10b981; }
+        .popup-btn.active-reit { background-color: rgba(168,85,247,0.3); color: #d8b4fe; border-color: #a855f7; }
+        .badge-fii { background-color: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.55); }
+        .badge-reit { background-color: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.55); }
+        .badge-div { background-color: rgba(52,211,153,0.15); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.5); }
+        .btn-div { border-color: #fbbf24; color: #fbbf24; min-width: 60px; padding: 6px 8px; }
+        .btn-div.active { background-color: #78350f !important; color: #ffffff !important; border-color: #fbbf24 !important; }
+        .bull-bear-container { gap: 6px; }
+        .btn-animal { min-width: 60px; padding: 6px 8px; }
+        @media print { #resumoDividendos { display: none !important; } }
+
+        /* ===== JUROS COMPOSTOS ===== */
+        .juros-alterna { display: flex; gap: 4px; margin-top: 4px; }
+        .juros-alt { flex: 1; padding: 5px 0; border-radius: 6px; border: none; background: rgba(30,41,59,0.9); color: #94a3b8; font-size: 11px; font-weight: 700; -webkit-appearance: none; appearance: none; }
+        .juros-alt.active { background: #2563eb; color: #fff; }
+        .juros-detalhe { margin-top: 8px; font-size: 12px; }
+        .juros-lin { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(30,41,59,0.7); color: #94a3b8; }
+        .juros-lin:last-child { border-bottom: none; }
+        .juros-lin b { color: #f1f5f9; text-align: right; }
+        .juros-tabela { min-width: 0; width: 100%; font-family: -apple-system, sans-serif; font-size: 11px; }
+        .juros-tabela th { position: static; box-shadow: none; }
+        @media print { #jurosGraficoWrap { display: none !important; } }

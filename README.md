@@ -30,6 +30,7 @@ agenda-patrimonial/
     ├── backup.js
     ├── simulador.js
     ├── rolagem.js
+    ├── juros.js
     ├── atualizar.js
     ├── ativo.js
     └── app.js
@@ -454,3 +455,33 @@ que eu identifico o módulo certo a mexer.
   preço que a Watch já tem e o botão "Tentar de novo".
 - `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v24'` + `atualizar.js` e
   `ativo.js` na lista `ASSETS`.
+
+## v25
+
+- **FII e REIT como instrumentos** (`js/agenda.js`, `index.html`, `style.css`): o
+  botão Instrumento do Registo ganhou 🏢 FII e 🏙️ REIT. Internamente são gravados
+  como `instrumento: 'ACAO'` + novo campo `classe: 'FII' | 'REIT'` (itens antigos
+  sem `classe` contam como AÇÃO). Por isso posições, totais e pizza continuam a
+  tratá-los como renda variável, sem mexer em mais nada. No Histórico têm selo
+  próprio (FII verde, REIT roxo) e o rótulo da quantidade passa a "Cotas".
+  Filtro por tipo: novas opções Apenas FIIs / REITs / Dividendos (e "Apenas Ações"
+  agora exclui FII/REIT). Ativos da B3 usam o sufixo `.SA` (ex.: `XPLG11.SA`).
+- **Dividendos** (nova direção 💰 Dividendo, para Ação, FII e REIT): grava só o
+  valor recebido (`dividendo`); `valorEfeito` e `qtdEfeito` ficam 0, por isso não
+  alteram cotas, capital alocado nem preço médio. No Histórico a linha mostra o
+  selo "DIV FII", o valor recebido (+) e, na coluna Ref., o dividendo por cota.
+  Por baixo dos widgets aparece o resumo: com um ativo filtrado, total recebido +
+  rendimento acumulado sobre o capital alocado; com "TODOS", o total em USD.
+  `calcularAcoesDetidas()` e `processarAgenda()` não mudaram de lógica.
+- **Quantidade com casas decimais** (Registo): o campo aceita 21.17 (antes
+  `parseInt` cortava para 21). As somas são arredondadas a 6 casas
+  (`arredQtd()`) para que 0,1 + 0,2 − 0,3 dê exatamente 0 e não deixe "posição
+  fantasma". Dica: já podes corrigir os lançamentos aproximados do pie de REITs.
+- **Calculadora de Juros Compostos** (`js/juros.js`, novo; cartão na aba Menu):
+  capital inicial, aporte mensal, taxa ao mês/ao ano e prazo em meses/anos.
+  Mostra valor final, total investido, juros, retorno %, taxa equivalente,
+  gráfico (investido x juros) e tabela ano a ano. Aporte no fim do mês; taxa
+  anual tratada como efetiva. Guarda as últimas entradas no aparelho.
+  Função pura testável: `simularJurosCompostos()`.
+- **CSV**: coluna Instrumento mostra FII/REIT e os dividendos saem com o valor recebido.
+- `sw.js` → `CACHE_NAME = 'agenda-patrimonial-v25'` + `juros.js` em `ASSETS`.
