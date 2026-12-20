@@ -2,7 +2,7 @@
 
     // ===== GRÁFICO DE PIZZA =====
     const CORES = ['#f59e0b','#34d399','#38bdf8','#f87171','#a78bfa','#fb923c','#4ade80','#60a5fa','#e879f9','#fbbf24'];
-    const MAPA_BTN_PIZZA = { quantidade: 'btnModoQtd', dinheiro: 'btnModoValor', tipo: 'btnModoTipo' };
+    const MAPA_BTN_PIZZA = { quantidade: 'btnModoQtd', dinheiro: 'btnModoValor', tipo: 'btnModoTipo', classe: 'btnModoClasse' };
     let modoPizza = localStorage.getItem('agenda_pizza_modo') || 'dinheiro';
 
     function mudarModoPizza(modo) {
@@ -21,7 +21,10 @@
         const btnAtivo = document.getElementById(MAPA_BTN_PIZZA[modoPizza]);
         if (btnAtivo) btnAtivo.classList.add('active');
 
-        const capitalRF = rendaFixa.reduce((s,p) => s + p.capital, 0);
+        const capitalRFeur = rendaFixa.reduce((s,p) => s + p.capital, 0);
+        // A Renda Fixa está em EUR; as ações em USD. Converte (quando a taxa já chegou) para as fatias
+        // serem comparáveis — mesma conta de atualizarCategoriasCarteira() em totais.js.
+        const capitalRF = taxasCambio.EURUSD ? capitalRFeur * taxasCambio.EURUSD : capitalRFeur;
         let dados = [];
 
         if (modoPizza === 'quantidade') {
@@ -34,7 +37,7 @@
             Object.keys(porTicker).forEach(ticker => {
                 if (porTicker[ticker] > 0) dados.push({ nome: ticker, valor: porTicker[ticker] });
             });
-            if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
+            if (capitalRFeur > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRFeur });
 
         } else if (modoPizza === 'dinheiro') {
             // Fatia por ticker: valor de mercado das ações (preço em cache × quantidade).
@@ -51,6 +54,25 @@
                 if (porTicker[ticker] > 0) dados.push({ nome: ticker, valor: porTicker[ticker] });
             });
             if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
+
+        } else if (modoPizza === 'classe') {
+            // Diversificação: valor de mercado somado por classe (Ações, FIIs, REITs, ETFs)
+            // + Renda Fixa + Caixa (reserva livre da Tastytrade).
+            const NOMES = { ACAO: 'Ações', FII: 'FIIs', REIT: 'REITs', ETF: 'ETFs' };
+            const classes = classePorTicker();
+            const porClasse = {};
+            calcularAcoesDetidas().forEach(pos => {
+                const dp = cachePrecos[pos.ticker];
+                if (dp && dp.preco) {
+                    const valor = converterParaUSD(dp.preco * pos.qtd, pos.moeda || 'USD');
+                    const cl = classes[pos.ticker] || 'ACAO';
+                    if (valor > 0) porClasse[cl] = (porClasse[cl] || 0) + valor;
+                }
+            });
+            ['ACAO', 'FII', 'REIT', 'ETF'].forEach(cl => { if (porClasse[cl] > 0) dados.push({ nome: NOMES[cl], valor: porClasse[cl] }); });
+            if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
+            const caixa = (typeof obterCashTastytrade === 'function') ? obterCashTastytrade() : 0;
+            if (caixa > 0) dados.push({ nome: 'Caixa', valor: caixa });
 
         } else if (modoPizza === 'tipo') {
             // Só 2 fatias: Renda Variável (Ações) vs Renda Fixa

@@ -21,9 +21,19 @@
         ACAO:  { txt: '📊 AÇÃO',  trig: 'btn-trigger-acao',  pop: 'popBtnAcao',  ativo: 'active-acao' },
         OPCAO: { txt: '🎲 OPÇÃO', trig: 'btn-trigger-opcao', pop: 'popBtnOpcao', ativo: 'active-opcao' },
         FII:   { txt: '🏢 FII',   trig: 'btn-trigger-fii',   pop: 'popBtnFii',   ativo: 'active-fii' },
-        REIT:  { txt: '🏙️ REIT',  trig: 'btn-trigger-reit',  pop: 'popBtnReit',  ativo: 'active-reit' }
+        REIT:  { txt: '🏙️ REIT',  trig: 'btn-trigger-reit',  pop: 'popBtnReit',  ativo: 'active-reit' },
+        ETF:   { txt: '🧺 ETF',   trig: 'btn-trigger-etf',   pop: 'popBtnEtf',   ativo: 'active-etf' }
     };
     function classeDoItem(op) { return op.classe || 'ACAO'; }
+    // ticker -> classe ('ACAO' | 'FII' | 'REIT' | 'ETF'), pela operação mais recente de cada ativo
+    function classePorTicker() {
+        const mapa = {};
+        [...agenda].sort((x, y) => {
+            const dx = x.data.split('/').reverse().join('-'), dy = y.data.split('/').reverse().join('-');
+            return dx !== dy ? (dx < dy ? -1 : 1) : x.id - y.id;
+        }).forEach(op => { if (op.instrumento === 'ACAO') mapa[op.ticker] = classeDoItem(op); });
+        return mapa;
+    }
     // Quantidade com casas decimais: arredonda a 6 casas para não acumular erro de vírgula flutuante
     function arredQtd(n) { return Math.round((Number(n) || 0) * 1e6) / 1e6; }
     function fmtQtd(n) { return String(arredQtd(n)); }
@@ -137,7 +147,7 @@
         const lv = document.getElementById('labelVagaDinamica');
         const lq = document.getElementById('labelQtd');
         if (inst !== 'OPCAO') {
-            const ehFundo = inst === 'FII' || inst === 'REIT';
+            const ehFundo = inst === 'FII' || inst === 'REIT' || inst === 'ETF';
             lq.innerText = ehFundo ? "Cotas" : "Qtd. Ações";
             lp.innerText = ehFundo ? "Preço da Cota ($)" : "Preço da Ação ($)";
             if (dir === 'DIVIDENDO') { lf.innerText = "Dividendo Recebido ($)"; ifin.style.color = "#34d399"; }
@@ -161,7 +171,7 @@
         const direcao = document.getElementById('direcao').value;
         const tipoSel = document.getElementById('instrumento').value;   // ACAO | OPCAO | FII | REIT
         const instrumento = tipoSel === 'OPCAO' ? 'OPCAO' : 'ACAO';
-        const classe = (tipoSel === 'FII' || tipoSel === 'REIT') ? tipoSel : 'ACAO';
+        const classe = (tipoSel === 'FII' || tipoSel === 'REIT' || tipoSel === 'ETF') ? tipoSel : 'ACAO';
         const ehDividendo = instrumento === 'ACAO' && direcao === 'DIVIDENDO';
         const tipoOpcao = instrumento === 'OPCAO' ? document.getElementById('tipoOpcao').value : 'N/A';
         const preco = parseFloat(document.getElementById('precoAtivo').value) || 0;
@@ -464,6 +474,7 @@
                 || (filtroTipo === 'ACAO' && op.instrumento === 'ACAO' && classeDoItem(op) === 'ACAO')
                 || (filtroTipo === 'FII' && op.instrumento === 'ACAO' && classeDoItem(op) === 'FII')
                 || (filtroTipo === 'REIT' && op.instrumento === 'ACAO' && classeDoItem(op) === 'REIT')
+                || (filtroTipo === 'ETF' && op.instrumento === 'ACAO' && classeDoItem(op) === 'ETF')
                 || (filtroTipo === 'DIV' && op.direcao === 'DIVIDENDO')
                 || (filtroTipo === 'CALL' && op.instrumento === 'OPCAO' && op.tipoOpcao === 'CALL')
                 || (filtroTipo === 'PUT' && op.instrumento === 'OPCAO' && op.tipoOpcao === 'PUT');
@@ -472,7 +483,7 @@
                 const corValor = (ehDiv || op.valorEfeito < 0) ? 'text-green' : '';
                 const sinal = (ehDiv || op.valorEfeito < 0) ? '+' : '-';
                 const cls = classeDoItem(op);
-                let badgeCls = ehDiv ? 'badge-div' : (op.instrumento === 'ACAO' ? (cls === 'FII' ? 'badge-fii' : cls === 'REIT' ? 'badge-reit' : 'badge-acao') : (op.tipoOpcao === 'PUT' ? 'badge-put' : 'badge-call'));
+                let badgeCls = ehDiv ? 'badge-div' : (op.instrumento === 'ACAO' ? (cls === 'FII' ? 'badge-fii' : cls === 'REIT' ? 'badge-reit' : cls === 'ETF' ? 'badge-etf' : 'badge-acao') : (op.tipoOpcao === 'PUT' ? 'badge-put' : 'badge-call'));
                 let badgeTxt = ehDiv ? 'DIV ' + cls.replace('ACAO', 'AÇÃO') : (op.instrumento === 'ACAO' ? (cls === 'ACAO' ? 'AÇÃO' : cls) : op.tipoOpcao);
                 let dirTxt = ehDiv ? '<span class="text-green">💰</span>' : (op.direcao === 'VENDA' ? '<span class="text-green">VD</span>' : '<span class="text-blue">CP</span>');
                 let pmExib = op.instrumento === 'ACAO' && op.precoMedioData ? op.precoMedioData : pmEvo;
