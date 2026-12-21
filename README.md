@@ -551,3 +551,21 @@ que eu identifico o módulo certo a mexer.
   valor); fatias e legenda ordenadas da maior para a menor; cores todas distintas (Renda Fixa verde e Caixa cinza fixas);
   legenda em linhas com barrinha proporcional; toque numa fatia ou na legenda destaca a fatia.
 - `APP_VERSAO = 'v27'`, `CACHE_NAME = 'agenda-patrimonial-v27'`.
+
+## v28
+
+- **Rendimentos → aba Previsão** (`js/rendimentos.js`): estimativa de dividendos dos próximos 12 meses. De cada pagamento
+  passado tira o valor por cota (recebido ÷ cotas que tinha na data) e, para cada mês futuro, repete o que o ativo pagou
+  nesse mesmo mês nos últimos 12 meses × cotas de hoje. Ativos já vendidos ou sem pagamento nos últimos 12 meses ficam de
+  fora; ativos com menos de 12 meses de histórico aparecem com aviso "histórico curto". Valores na moeda de exibição.
+  Função pura `calcularPrevisaoDividendos(hoje)` (testável). Aviso fixo de que é só uma estimativa.
+- `APP_VERSAO = 'v28'`, `CACHE_NAME = 'agenda-patrimonial-v28'`.
+
+## v29
+
+- **Ficha do ativo → bloco "Sua posição"** (`js/ativo.js` + `resumoPosicaoAtivo()` em `js/agenda.js`): no detalhe que abre
+  ao tocar no Watch, se o ativo existe no Histórico mostra cotas, PM real, capital alocado, valor atual, resultado (R$ e %),
+  preço atual vs PM, dividendos recebidos e ganho com opções — tudo na moeda do ativo e com as mesmas contas do Histórico.
+  Aceita o ticker do app ("BBAS3") ou o símbolo da Yahoo ("BBAS3.SA"). Ativo sem registos não mostra o bloco.
+  Se a moeda da cotação for diferente da dos registos, não calcula o resultado e avisa.
+- `APP_VERSAO = 'v29'`, `CACHE_NAME = 'agenda-patrimonial-v29'`.

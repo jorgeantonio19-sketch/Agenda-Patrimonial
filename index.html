@@ -347,10 +347,11 @@
                 <button type="button" id="rendAbaMES" class="active" onclick="rendimentosAba('MES')">Por mês</button>
                 <button type="button" id="rendAbaANO" onclick="rendimentosAba('ANO')">Por ano</button>
                 <button type="button" id="rendAbaATIVO" onclick="rendimentosAba('ATIVO')">Por ativo</button>
+                <button type="button" id="rendAbaPREV" onclick="rendimentosAba('PREV')">Previsão</button>
             </div>
-            <div class="rend-tot"><div><small>Total recebido</small><b id="rendTotal">—</b></div><div><small>Média por mês</small><b id="rendMedia">—</b></div></div>
+            <div class="rend-tot"><div><small id="rendTotalLbl">Total recebido</small><b id="rendTotal">—</b></div><div><small>Média por mês</small><b id="rendMedia">—</b></div></div>
             <div id="rendLista"></div>
-            <div style="color:#475569; font-size:10px; margin-top:14px;">Soma os lançamentos 💰 Dividendo do Registo, convertidos para a moeda de exibição. A média conta todos os meses desde o primeiro dividendo, inclusive os sem pagamento.</div>
+            <div id="rendRodape" style="color:#475569; font-size:10px; margin-top:14px;">Soma os lançamentos 💰 Dividendo do Registo, convertidos para a moeda de exibição. A média conta todos os meses desde o primeiro dividendo, inclusive os sem pagamento.</div>
         </div>
     </div>
 

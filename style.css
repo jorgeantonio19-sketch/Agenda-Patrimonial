@@ -439,3 +439,10 @@
 #aba-historico .widget p:nth-child(2) { font-size: 12px; font-weight: 700; margin-top: 2px; font-family: monospace; }
 #aba-historico .widget p.widget-sub { font-size: 9px; font-weight: 600; margin-top: 1px; font-family: inherit; color: #64748b; }
 #aba-historico .widget p.widget-sub:empty { display: none; }
+/* v28: aba Previsão de Rendimentos */
+.prev-bar { display: block; height: 5px; border-radius: 3px; background: rgba(51,65,85,0.5); margin-top: 6px; overflow: hidden; }
+.prev-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #34d399, #38bdf8); }
+.prev-vazio, .prev-vazio b { opacity: 0.45; }
+.prev-aviso { color: #94a3b8; font-size: 11px; margin-top: 10px; line-height: 1.4; }
+.rend-lin > div:first-child { flex: 1; min-width: 0; }
+.rend-lin.prev-vazio { padding: 6px 0; font-size: 12px; }
