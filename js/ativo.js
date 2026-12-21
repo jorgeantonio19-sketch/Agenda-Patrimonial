@@ -167,6 +167,9 @@
                     <canvas id="ativoCanvas" class="ativo-canvas"></canvas>
                  </div>`;
 
+        // sua posição (dados do próprio app; só aparece se o ativo está no Histórico)
+        html += ativoPosicaoHtml(d.symbol, c ? c.preco : null, m);
+
         // dia
         if (c) {
             html += `<div class="ativo-secao">Hoje</div><div class="ativo-grade">
@@ -262,6 +265,37 @@
         corpo.innerHTML = html;
         ativoDesenharGrafico();
         ativoLigarScrub();
+    }
+
+    function ativoPosicaoHtml(simbolo, precoAtual, moedaYahoo) {
+        if (typeof resumoPosicaoAtivo !== 'function') return '';
+        const r = resumoPosicaoAtivo(simbolo);
+        if (!r) return '';
+        const mo = r.moeda;
+        const verde = (t) => `<span style="color:#34d399;">${t}</span>`, verm = (t) => `<span style="color:#f87171;">${t}</span>`;
+        const sinal = (v, t) => v >= 0 ? verde('+' + t) : verm('-' + t);
+        let linhas = '';
+        if (r.qtd > 0) {
+            linhas += ativoLinha('Cotas', fmtQtd(r.qtd).replace('.', ','));
+            linhas += ativoLinha('Preço médio real (PM)', ativoPreco(r.pm, mo, 3));
+            linhas += ativoLinha('Capital alocado', ativoPreco(Math.max(0, r.capital), mo));
+            if (precoAtual && moedaYahoo === mo) {
+                const valor = precoAtual * r.qtd, res = valor - r.capital;
+                linhas += ativoLinha('Valor atual', ativoPreco(valor, mo));
+                const pct = r.capital > 0 ? ' (' + (res >= 0 ? '+' : '-') + ativoNum(Math.abs(res / r.capital * 100), 1) + '%)' : '';
+                linhas += ativoLinha('Resultado', sinal(res, ativoPreco(Math.abs(res), mo) + pct));
+                const vs = r.pm > 0 ? (precoAtual / r.pm - 1) * 100 : null;
+                if (vs !== null) linhas += ativoLinha('Preço atual vs PM', vs >= 0 ? verde('▲ +' + ativoNum(vs, 1) + '%') : verm('▼ ' + ativoNum(vs, 1) + '%'));
+            }
+        } else {
+            linhas += ativoLinha('Posição', 'encerrada (0 cotas)');
+        }
+        if (r.nDividendos) linhas += ativoLinha('Dividendos recebidos', verde(ativoPreco(r.dividendos, mo)) + ` · ${r.nDividendos} pag.`);
+        if (r.nOpcoes) linhas += ativoLinha('Ganho com opções', sinal(r.ganhoOpcoes, ativoPreco(Math.abs(r.ganhoOpcoes), mo)) + ` · ${r.nOpcoes} venda(s)`);
+        const nota = (r.qtd > 0 && precoAtual && moedaYahoo !== mo)
+            ? 'A moeda da cotação (' + ativoEsc(moedaYahoo) + ') é diferente da moeda dos seus registos (' + ativoEsc(mo) + '), por isso não calculei o resultado.'
+            : 'Resultado = valor atual − capital alocado (o capital já desconta os prémios de opções). Cálculo feito com os seus registos.';
+        return `<div class="ativo-secao">Sua posição</div><div class="ativo-grade">${linhas}</div><div class="ativo-mini" style="margin-top:6px;">${nota}</div>`;
     }
 
     function ativoLinha(rotulo, valor) {

@@ -468,6 +468,34 @@
             }, 0);
     }
 
+    // ===== SUA POSIÇÃO NUM ATIVO (usada na ficha do ativo) =====
+    // Aceita o ticker do app ("BBAS3") ou o símbolo da Yahoo ("BBAS3.SA"). Tudo na moeda do próprio ativo.
+    // Mesmas contas do Histórico: capital = soma dos valorEfeito (já desconta prémios de opções) e PM = capital ÷ cotas.
+    function tickerDaAgenda(simbolo) {
+        const s = String(simbolo || '').toUpperCase(), base = s.replace(/\.SA$/, '');
+        const achado = agenda.find(i => { const t = String(i.ticker).toUpperCase(); return t === s || t.replace(/\.SA$/, '') === base; });
+        return achado ? achado.ticker : null;
+    }
+    function resumoPosicaoAtivo(simbolo) {
+        const ticker = tickerDaAgenda(simbolo);
+        if (!ticker) return null;
+        const ops = agenda.filter(i => i.ticker === ticker);
+        const moeda = (ops[0] && ops[0].moeda) || 'USD';
+        const qtd = arredQtd(ops.reduce((s, i) => s + (i.qtdEfeito || 0), 0));
+        const din = ops.reduce((s, i) => s + (i.valorEfeito || 0), 0);
+        const divs = ops.filter(i => i.direcao === 'DIVIDENDO');
+        const opcoes = ops.filter(i => i.instrumento === 'OPCAO' && i.direcao === 'VENDA');
+        const ganhoOpcoes = opcoes.reduce((s, i) => {
+            const fech = (i.premioFechamento !== null && i.premioFechamento !== undefined && !isNaN(i.premioFechamento)) ? i.premioFechamento : 0;
+            return s + (Math.abs(i.valorEfeito) - fech);
+        }, 0);
+        return {
+            ticker, moeda, qtd, capital: din, pm: qtd > 0 ? din / qtd : 0,
+            dividendos: divs.reduce((s, i) => s + (i.dividendo || 0), 0), nDividendos: divs.length,
+            ganhoOpcoes, nOpcoes: opcoes.length
+        };
+    }
+
     // ===== DIVIDENDOS RECEBIDOS (informativo) =====
     // Soma as operações "Dividendo". Com um ativo filtrado: valor na moeda do ativo + rendimento
     // acumulado sobre o capital alocado. Com "TODOS": total convertido para USD.
