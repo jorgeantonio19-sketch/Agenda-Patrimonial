@@ -355,6 +355,18 @@
         </div>
     </div>
 
+    <!-- TELA: 📈 Relatório de Património -->
+    <div class="tela-sub" id="telaRelatorio">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRelatorio')" aria-label="Voltar">←</button><span>📈 Relatório de Património</span></div>
+        <div class="tela-corpo">
+            <div class="seg3">
+                <button type="button" id="relAba12" class="active" onclick="relatorioAba('12')">12 meses</button>
+                <button type="button" id="relAbaTUDO" onclick="relatorioAba('TUDO')">Tudo</button>
+            </div>
+            <div id="relCorpo"></div>
+        </div>
+    </div>
+
     <!-- TELA: 📖 Dicionário do Investidor -->
     <div class="tela-sub" id="telaDicionario">
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaDicionario')" aria-label="Voltar">←</button><span>📖 Dicionário do Investidor</span></div>
@@ -732,7 +744,7 @@
                 <button type="button" class="menu-item" onclick="abrirDicionario()"><span class="mi-ic">📖</span><b>Dicionário</b><span class="mi-sub">Aprenda a investir</span></button>
                 <button type="button" class="menu-item" onclick="abrirTela('telaDados')"><span class="mi-ic">💾</span><b>Dados e Backups</b><span class="mi-sub">Exportar, importar, imprimir</span></button>
                 <button type="button" class="menu-item" onclick="abrirTela('telaSuporte')"><span class="mi-ic">🛟</span><b>Suporte</b><span class="mi-sub">Sobre, contato, FAQ</span></button>
-                <button type="button" class="menu-item soon"><span class="mi-ic">📈</span><b>Relatórios</b><span class="mi-sub">Evolução do património</span></button>
+                <button type="button" class="menu-item" onclick="abrirRelatorio()"><span class="mi-ic">📈</span><b>Relatórios</b><span class="mi-sub">Evolução do património</span></button>
                 <button type="button" class="menu-item soon"><span class="mi-ic">📚</span><b>Livros e Cursos</b><span class="mi-sub">Links de afiliados</span></button>
             </div>
             <div class="section-card" style="text-align:center;">
@@ -768,6 +780,7 @@
 <script src="/js/juros.js"></script>
 <script src="/js/menu.js"></script>
 <script src="/js/rendimentos.js"></script>
+<script src="/js/relatorio.js"></script>
 <script src="/js/dicionario.js"></script>
 <script src="/js/atualizar.js"></script>
 <script src="/js/ativo.js"></script>

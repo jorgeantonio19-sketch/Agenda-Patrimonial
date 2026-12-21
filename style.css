@@ -446,3 +446,21 @@
 .prev-aviso { color: #94a3b8; font-size: 11px; margin-top: 10px; line-height: 1.4; }
 .rend-lin > div:first-child { flex: 1; min-width: 0; }
 .rend-lin.prev-vazio { padding: 6px 0; font-size: 12px; }
+/* v30: Relatório de Património */
+.rel-tot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.rel-tot div { background: rgba(15,23,42,0.9); border: 1px solid #1e293b; border-radius: 10px; padding: 9px 4px; text-align: center; }
+.rel-tot small { display: block; font-size: 8.5px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+.rel-tot b { font-size: 13px; color: #e2e8f0; }
+.rel-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10.5px; color: #94a3b8; margin-bottom: 4px; }
+.rel-leg i, .rel-barra i.dv, .rel-barra i.op, .rel-barra i.rf { display: inline-block; }
+.rel-leg i { width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+i.dv { background: #34d399; } i.op { background: #fbbf24; } i.rf { background: #38bdf8; } i.ap { background: #2563eb; }
+.rel-sec { color: #f59e0b; font-size: 12px; font-weight: 800; text-transform: uppercase; margin: 16px 0 6px; }
+.rel-svg { width: 100%; height: auto; display: block; background: rgba(15,23,42,0.6); border-radius: 10px; }
+.rel-mes { padding: 8px 0; border-bottom: 1px solid rgba(30,41,59,0.7); }
+.rel-mes-topo { font-size: 13px; color: #e2e8f0; font-weight: 600; margin-bottom: 4px; }
+.rel-linha { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 3px; }
+.rel-linha small { width: 78px; color: #64748b; font-size: 11px; }
+.rel-linha b { min-width: 84px; text-align: right; color: #cbd5e1; white-space: nowrap; }
+.rel-barra { flex: 1; height: 6px; border-radius: 3px; background: rgba(51,65,85,0.5); overflow: hidden; display: flex; }
+.rel-barra i { height: 100%; }

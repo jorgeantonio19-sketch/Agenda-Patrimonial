@@ -569,3 +569,12 @@ que eu identifico o módulo certo a mexer.
   Aceita o ticker do app ("BBAS3") ou o símbolo da Yahoo ("BBAS3.SA"). Ativo sem registos não mostra o bloco.
   Se a moeda da cotação for diferente da dos registos, não calcula o resultado e avisa.
 - `APP_VERSAO = 'v29'`, `CACHE_NAME = 'agenda-patrimonial-v29'`.
+
+## v30
+
+- **Menu → Relatórios** (`js/relatorio.js`, novo; o card deixou de ser "em breve"): resumo (capital investido, rendimentos,
+  rendimentos ÷ capital), evolução do capital investido mês a mês (barras SVG), aportes × rendimentos por mês e totais por
+  ano; abas "12 meses" / "Tudo". **Aporte** = compras − vendas de ações + capital novo da Renda Fixa (mês de início).
+  **Rendimentos** = dividendos + ganho das opções vendidas + juros da Renda Fixa (APY, juro composto diário via
+  `valorRendaFixaNaData`). Mostra CUSTO, não valor de mercado; câmbio de hoje. Função pura `calcularRelatorioPatrimonio(hoje)`.
+- `sw.js`: `relatorio.js` entra no `ASSETS`. `APP_VERSAO = 'v30'`, `CACHE_NAME = 'agenda-patrimonial-v30'`.
