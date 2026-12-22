@@ -5,10 +5,15 @@
 // esse bloqueio. Substitui a dependência de proxies gratuitos e instáveis
 // (corsproxy.io / allorigins.win), que continuam como fallback no cliente.
 //
-// Uso: /api/preco?symbol=SABR   ou   /api/preco?symbol=SABR260821C00002000 (opção OCC)
+// Uso: /api/preco?symbol=SABR   (opcional: &range=max&interval=1mo para histórico mensal)   ou   /api/preco?symbol=SABR260821C00002000 (opção OCC)
 
 export default async function handler(req, res) {
     const { symbol } = req.query;
+    // Opcionais (usados pelo Relatório → "vs Mercado"). Sem eles, comporta-se como sempre: 5 dias, candles diários.
+    const RANGES = ['5d', '1mo', '1y', '2y', '5y', '10y', 'max'];
+    const INTERVALS = ['1d', '1wk', '1mo'];
+    const range = RANGES.includes(req.query.range) ? req.query.range : '5d';
+    const interval = INTERVALS.includes(req.query.interval) ? req.query.interval : '1d';
 
     if (!symbol) {
         res.status(400).json({ error: 'Parâmetro "symbol" é obrigatório. Ex: /api/preco?symbol=SABR' });
@@ -16,7 +21,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=5d`;
+        const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}`;
 
         const yahooRes = await fetch(yahooUrl, {
             headers: {
