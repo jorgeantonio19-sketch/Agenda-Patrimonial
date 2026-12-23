@@ -474,3 +474,7 @@ i.dv { background: #34d399; } i.op { background: #fbbf24; } i.rf { background: #
         .loja-info small { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }
         .loja-info p { color: #cbd5e1; font-size: 12px; margin: 6px 0 8px; line-height: 1.4; }
         .loja-btn { display: inline-block; padding: 7px 12px; border-radius: 8px; background: #2563eb; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; }
+
+        /* v32 — exemplos no Dicionário */
+        .dic-ex { margin-top: 8px; padding: 8px 10px; border-left: 3px solid #38bdf8; background: rgba(56,189,248,0.07); border-radius: 0 8px 8px 0; color: #bae6fd; font-size: 12px; line-height: 1.45; }
+        .dic-ex b { display: inline; color: #38bdf8; font-size: inherit; font-weight: 700; }

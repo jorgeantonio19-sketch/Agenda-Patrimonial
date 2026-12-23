@@ -592,3 +592,15 @@ que eu identifico o módulo certo a mexer.
 - **Menu → Livros e Cursos** (`js/loja.js`, novo): só links de afiliado, com aviso fixo. Para adicionar um item, copie o bloco
   de exemplo no topo de `js/loja.js` para dentro de `LOJA_ITENS`. Só links http(s) aparecem; títulos são escapados.
 - `sw.js`: cache v31, com `rentabilidade.js` e `loja.js`.
+
+
+## v32
+
+- **Dicionário**: novos termos **CDI**, **CDB** e **Taxa Selic** (categoria "Renda fixa") e um **exemplo com números** em todos os
+  termos (caixa azul "Exemplo:"). A busca também procura dentro dos exemplos. Nos termos de taxas não vai o valor atual, que muda.
+- **Tela de início**: se o app ficar mais de 60 s em segundo plano, ao voltar ele abre na **Carteira** (fecha telas do Menu e a ficha
+  do ativo). Não interrompe um registo em andamento. O tempo é `INICIO_APOS_SEGUNDOS` em `js/app.js`.
+- **Ficha do ativo**: se a Yahoo não tem cotação para o ticker, a ficha explica e lembra o sufixo da bolsa (ex.: `VHYL.L`).
+- **Anotado para a v33 (ainda NÃO feito) — várias carteiras**: tela principal = Carteira; Watchlist e Histórico únicos para todas
+  as carteiras (cada operação ganha o campo "carteira" e o Histórico filtra por ela); moeda de exibição independente por carteira;
+  dados atuais viram a "Carteira principal" sem apagar nada; backup antes de publicar. Falta desenhar e aprovar.
