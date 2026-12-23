@@ -618,3 +618,4 @@ que eu identifico o módulo certo a mexer.
   - Se o servidor falhar, o app mostra a última lista guardada no aparelho (ou o plano B `LOJA_ITENS` em js/loja.js).
 - **Skin Personalizada** (Menu → Estilos, primeiro cartão): 4 barras de tonalidade (Fundo, Cartões, Botões, Destaque), botão ⚪ para cinza neutro, modo Escuro/Claro e "Padrão". Textos e cores derivadas são ajustados automaticamente para manter contraste legível (≥ 4,5, testado em 216 combinações).
 - **Minhas paletas**: «💾 Guardar a minha paleta atual» (até 12, com nome) e ✕ para apagar. **Apagar estilos**: ✕ em cada estilo do app (menos o Clássico) e «↺ Restaurar estilos apagados».
+- **Vidro + neon**: 3 estilos novos (Neon Azul, Neon Roxo, Neon Verde) e, na Personalizada, o botão «✨ Efeito vidro e neon». Efeito em CSS por `html[data-fx]` (cartões translúcidos com desfoque, contornos e brilhos). Cache do service worker: v34c.
