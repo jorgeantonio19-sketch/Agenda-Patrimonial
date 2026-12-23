@@ -604,3 +604,8 @@ que eu identifico o módulo certo a mexer.
 - **Anotado para a v33 (ainda NÃO feito) — várias carteiras**: tela principal = Carteira; Watchlist e Histórico únicos para todas
   as carteiras (cada operação ganha o campo "carteira" e o Histórico filtra por ela); moeda de exibição independente por carteira;
   dados atuais viram a "Carteira principal" sem apagar nada; backup antes de publicar. Falta desenhar e aprovar.
+
+## v33
+- **Tarja da bolsa** sob o título (todas as abas): aberta / pré / leilão / encerrada + contagem ("fecha em 6h"). Toque para escolher EUA, B3, Londres ou Frankfurt. Ao filtrar um ativo no Histórico, segue a bolsa dele (.SA → B3, .L → Londres, .DE → Frankfurt). Estado real da Yahoo (com feriados) quando disponível; senão horário oficial, marcado "est.".
+- **Menu → Estilos**: 4 skins só de cores (Clássico, Glass Premium, Ouro Executivo, Índigo), guardadas no aparelho. Cores do app passaram a variáveis CSS (`:root` em style.css); novas skins = novo bloco em `SKINS` (js/estilos.js).
+- Novos ficheiros: js/estilos.js (carregado no `<head>`), js/bolsas.js.

@@ -13,6 +13,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Agenda Patr.">
     <link rel="stylesheet" href="/style.css">
+    <script src="/js/estilos.js"></script>
 </head>
 <body>
 <div class="app-frame">
@@ -23,6 +24,7 @@
             <span class="owner-name" id="nomeProprietario" onclick="alterarNomeDono()">CLIQUE PARA DIGITAR SEU NOME</span>
         </div>
         <p class="subtitle">Controlo de PM, Rolagens e Posições da Carteira</p>
+        <button type="button" class="tarja-bolsa" id="tarjaBolsa" onclick="abrirEscolhaBolsa()" aria-label="Estado da bolsa"></button>
     </header>
 
     <!-- MODAL: REGISTO — aberto pelo botão + do cabeçalho, fecha ao tocar fora ou no X -->
@@ -49,7 +51,7 @@
             </div>
 
             <!-- ALERTA DE OPÇÕES PRÓXIMAS DA EXPIRAÇÃO -->
-            <div id="alertaExpiracao" style="display:none; background:rgba(153,27,27,0.18); border:1px solid #f87171; border-radius:12px; padding:10px 12px; margin-bottom:12px;"></div>
+            <div id="alertaExpiracao" style="display:none; background:rgba(153,27,27,0.18); border:1px solid var(--neg); border-radius:12px; padding:10px 12px; margin-bottom:12px;"></div>
 
             <!-- FORMULÁRIO -->
             <div class="section-card">
@@ -71,7 +73,7 @@
                 <form id="agendaForm" class="form-grid-2x2">
                     <div class="form-row">
                         <label>Ativo (Ticker)</label>
-                        <input type="text" id="ativo" placeholder="EX: SABR, F, SNDL" required style="text-transform: uppercase; font-weight: 700; color: #fbbf24;" oninput="onAtivoInput(this.value)">
+                        <input type="text" id="ativo" placeholder="EX: SABR, F, SNDL" required style="text-transform: uppercase; font-weight: 700; color: var(--gold2);" oninput="onAtivoInput(this.value)">
                     </div>
                     <div class="form-row">
                         <label>Data Op.</label>
@@ -109,24 +111,24 @@
                     </div>
                     <div class="form-row" id="containerFinanceiro">
                         <label id="labelFinanceiro">Valor Financeiro ($)</label>
-                        <input type="number" step="0.01" id="valorFinanceiro" placeholder="0.00" style="font-weight: 700; color: #34d399;" oninput="calcularPremioUnitarioDinamico()">
+                        <input type="number" step="0.01" id="valorFinanceiro" placeholder="0.00" style="font-weight: 700; color: var(--pos);" oninput="calcularPremioUnitarioDinamico()">
                     </div>
                     <div class="form-row" id="containerVagaOpcao">
                         <label id="labelVagaDinamica" style="color: #eab308;">Prémio por Ação ($)</label>
                         <div class="info-box-premio" id="boxPremioUnitario">$0.00 /ação</div>
                     </div>
                     <div class="form-row span-full" id="containerDataExercicio" style="display: none;">
-                        <label style="color: #fbbf24;">📅 Data do Exercício (Expiração)</label>
+                        <label style="color: var(--gold2);">📅 Data do Exercício (Expiração)</label>
                         <input type="date" id="dataExercicio" oninput="atualizarDiasExercicio()">
-                        <div id="infoDiasExercicio" style="font-size: 11px; color: #94a3b8; margin-top: 5px; font-weight: 600;"></div>
+                        <div id="infoDiasExercicio" style="font-size: 11px; color: var(--tx2); margin-top: 5px; font-weight: 600;"></div>
                     </div>
                     <div class="form-row span-full" id="containerPremioFechamento" style="display: none;">
-                        <label style="color: #67e8f9;">🔒 Prémio Pago/Recebido no Fechamento (opcional)</label>
+                        <label style="color: var(--cy2);">🔒 Prémio Pago/Recebido no Fechamento (opcional)</label>
                         <input type="number" step="0.01" id="premioFechamento" placeholder="Preencher só se já fechou/recomprou esta opção">
                     </div>
                     <div class="form-row" id="containerPrecoMedioData" style="display: none;">
-                        <label style="color: #67e8f9;">PM do Ativo na Data ($)</label>
-                        <input type="number" step="0.001" id="precoMedioData" placeholder="0.000" style="color: #67e8f9; border-color: #06b6d4;">
+                        <label style="color: var(--cy2);">PM do Ativo na Data ($)</label>
+                        <input type="number" step="0.001" id="precoMedioData" placeholder="0.000" style="color: var(--cy2); border-color: var(--cy);">
                     </div>
                     <div class="form-row span-full">
                         <button type="submit" id="btnSubmitForm" class="btn-submit">Gravar na Agenda</button>
@@ -243,38 +245,38 @@
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaJuros')" aria-label="Voltar">←</button><span>📈 Juros Compostos</span></div>
         <div class="tela-corpo">
             <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">📈 Juros Compostos</label>
+                <label style="color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase;">📈 Juros Compostos</label>
                 <div style="display:flex; gap:8px; margin-top:8px;">
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">CAPITAL INICIAL</label>
+                        <label style="font-size:10px; color:var(--tx3);">CAPITAL INICIAL</label>
                         <input type="number" inputmode="decimal" step="any" id="jurosCapital" placeholder="0.00" oninput="calcularJuros()">
                     </div>
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">APORTE MENSAL</label>
+                        <label style="font-size:10px; color:var(--tx3);">APORTE MENSAL</label>
                         <input type="number" inputmode="decimal" step="any" id="jurosAporte" placeholder="0.00" oninput="calcularJuros()">
                     </div>
                 </div>
                 <div style="display:flex; gap:8px; margin-top:8px;">
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">TAXA (%)</label>
+                        <label style="font-size:10px; color:var(--tx3);">TAXA (%)</label>
                         <input type="number" inputmode="decimal" step="any" id="jurosTaxa" placeholder="0.00" oninput="calcularJuros()">
                         <div class="juros-alterna"><button type="button" id="jurosTaxaMes" class="juros-alt" onclick="jurosDefinirTaxa('MES')">ao mês</button><button type="button" id="jurosTaxaAno" class="juros-alt active" onclick="jurosDefinirTaxa('ANO')">ao ano</button></div>
                     </div>
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">PRAZO</label>
+                        <label style="font-size:10px; color:var(--tx3);">PRAZO</label>
                         <input type="number" inputmode="decimal" step="any" id="jurosPrazo" placeholder="0" oninput="calcularJuros()">
                         <div class="juros-alterna"><button type="button" id="jurosPrazoMes" class="juros-alt" onclick="jurosDefinirPrazo('MES')">meses</button><button type="button" id="jurosPrazoAno" class="juros-alt active" onclick="jurosDefinirPrazo('ANO')">anos</button></div>
                     </div>
                 </div>
-                <div id="jurosResultado" style="margin-top:12px; text-align:center; font-size:24px; font-weight:800; color:#34d399;">—</div>
-                <div style="text-align:center; font-size:11px; color:#64748b;">valor final</div>
+                <div id="jurosResultado" style="margin-top:12px; text-align:center; font-size:24px; font-weight:800; color:var(--pos);">—</div>
+                <div style="text-align:center; font-size:11px; color:var(--tx3);">valor final</div>
                 <div id="jurosDetalhe" class="juros-detalhe"></div>
                 <div id="jurosGraficoWrap" style="display:none; margin-top:10px;">
                     <canvas id="jurosCanvas" style="width:100%; height:150px; display:block;"></canvas>
-                    <div style="display:flex; justify-content:center; gap:14px; font-size:10px; color:#94a3b8; margin-top:4px;"><span><span style="color:#60a5fa;">■</span> investido</span><span><span style="color:#34d399;">■</span> juros</span></div>
+                    <div style="display:flex; justify-content:center; gap:14px; font-size:10px; color:var(--tx2); margin-top:4px;"><span><span style="color:#60a5fa;">■</span> investido</span><span><span style="color:var(--pos);">■</span> juros</span></div>
                 </div>
                 <details id="jurosTabelaWrap" style="display:none; margin-top:10px;">
-                    <summary style="color:#94a3b8; font-size:12px; font-weight:700; cursor:pointer;">📋 Tabela ano a ano</summary>
+                    <summary style="color:var(--tx2); font-size:12px; font-weight:700; cursor:pointer;">📋 Tabela ano a ano</summary>
                     <div style="overflow-x:auto; margin-top:6px;">
                         <table class="juros-tabela"><thead><tr><th>Período</th><th>Investido</th><th>Juros</th><th>Total</th></tr></thead><tbody id="jurosTabelaCorpo"></tbody></table>
                     </div>
@@ -289,19 +291,19 @@
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaStrike')" aria-label="Voltar">←</button><span>🎯 Distância até o Strike</span></div>
         <div class="tela-corpo">
             <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">🎯 Calculadora de Distância (Strike)</label>
+                <label style="color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase;">🎯 Calculadora de Distância (Strike)</label>
                 <div style="display:flex; gap:8px; margin-top:8px;">
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">PREÇO ATUAL</label>
+                        <label style="font-size:10px; color:var(--tx3);">PREÇO ATUAL</label>
                         <input type="number" id="calcPrecoAtual" placeholder="0.00" step="0.01" oninput="calcularDistanciaStrike()">
                     </div>
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">STRIKE</label>
+                        <label style="font-size:10px; color:var(--tx3);">STRIKE</label>
                         <input type="number" id="calcStrike" placeholder="0.00" step="0.01" oninput="calcularDistanciaStrike()">
                     </div>
                 </div>
-                <div id="calcResultado" style="margin-top:10px; text-align:center; font-size:22px; font-weight:800; color:#67e8f9;">—</div>
-                <div id="calcResultadoLabel" style="text-align:center; font-size:11px; color:#64748b;"></div>
+                <div id="calcResultado" style="margin-top:10px; text-align:center; font-size:22px; font-weight:800; color:var(--cy2);">—</div>
+                <div id="calcResultadoLabel" style="text-align:center; font-size:11px; color:var(--tx3);"></div>
             </div>
         </div>
     </div>
@@ -311,29 +313,29 @@
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRolagem')" aria-label="Voltar">←</button><span>🔄 Rolagem de Opções</span></div>
         <div class="tela-corpo">
             <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">🔄 Calculadora de Rolagem</label>
+                <label style="color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase;">🔄 Calculadora de Rolagem</label>
                 <div style="display:flex; gap:8px; margin-top:8px;">
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">CUSTO P/ FECHAR ATUAL ($)</label>
+                        <label style="font-size:10px; color:var(--tx3);">CUSTO P/ FECHAR ATUAL ($)</label>
                         <input type="number" id="rolCustoFechar" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
                     </div>
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">PRÉMIO DA NOVA VENDA ($)</label>
+                        <label style="font-size:10px; color:var(--tx3);">PRÉMIO DA NOVA VENDA ($)</label>
                         <input type="number" id="rolPremioNovo" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
                     </div>
                 </div>
                 <div style="display:flex; gap:8px; margin-top:8px;">
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">STRIKE NOVO ($)</label>
+                        <label style="font-size:10px; color:var(--tx3);">STRIKE NOVO ($)</label>
                         <input type="number" id="rolStrikeNovo" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
                     </div>
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:#64748b;">DIAS ATÉ NOVO VENC.</label>
+                        <label style="font-size:10px; color:var(--tx3);">DIAS ATÉ NOVO VENC.</label>
                         <input type="number" id="rolDias" placeholder="0" step="1" oninput="calcularRolagem()">
                     </div>
                 </div>
-                <div id="rolResultado" style="margin-top:10px; text-align:center; font-size:22px; font-weight:800; color:#67e8f9;">—</div>
-                <div id="rolResultadoLabel" style="text-align:center; font-size:11px; color:#64748b;"></div>
+                <div id="rolResultado" style="margin-top:10px; text-align:center; font-size:22px; font-weight:800; color:var(--cy2);">—</div>
+                <div id="rolResultadoLabel" style="text-align:center; font-size:11px; color:var(--tx3);"></div>
                 <div id="rolResultadoAnualizado" style="text-align:center; font-size:10px; color:#475569; margin-top:2px;"></div>
             </div>
         </div>
@@ -366,6 +368,18 @@
             </div>
             <div id="relCorpo"></div>
         </div>
+    </div>
+
+    <!-- TELA: 🕒 Escolha da bolsa (tarja) -->
+    <div class="tela-sub" id="telaBolsa">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaBolsa')" aria-label="Voltar">←</button><span>🕒 Bolsa da tarja</span></div>
+        <div class="tela-corpo" id="bolsaCorpo"></div>
+    </div>
+
+    <!-- TELA: 🎨 Estilos (skins) -->
+    <div class="tela-sub" id="telaEstilos">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaEstilos')" aria-label="Voltar">←</button><span>🎨 Estilos</span></div>
+        <div class="tela-corpo" id="estilosCorpo"></div>
     </div>
 
     <!-- TELA: 📚 Livros e Cursos (só links de afiliado) -->
@@ -405,13 +419,13 @@
                 <input type="file" id="fileInput" style="display: none;" accept=".json" onchange="processarArquivoBackup(event)">
             </div>
             <div id="zonaExportacao">
-                <label style="color: #fbbf24;">Código de Segurança Gerado:</label>
+                <label style="color: var(--gold2);">Código de Segurança Gerado:</label>
                 <textarea id="txtBackup" readonly onclick="this.select()"></textarea>
-                <button onclick="copiarTextoBackup()" class="btn-submit" style="padding: 6px; font-size: 11px; background: #2563eb;">📋 Copiar Código</button>
+                <button onclick="copiarTextoBackup()" class="btn-submit" style="padding: 6px; font-size: 11px; background: var(--acc);">📋 Copiar Código</button>
             </div>
             <div class="sup-bloco" style="margin-top:16px;"><h3>Zona de cuidado</h3>
                 <button onclick="restaurarBackupOculto()" class="btn-backup" style="width:100%; margin-bottom:8px;">🛠️ Restaurar Emergência</button>
-                <button onclick="limparTudo()" class="btn-backup" style="width:100%; color:#f87171; border-color:rgba(248,113,113,0.5);">🗑️ Limpar Tudo (apaga o histórico)</button>
+                <button onclick="limparTudo()" class="btn-backup" style="width:100%; color:var(--neg); border-color:rgba(248,113,113,0.5);">🗑️ Limpar Tudo (apaga o histórico)</button>
             </div>
         </div>
     </div>
@@ -437,14 +451,14 @@
                 <p style="margin-top:8px;"><b>O que sai do aparelho:</b> para mostrar cotações, a app envia apenas o <i>símbolo</i> dos ativos (ex.: AAPL) ao servidor da própria app (Vercel), que consulta a Yahoo Finance. Se isso falhar, tenta serviços públicos de proxy (corsproxy.io, allorigins), que podem ver o símbolo consultado e o seu endereço IP. As imagens das notícias vêm dos servidores da Yahoo. Não são enviadas quantidades, preços de compra nem valores da sua carteira.</p>
                 <p style="margin-top:8px;">A app não tem publicidade nem ferramentas de análise de comportamento. Se no futuro existirem links de afiliados, serão identificados como tal.</p>
                 <p style="margin-top:8px;"><b>Apagar tudo:</b> limpe os dados do site nas definições do navegador (no iPhone: Ajustes → Safari → Avançado → Dados de Sites). Faça backup antes se quiser guardar os registos.</p>
-                <p style="margin-top:8px; color:#64748b;">Última atualização: 20/12/2026.</p></div>
+                <p style="margin-top:8px; color:var(--tx3);">Última atualização: 20/12/2026.</p></div>
             <div class="sup-bloco"><h3>Termos de utilização</h3>
                 <p>1. A Agenda Patrimonial é uma ferramenta de <b>registo e informação</b>. Não é aconselhamento financeiro, jurídico ou fiscal, nem recomendação de compra ou venda.</p>
                 <p style="margin-top:6px;">2. Cotações, indicadores, dividendos e notícias vêm de terceiros e podem ter atraso, erros ou lacunas. Confirme na fonte oficial antes de decidir.</p>
                 <p style="margin-top:6px;">3. Cálculos e simulações dependem dos dados inseridos e não consideram impostos, taxas nem inflação, salvo indicação em contrário.</p>
                 <p style="margin-top:6px;">4. A app é fornecida “como está”, sem garantias. Investir envolve risco de perda; as decisões e os resultados são da sua responsabilidade.</p>
                 <p style="margin-top:6px;">5. Mantenha cópias de segurança (Exportar): os dados vivem só no seu aparelho. As funcionalidades podem mudar ao longo do tempo.</p>
-                <p style="margin-top:8px; color:#64748b;">Última atualização: 20/12/2026.</p></div>
+                <p style="margin-top:8px; color:var(--tx3);">Última atualização: 20/12/2026.</p></div>
         </div>
     </div>
 
@@ -558,21 +572,21 @@
                 <div class="totais-grid">
                     <div class="totais-card">
                         <p>Valor Aplicado (Ações)</p>
-                        <p id="totalValorAplicado" style="color: #34d399;">A calcular...</p>
+                        <p id="totalValorAplicado" style="color: var(--pos);">A calcular...</p>
                     </div>
                     <div class="totais-card totais-card-info">
                         <p>Opções · Ganho Acumulado</p>
-                        <p id="totalGanhoOpcoes" style="color: #fbbf24;">A calcular...</p>
+                        <p id="totalGanhoOpcoes" style="color: var(--gold2);">A calcular...</p>
                     </div>
                     <div class="totais-card totais-card-geral">
-                        <p style="color: #34d399 !important;">Valor Geral (Patrimônio Líquido) · Ações + Cash + Renda Fixa</p>
-                        <p id="totalValorGeral" style="color: #34d399;">A calcular...</p>
+                        <p style="color: var(--pos) !important;">Valor Geral (Patrimônio Líquido) · Ações + Cash + Renda Fixa</p>
+                        <p id="totalValorGeral" style="color: var(--pos);">A calcular...</p>
                     </div>
                 </div>
                 <div class="totais-updated" id="totaisUltimaAtualizacao"></div>
-                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #1e293b;">
-                    <label style="color: #67e8f9;">💵 Cash / Saldo Tastytrade ($) — editar manualmente</label>
-                    <input type="text" inputmode="decimal" id="cashTastytrade" placeholder="0.00" style="color: #67e8f9; border-color: #06b6d4;" oninput="salvarCashTastytrade()">
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ln);">
+                    <label style="color: var(--cy2);">💵 Cash / Saldo Tastytrade ($) — editar manualmente</label>
+                    <input type="text" inputmode="decimal" id="cashTastytrade" placeholder="0.00" style="color: var(--cy2); border-color: var(--cy);" oninput="salvarCashTastytrade()">
                 </div>
             </div>
 
@@ -619,21 +633,21 @@
                 <div class="totais-grid">
                     <div class="totais-card">
                         <p>Capital Investido</p>
-                        <p id="rfCapitalTotal" style="color: #67e8f9;">€0,00</p>
+                        <p id="rfCapitalTotal" style="color: var(--cy2);">€0,00</p>
                     </div>
                     <div class="totais-card">
                         <p>Taxa Média (APY)</p>
-                        <p id="rfTaxaMedia" style="color: #fbbf24;">0,00%</p>
+                        <p id="rfTaxaMedia" style="color: var(--gold2);">0,00%</p>
                     </div>
                     <div class="totais-card totais-card-geral">
-                        <p style="color: #34d399 !important;">Juro Diário Estimado</p>
-                        <p id="rfJuroDiario" style="color: #34d399;">€0,000</p>
+                        <p style="color: var(--pos) !important;">Juro Diário Estimado</p>
+                        <p id="rfJuroDiario" style="color: var(--pos);">€0,000</p>
                     </div>
                 </div>
             </div>
 
             <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">✍️ Adicionar Renda Fixa</label>
+                <label style="color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase;">✍️ Adicionar Renda Fixa</label>
                 <div style="margin-top:8px;">
                     <label>🏦 Corretora</label>
                     <input type="text" id="rfCorretora" placeholder="Ex: Trading212, IBKR, Banco X">
@@ -665,13 +679,13 @@
                     <div>
                         <label>🔍 Ativo</label>
                         <div class="sel-preco">
-                            <select id="filtroAtivo" style="color: #fbbf24; font-weight: 700; height: 36px; font-size: 12px;"></select>
+                            <select id="filtroAtivo" style="color: var(--gold2); font-weight: 700; height: 36px; font-size: 12px;"></select>
                             <span id="precoAtualAtivo" class="sel-preco-val" data-pm="0"></span>
                         </div>
                     </div>
                     <div>
                         <label>🗂️ Tipo</label>
-                        <select id="filtroTipo" style="color: #67e8f9; font-weight: 700; height: 36px; font-size: 12px;" onchange="processarAgenda()">
+                        <select id="filtroTipo" style="color: var(--cy2); font-weight: 700; height: 36px; font-size: 12px;" onchange="processarAgenda()">
                             <option value="TODOS">Todos</option>
                             <option value="CALL">CALL</option>
                             <option value="PUT">PUT</option>
@@ -688,16 +702,16 @@
             <div class="widgets-grid">
                 <div class="widget">
                     <p>Capital Alocado</p>
-                    <p id="resumoTotalAplicado" style="color: #34d399;">Selecione Ativo</p>
+                    <p id="resumoTotalAplicado" style="color: var(--pos);">Selecione Ativo</p>
                     <p id="resumoCapitalConv" class="widget-sub"></p>
                 </div>
                 <div class="widget">
                     <p>Ações Detidas</p>
-                    <p id="resumoTotalAcoes" style="color: #fbbf24;">0</p>
+                    <p id="resumoTotalAcoes" style="color: var(--gold2);">0</p>
                 </div>
                 <div class="widget pm-highlight">
-                    <p style="color: #34d399 !important;">Preço Médio Real (PM)</p>
-                    <p id="resumoPM" style="color: #34d399;">$0.000</p>
+                    <p style="color: var(--pos) !important;">Preço Médio Real (PM)</p>
+                    <p id="resumoPM" style="color: var(--pos);">$0.000</p>
                     <p id="resumoPMvar" class="widget-sub"></p>
                 </div>
             </div>
@@ -705,8 +719,8 @@
 
             <div class="table-container" id="zonaTabelaImpressao">
                 <div class="table-header">
-                    <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: #94a3b8;">Histórico</span>
-                    <span id="badgeAtivo" style="background-color: rgba(245,158,11,0.1); color: #f59e0b; padding: 1px 6px; border-radius: 4px; font-size: 9px; font-weight: 700;">TODOS</span>
+                    <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--tx2);">Histórico</span>
+                    <span id="badgeAtivo" style="background-color: rgba(245,158,11,0.1); color: var(--gold); padding: 1px 6px; border-radius: 4px; font-size: 9px; font-weight: 700;">TODOS</span>
                 </div>
                 <div class="table-wrapper">
                     <table id="tabelaReal">
@@ -715,10 +729,10 @@
                                 <th style="padding-left: 8px;">Data</th>
                                 <th>Ativo</th><th>Inst.</th><th>Dir.</th><th>Ref.</th>
                                 <th>Qtd</th><th>Fluxo</th>
-                                <th style="color: #fbbf24;">Acum.</th>
-                                <th style="color: #34d399;">PM Real</th>
-                                <th style="color: #fbbf24;">Expira</th>
-                                <th style="color: #67e8f9;">P&amp;L</th>
+                                <th style="color: var(--gold2);">Acum.</th>
+                                <th style="color: var(--pos);">PM Real</th>
+                                <th style="color: var(--gold2);">Expira</th>
+                                <th style="color: var(--cy2);">P&amp;L</th>
                                 <th class="col-acao" style="text-align: center; color: #a1a1aa;">Ações</th>
                             </tr>
                         </thead>
@@ -731,7 +745,7 @@
         <!-- ABA 4: WATCHLIST -->
         <div class="tab-pane" id="aba-watchlist">
             <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">➕ Adicionar Ticker</label>
+                <label style="color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase;">➕ Adicionar Ticker</label>
                 <div class="wl-add-row" style="margin-top:8px;">
                     <input type="text" id="wlNovoTicker" placeholder="Ex: AAPL, TSLA, MSFT" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter'){adicionarTickerWatchlist();}">
                     <button onclick="adicionarTickerWatchlist()" class="btn-submit" style="width:auto; padding:0 20px; margin-top:0;">➕</button>
@@ -745,7 +759,7 @@
         <!-- ABA: MENU -->
         <div class="tab-pane" id="aba-menu">
             <div class="section-card">
-                <label style="color:#94a3b8; font-size:11px; font-weight:700; text-transform:uppercase;">💱 Moeda de Exibição</label>
+                <label style="color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase;">💱 Moeda de Exibição</label>
                 <div class="moeda-selector" style="margin-top:8px;">
                     <button id="moedaBtnUSD" class="moeda-btn" onclick="selecionarMoeda('USD')">$ USD</button>
                     <button id="moedaBtnEUR" class="moeda-btn" onclick="selecionarMoeda('EUR')">€ EUR</button>
@@ -760,10 +774,11 @@
                 <button type="button" class="menu-item" onclick="abrirTela('telaDados')"><span class="mi-ic">💾</span><b>Dados e Backups</b><span class="mi-sub">Exportar, importar, imprimir</span></button>
                 <button type="button" class="menu-item" onclick="abrirTela('telaSuporte')"><span class="mi-ic">🛟</span><b>Suporte</b><span class="mi-sub">Sobre, contato, FAQ</span></button>
                 <button type="button" class="menu-item" onclick="abrirRelatorio()"><span class="mi-ic">📈</span><b>Relatórios</b><span class="mi-sub">Evolução do património</span></button>
+                <button type="button" class="menu-item" onclick="abrirEstilos()"><span class="mi-ic">🎨</span><b>Estilos</b><span class="mi-sub">Cores e temas do app</span></button>
                 <button type="button" class="menu-item" onclick="abrirLoja()"><span class="mi-ic">📚</span><b>Livros e Cursos</b><span class="mi-sub">Links de afiliados</span></button>
             </div>
             <div class="section-card" style="text-align:center;">
-                <div style="color:#94a3b8; font-size:12px;">© 2026 · <span id="footerNome">Jorge Costa</span> · Todos os direitos reservados</div>
+                <div style="color:var(--tx2); font-size:12px;">© 2026 · <span id="footerNome">Jorge Costa</span> · Todos os direitos reservados</div>
             </div>
         </div>
 
@@ -799,6 +814,7 @@
 <script src="/js/rentabilidade.js"></script>
 <script src="/js/loja.js"></script>
 <script src="/js/dicionario.js"></script>
+<script src="/js/bolsas.js"></script>
 <script src="/js/atualizar.js"></script>
 <script src="/js/ativo.js"></script>
 <script src="/js/app.js"></script>
