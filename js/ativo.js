@@ -292,7 +292,9 @@
         }
         if (r.nDividendos) linhas += ativoLinha('Dividendos recebidos', verde(ativoPreco(r.dividendos, mo)) + ` · ${r.nDividendos} pag.`);
         if (r.nOpcoes) linhas += ativoLinha('Ganho com opções', sinal(r.ganhoOpcoes, ativoPreco(Math.abs(r.ganhoOpcoes), mo)) + ` · ${r.nOpcoes} venda(s)`);
-        const nota = (r.qtd > 0 && precoAtual && moedaYahoo !== mo)
+        const nota = (r.qtd > 0 && !precoAtual)
+            ? 'Não encontrei cotação para “' + ativoEsc(r.ticker) + '” na Yahoo, por isso não calculei o valor atual nem o resultado. Ativos fora dos EUA e da B3 precisam do sufixo da bolsa no ticker (ex.: VHYL.L = Londres, .DE = Frankfurt, .MI = Milão). Edite o ticker no Histórico.'
+            : (r.qtd > 0 && precoAtual && moedaYahoo !== mo)
             ? 'A moeda da cotação (' + ativoEsc(moedaYahoo) + ') é diferente da moeda dos seus registos (' + ativoEsc(mo) + '), por isso não calculei o resultado.'
             : 'Resultado = valor atual − capital alocado (o capital já desconta os prémios de opções). Cálculo feito com os seus registos.';
         return `<div class="ativo-secao">Sua posição</div><div class="ativo-grade">${linhas}</div><div class="ativo-mini" style="margin-top:6px;">${nota}</div>`;

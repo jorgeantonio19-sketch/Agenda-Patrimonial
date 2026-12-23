@@ -93,3 +93,24 @@
         renderizarRendaFixa();
     });
     setInterval(atualizarTaxasCambio, 60000);
+
+
+    // ===== VOLTAR SEMPRE AO INÍCIO (Carteira) =====
+    // No iPhone o app instalado "retoma" onde ficou. Se ficou em segundo plano mais do que isto, ao voltar abre na Carteira.
+    const INICIO_APOS_SEGUNDOS = 60;
+    let saiuEm = 0;
+    function irParaInicio() {
+        const reg = document.getElementById('modalRegisto');
+        if (reg && reg.classList.contains('active')) return;          // está a meio de um registo: não atrapalha
+        const ficha = document.getElementById('modalAtivo');
+        if (ficha && ficha.classList.contains('active') && typeof fecharDetalheAtivo === 'function') fecharDetalheAtivo();
+        document.querySelectorAll('.tela-sub.active').forEach(t => fecharTela(t.id));
+        const gl = document.getElementById('modalGlossario'); if (gl) gl.classList.remove('active');
+        mudarAba('carteira');
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { saiuEm = Date.now(); return; }
+        if (saiuEm && (Date.now() - saiuEm) / 1000 >= INICIO_APOS_SEGUNDOS) irParaInicio();
+        saiuEm = 0;
+    });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) irParaInicio(); });
