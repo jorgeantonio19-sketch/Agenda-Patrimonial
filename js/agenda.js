@@ -614,13 +614,3 @@
         }
         atualizarPrecoAtivoFiltrado();
     }
-
-
-// ===== STEPPER QUANTIDADE =====
-function alterarQtd(delta) {
-    const input = document.getElementById('qtdAcoes');
-    let val = parseFloat(input.value) || 0;
-    val = Math.max(0, val + delta);
-    input.value = val;
-    calcularPremioUnitarioDinamico();
-}
