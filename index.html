@@ -36,6 +36,16 @@
         </div>
         <div class="modal-registo-body" id="aba-registo">
 
+            <div class="reg-header">
+                <div class="reg-title-row">
+                    <div class="reg-icon">📈</div>
+                    <div>
+                        <h2 id="tituloFormulario">Registar Movimento</h2>
+                        <p class="reg-subtitle">Registe uma nova operação na sua agenda patrimonial.</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- BOTÃO INSTRUMENTO -->
             <div class="btn-instrumento-container">
                 <button type="button" class="btn-instrumento-trigger btn-trigger-padrao" id="idBtnInstrumentoTrigger" onclick="toggleInstrumentoPopup(event)">
@@ -50,96 +60,136 @@
                 </div>
             </div>
 
-            <!-- ALERTA DE OPÇÕES PRÓXIMAS DA EXPIRAÇÃO -->
-            <div id="alertaExpiracao" style="display:none; background:rgba(153,27,27,0.18); border:1px solid var(--neg); border-radius:12px; padding:10px 12px; margin-bottom:12px;"></div>
+            <!-- Tipo de Movimento -->
+            <div class="reg-section-label">Tipo de Movimento</div>
+            <div class="bull-bear-container premium">
+                <button type="button" class="btn-animal btn-touro" id="btnTouro" onclick="setDirecaoPorAnimal('COMPRA')">
+                    <span class="emoji-animal">🐂</span><span>Compra</span>
+                </button>
+                <button type="button" class="btn-animal btn-urso" id="btnUrso" onclick="setDirecaoPorAnimal('VENDA')">
+                    <span class="emoji-animal">🐻</span><span>Venda</span>
+                </button>
+                <button type="button" class="btn-animal btn-div" id="btnDiv" style="display:none;" onclick="setDirecaoPorAnimal('DIVIDENDO')">
+                    <span class="emoji-animal">💰</span><span>Dividendo</span>
+                </button>
+            </div>
 
-            <!-- FORMULÁRIO -->
-            <div class="section-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <h2 id="tituloFormulario" style="margin-bottom: 0;">✍️ Registar Movimento</h2>
-                    <div class="bull-bear-container">
-                        <button type="button" class="btn-animal btn-touro" id="btnTouro" onclick="setDirecaoPorAnimal('COMPRA')">
-                            <span class="emoji-animal">🐂</span><span>Compra</span>
-                        </button>
-                        <button type="button" class="btn-animal btn-urso" id="btnUrso" onclick="setDirecaoPorAnimal('VENDA')">
-                            <span class="emoji-animal">🐻</span><span>Venda</span>
-                        </button>
-                        <button type="button" class="btn-animal btn-div" id="btnDiv" style="display:none;" onclick="setDirecaoPorAnimal('DIVIDENDO')">
-                            <span class="emoji-animal">💰</span><span>Dividendo</span>
-                        </button>
+            <!-- ALERTA DE OPÇÕES PRÓXIMAS DA EXPIRAÇÃO -->
+            <div id="alertaExpiracao" style="display:none; background:rgba(153,27,27,0.18); border:1px solid var(--neg); border-radius:12px; padding:10px 12px; margin-bottom:14px;"></div>
+
+            <div class="reg-section-label">Detalhes da Operação</div>
+            <form id="agendaForm" class="reg-form-list">
+                <input type="hidden" id="instrumento" value="OPCAO">
+
+                <div class="reg-row">
+                    <label>Ativo Subjacente</label>
+                    <div class="reg-field">
+                        <input type="text" id="ativo" placeholder="EX: AAPL, SABR, F" required style="text-transform:uppercase; font-weight:700; color:var(--gold2);" oninput="onAtivoInput(this.value)">
                     </div>
                 </div>
-                <input type="hidden" id="instrumento" value="OPCAO">
-                <form id="agendaForm" class="form-grid-2x2">
-                    <div class="form-row">
-                        <label>Ativo (Ticker)</label>
-                        <input type="text" id="ativo" placeholder="EX: SABR, F, SNDL" required style="text-transform: uppercase; font-weight: 700; color: var(--gold2);" oninput="onAtivoInput(this.value)">
-                    </div>
-                    <div class="form-row">
-                        <label>Data Op.</label>
+
+                <div class="reg-row">
+                    <label>Data da Operação</label>
+                    <div class="reg-field">
                         <input type="date" id="dataOp" required>
                     </div>
-                    <div class="form-row span-full">
-                        <label>Moeda da Operação</label>
-                        <div class="moeda-selector" style="margin-top:4px;">
-                            <button type="button" id="formMoedaUSD" class="moeda-btn active" onclick="formSetMoeda('USD')">$ USD</button>
-                            <button type="button" id="formMoedaEUR" class="moeda-btn" onclick="formSetMoeda('EUR')">€ EUR</button>
-                            <button type="button" id="formMoedaBRL" class="moeda-btn" onclick="formSetMoeda('BRL')">R$ BRL (B3)</button>
-                        </div>
+                </div>
+
+                <div class="reg-row">
+                    <label>Moeda</label>
+                    <div class="reg-field moeda-selector" style="margin:0;">
+                        <button type="button" id="formMoedaUSD" class="moeda-btn active" onclick="formSetMoeda('USD')">$ USD</button>
+                        <button type="button" id="formMoedaEUR" class="moeda-btn" onclick="formSetMoeda('EUR')">€ EUR</button>
+                        <button type="button" id="formMoedaBRL" class="moeda-btn" onclick="formSetMoeda('BRL')">R$ BRL</button>
                     </div>
-                    <div class="form-row" id="containerCallPut">
-                        <label>Tipo Opção</label>
+                </div>
+
+                <div class="reg-row" id="containerCallPut">
+                    <label>Tipo de Opção</label>
+                    <div class="reg-field">
                         <select id="tipoOpcao" onchange="ajustarLabelsDinamicos()">
                             <option value="PUT">PUT</option>
                             <option value="CALL">CALL</option>
                         </select>
                     </div>
-                    <div class="form-row id-direcao-container" id="containerDirecao">
-                        <label>Direção</label>
+                </div>
+
+                <div class="reg-row" id="containerDirecao">
+                    <label>Direção</label>
+                    <div class="reg-field">
                         <select id="direcao" onchange="atualizarEstiloDirecao(); ajustarLabelsDinamicos();" class="direcao-balao">
                             <option value="VENDA">Venda/Rolagem (Recebe Prêmio)</option>
                             <option value="COMPRA">Compra (Aloca Capital)</option>
                         </select>
                     </div>
-                    <div class="form-row" id="containerQtd">
-                        <label id="labelQtd">Qtd. Ações (Lote)</label>
-                        <input type="number" step="any" inputmode="decimal" id="qtdAcoes" placeholder="Ex: 100" oninput="calcularPremioUnitarioDinamico()">
+                </div>
+
+                <!-- QUANTIDADE COM STEPPER -->
+                <div class="reg-row" id="containerQtd">
+                    <label id="labelQtd">Quantidade</label>
+                    <div class="reg-field">
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" onclick="alterarQtd(-1)">−</button>
+                            <input type="number" step="any" inputmode="decimal" id="qtdAcoes" placeholder="100" oninput="calcularPremioUnitarioDinamico()">
+                            <button type="button" class="stepper-btn" onclick="alterarQtd(1)">+</button>
+                        </div>
                     </div>
-                    <div class="form-row" id="containerPrecoRef">
-                        <label id="labelPrecoRef">Preço Ref. Strike ($)</label>
+                </div>
+
+                <div class="reg-row" id="containerPrecoRef">
+                    <label id="labelPrecoRef">Preço de Exercício (Strike)</label>
+                    <div class="reg-field">
                         <input type="number" step="0.001" id="precoAtivo" placeholder="0.00">
                     </div>
-                    <div class="form-row" id="containerFinanceiro">
-                        <label id="labelFinanceiro">Valor Financeiro ($)</label>
-                        <input type="number" step="0.01" id="valorFinanceiro" placeholder="0.00" style="font-weight: 700; color: var(--pos);" oninput="calcularPremioUnitarioDinamico()">
+                </div>
+
+                <div class="reg-row" id="containerFinanceiro">
+                    <label id="labelFinanceiro">Prémio / Valor Financeiro</label>
+                    <div class="reg-field">
+                        <input type="number" step="0.01" id="valorFinanceiro" placeholder="0.00" style="font-weight:700; color:var(--pos);" oninput="calcularPremioUnitarioDinamico()">
                     </div>
-                    <div class="form-row" id="containerVagaOpcao">
-                        <label id="labelVagaDinamica" style="color: #eab308;">Prémio por Ação ($)</label>
+                </div>
+
+                <div class="reg-row" id="containerVagaOpcao">
+                    <label id="labelVagaDinamica" style="color:#eab308;">Prémio por Ação</label>
+                    <div class="reg-field">
                         <div class="info-box-premio" id="boxPremioUnitario">$0.00 /ação</div>
                     </div>
-                    <div class="form-row span-full" id="containerDataExercicio" style="display: none;">
-                        <label style="color: var(--gold2);">📅 Data do Exercício (Expiração)</label>
+                </div>
+
+                <div class="reg-row" id="containerDataExercicio" style="display:none;">
+                    <label style="color:var(--gold2);">Data de Expiração</label>
+                    <div class="reg-field">
                         <input type="date" id="dataExercicio" oninput="atualizarDiasExercicio()">
-                        <div id="infoDiasExercicio" style="font-size: 11px; color: var(--tx2); margin-top: 5px; font-weight: 600;"></div>
+                        <div id="infoDiasExercicio" style="font-size:11px; color:var(--tx2); margin-top:6px; font-weight:600;"></div>
                     </div>
-                    <div class="form-row span-full" id="containerPremioFechamento" style="display: none;">
-                        <label style="color: var(--cy2);">🔒 Prémio Pago/Recebido no Fechamento (opcional)</label>
-                        <input type="number" step="0.01" id="premioFechamento" placeholder="Preencher só se já fechou/recomprou esta opção">
+                </div>
+
+                <div class="reg-row" id="containerPremioFechamento" style="display:none;">
+                    <label style="color:var(--cy2);">Prémio no Fechamento (opcional)</label>
+                    <div class="reg-field">
+                        <input type="number" step="0.01" id="premioFechamento" placeholder="Só se já fechou/recomprou">
                     </div>
-                    <div class="form-row" id="containerPrecoMedioData" style="display: none;">
-                        <label style="color: var(--cy2);">PM do Ativo na Data ($)</label>
-                        <input type="number" step="0.001" id="precoMedioData" placeholder="0.000" style="color: var(--cy2); border-color: var(--cy);">
+                </div>
+
+                <div class="reg-row" id="containerPrecoMedioData" style="display:none;">
+                    <label style="color:var(--cy2);">PM do Ativo na Data</label>
+                    <div class="reg-field">
+                        <input type="number" step="0.001" id="precoMedioData" placeholder="0.000" style="color:var(--cy2); border-color:var(--cy);">
                     </div>
-                    <div class="form-row span-full">
-                        <button type="submit" id="btnSubmitForm" class="btn-submit">Gravar na Agenda</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+
+                <div class="reg-row" style="margin-top:18px; border:none; padding-bottom:8px;">
+                    <button type="submit" id="btnSubmitForm" class="btn-submit premium-cta">
+                        ⚡ Gravar na Agenda
+                    </button>
+                </div>
+            </form>
         </div>
     </div><!-- fim modal-registo-content -->
     </div><!-- fim modalRegisto -->
 
-    <!-- MODAL: GLOSSÁRIO DE OPÇÕES — Fase 1 (teoria + minidicionário, estático) -->
+<!-- MODAL: GLOSSÁRIO DE OPÇÕES — Fase 1 (teoria + minidicionário, estático) -->
     <div class="modal-overlay" id="modalGlossario" onclick="if(event.target===this) fecharModalGlossario()">
     <div class="modal-registo-content">
         <div class="modal-registo-header">
