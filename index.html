@@ -384,7 +384,7 @@
 
     <!-- TELA: 📚 Livros e Cursos (só links de afiliado) -->
     <div class="tela-sub" id="telaLoja">
-        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaLoja')" aria-label="Voltar">←</button><span>📚 Livros e Cursos</span></div>
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaLoja')" aria-label="Voltar">←</button><span id="lojaTitulo" ontouchstart="lojaIniciarPress()" ontouchend="lojaCancelarPress()" ontouchmove="lojaCancelarPress()" onmousedown="lojaIniciarPress()" onmouseup="lojaCancelarPress()" onmouseleave="lojaCancelarPress()" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;">📚 Livros e Cursos</span></div>
         <div class="tela-corpo">
             <div class="prev-aviso" style="margin:0 0 12px;">🤝 <b>Links de afiliado.</b> Se comprar por estes links, a Agenda Patrimonial pode receber uma comissão, sem custo extra para você. O app não vende nada diretamente e as indicações não são recomendação de investimento.</div>
             <div class="seg3">
@@ -566,7 +566,7 @@
                 </div>
             </div>
 
-            <!-- TOTAIS CONSOLIDADOS (IBKR + TASTYTRADE) -->
+            <!-- TOTAIS CONSOLIDADOS (AÇÕES + RESERVA + RENDA FIXA) -->
             <div class="totais-container">
                 <div class="totais-title"><span class="dot-live"></span> Totais Consolidados · Atualiza a cada 1 min</div>
                 <div class="totais-grid">
@@ -579,13 +579,13 @@
                         <p id="totalGanhoOpcoes" style="color: var(--gold2);">A calcular...</p>
                     </div>
                     <div class="totais-card totais-card-geral">
-                        <p style="color: var(--pos) !important;">Valor Geral (Patrimônio Líquido) · Ações + Cash + Renda Fixa</p>
+                        <p style="color: var(--pos) !important;">Valor Geral (Patrimônio Líquido) · Ações + Reserva + Renda Fixa</p>
                         <p id="totalValorGeral" style="color: var(--pos);">A calcular...</p>
                     </div>
                 </div>
                 <div class="totais-updated" id="totaisUltimaAtualizacao"></div>
                 <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ln);">
-                    <label style="color: var(--cy2);">💵 Cash / Saldo Tastytrade ($) — editar manualmente</label>
+                    <label style="color: var(--cy2);">💵 Reserva para investir ($) — editar manualmente</label>
                     <input type="text" inputmode="decimal" id="cashTastytrade" placeholder="0.00" style="color: var(--cy2); border-color: var(--cy);" oninput="salvarCashTastytrade()">
                 </div>
             </div>
@@ -614,7 +614,7 @@
             </div>
 
             <div class="cat-card cat-card-tudojunto">
-                <div class="cat-card-titulo">🌍 Tudo Junto — IBKR + Tastytrade + Renda Fixa</div>
+                <div class="cat-card-titulo">🌍 Tudo Junto — Ações + Reserva + Renda Fixa</div>
                 <div class="cat-card-valor" id="tjValorUSD">$0.00</div>
                 <div class="cat-card-sub" id="tjValorEUR" style="font-size:13px; color:rgba(255,255,255,0.75); margin-top:5px;">≈ €0,00</div>
                 <div class="cat-card-sub" id="tjValorBRL" style="font-size:13px; color:rgba(255,255,255,0.75);">≈ R$0,00</div>

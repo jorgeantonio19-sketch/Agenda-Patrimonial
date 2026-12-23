@@ -124,7 +124,7 @@
         .form-row { display: flex; flex-direction: column; width: 100%; }
         .span-full { grid-column: span 2; }
         label { display: block; font-size: 10px; font-weight: 700; color: var(--tx2); text-transform: uppercase; margin-bottom: 4px; }
-        input, select { width: 100%; background-color: var(--ln); border: 1px solid var(--tx4); border-radius: 6px; padding: 8px 10px; color: white; font-size: 13px; font-weight: 600; outline: none; height: 40px; -webkit-appearance: none; transition: border-color 0.2s, box-shadow 0.2s; }
+        input, select { width: 100%; background-color: var(--ln); border: 1px solid var(--tx4); border-radius: 6px; padding: 8px 10px; color: var(--tx); font-size: 13px; font-weight: 600; outline: none; height: 40px; -webkit-appearance: none; transition: border-color 0.2s, box-shadow 0.2s; }
         input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 5px rgba(245,158,11,0.4); }
         option { background-color: var(--ln); color: var(--tx); }
         .info-box-premio { width: 100%; background-color: #0f172a; border: 1px dashed #475569; border-radius: 6px; height: 40px; display: flex; align-items: center; padding-left: 10px; font-size: 13px; font-weight: 700; color: #eab308; }
@@ -196,7 +196,7 @@
         /* RENDA FIXA */
         .rf-chart-card { background: linear-gradient(180deg, #1e3a6e 0%, #10203f 55%, var(--bg) 100%); border: 1px solid rgba(56,120,220,0.35); border-radius: 12px; padding: 14px; margin-bottom: 12px; width: 100%; }
         .rf-chart-title { font-size: 11px; text-transform: uppercase; color: #93c5fd; font-weight: 700; letter-spacing: 0.5px; }
-        .rf-chart-value { font-size: 26px; font-weight: 800; font-family: monospace; color: #fff; margin-top: 4px; }
+        .rf-chart-value { font-size: 26px; font-weight: 800; font-family: monospace; color: var(--tx); margin-top: 4px; }
         .rf-chart-delta { font-size: 12px; font-weight: 700; margin-top: 2px; }
         .rf-lucros-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; width: 100%; }
         .rf-lucro-card { background-color: rgba(var(--bg2-rgb),0.9); border: 1px solid rgba(var(--ln-rgb),0.8); padding: 10px; border-radius: 10px; text-align: center; }
@@ -234,10 +234,10 @@
         .wl-row.wl-movido { animation: wlFlash 0.8s ease-out; }
 
         /* CARTÕES DE CATEGORIA (aba Carteira) */
-        .cat-card { border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; width: 100%; border: 1px solid rgba(255,255,255,0.08); }
-        .cat-card-titulo { font-size: 11px; text-transform: uppercase; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.5px; }
-        .cat-card-valor { font-size: 24px; font-weight: 800; font-family: monospace; color: #fff; margin-top: 4px; }
-        .cat-card-sub { font-size: 9.5px; color: rgba(255,255,255,0.5); margin-top: 3px; line-height: 1.3; }
+        .cat-card { border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; width: 100%; border: 1px solid rgba(var(--ln-rgb),0.9); }
+        .cat-card-titulo { font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--tx2); letter-spacing: 0.5px; }
+        .cat-card-valor { font-size: 24px; font-weight: 800; font-family: monospace; color: var(--tx); margin-top: 4px; }
+        .cat-card-sub { font-size: 9.5px; color: var(--tx3); margin-top: 3px; line-height: 1.3; }
         .cat-card-lucro { font-size: 16px; font-weight: 800; margin-top: 8px; font-family: monospace; }
         .cat-card-acoes { background: linear-gradient(135deg, rgba(52,211,153,0.20), rgba(var(--bg2-rgb),0.94)); border-color: rgba(52,211,153,0.35); }
         .cat-card-opcoes { background: linear-gradient(135deg, rgba(251,191,36,0.20), rgba(var(--bg2-rgb),0.94)); border-color: rgba(251,191,36,0.35); border-style: dashed; }
@@ -510,3 +510,10 @@ i.dv { background: var(--pos); } i.op { background: var(--gold2); } i.rf { backg
 .skin-sw { display:flex; gap:6px; }
 .skin-sw i { flex:1; height:26px; border-radius:7px; border:1px solid rgba(255,255,255,0.15); }
 .skin-sw i.sw-main { flex:2.2; }
+
+/* v33 — editor da loja (só o dono) */
+.loja-ed { border:1px dashed var(--gold); border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px; }
+.loja-ed small { color:var(--tx3); font-size:11px; }
+.loja-ed-lista { margin-top:4px; }
+.loja-ed-it { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-top:1px solid rgba(var(--ln-rgb),0.9); font-size:12px; color:var(--tx); }
+.loja-ed-it button { background:var(--ln); color:var(--tx); border:none; border-radius:6px; padding:4px 9px; margin-left:4px; font-size:13px; }

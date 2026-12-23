@@ -609,3 +609,10 @@ que eu identifico o módulo certo a mexer.
 - **Tarja da bolsa** sob o título (todas as abas): aberta / pré / leilão / encerrada + contagem ("fecha em 6h"). Toque para escolher EUA, B3, Londres ou Frankfurt. Ao filtrar um ativo no Histórico, segue a bolsa dele (.SA → B3, .L → Londres, .DE → Frankfurt). Estado real da Yahoo (com feriados) quando disponível; senão horário oficial, marcado "est.".
 - **Menu → Estilos**: 4 skins só de cores (Clássico, Glass Premium, Ouro Executivo, Índigo), guardadas no aparelho. Cores do app passaram a variáveis CSS (`:root` em style.css); novas skins = novo bloco em `SKINS` (js/estilos.js).
 - Novos ficheiros: js/estilos.js (carregado no `<head>`), js/bolsas.js.
+
+## v34
+- **"Reserva para investir"** substitui "Cash / Saldo Tastytrade" (e "IBKR + Tastytrade" nos totais). Os dados guardados não mudam (mesma chave interna).
+- **Skins**: 11 no total (+ Moderno Escuro, Glassmorphism, Premium Verde, Verde Dinheiro, Preto, Branca, Branca Gelo). O gráfico de pizza lê as cores da skin (`corCss`).
+- **Links da loja editáveis no app** (para o app público): `api/loja.js` guarda a lista no servidor (Redis/Upstash). Segure o dedo ~1 s no título «Livros e Cursos» → senha de editor → adicionar/mover/remover. A senha vive só no Vercel (`LOJA_ADMIN_KEY`), nunca no código.
+  - Configuração única no Vercel: Storage → Marketplace → Upstash Redis (grátis) ligado ao projeto (cria `KV_REST_API_URL` e `KV_REST_API_TOKEN`) + variável `LOJA_ADMIN_KEY` (senha longa) → Redeploy.
+  - Se o servidor falhar, o app mostra a última lista guardada no aparelho (ou o plano B `LOJA_ITENS` em js/loja.js).
