@@ -49,7 +49,60 @@ const SKINS = {
         '--info': '#c4b5fd', '--cy': '#d95af4', '--cy2': '#f0abfc',
         '--ln-rgb': '48,36,93', '--cd-rgb': '36,25,80', '--bg2-rgb': '10,5,32', '--fr-rgb': '24,12,71', '--cy-rgb': '217,90,244', '--ln2-rgb': '69,51,117' } }
 };
+
+// ===== Skin PERSONALIZADA: a pessoa escolhe a tonalidade (matiz) de 4 cores e o modo escuro/claro. =====
+// O resto (textos, linhas, verdes/vermelhos) é derivado e ajustado até ter contraste legível (WCAG ≥ 4,5).
+const CUSTOM_CHAVE = 'agendaSkinCustom';
+const CUSTOM_PADRAO = { bg: { h: 220, n: false }, card: { h: 222, n: false }, acc: { h: 217, n: false }, dest: { h: 38, n: false }, claro: false };
+function _hsl(h, s, l) { // h 0-360, s/l 0-100 → [r,g,b]
+    s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+}
+const _hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+const _lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const _razao = (a, b) => { const x = _lum(a), y = _lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+// Move a luminosidade (passo dir) até a cor ter contraste mínimo contra TODOS os fundos dados
+function _garantir(h, s, l, fundos, min, dir) {
+    let c = _hsl(h, s, l);
+    for (let i = 0; i < 80 && !fundos.every(f => _razao(c, f) >= min); i++) { l = Math.max(0, Math.min(100, l + dir * 1.25)); c = _hsl(h, s, l); }
+    return c;
+}
+function gerarCustom(cfg) {
+    const claro = !!cfg.claro, S = (o, v) => o.n ? 0 : v, H = o => ((+o.h % 360) + 360) % 360;
+    const bg = claro ? _hsl(H(cfg.bg), S(cfg.bg, 45), 95) : _hsl(H(cfg.bg), S(cfg.bg, 55), 5);
+    const bg2 = claro ? _hsl(H(cfg.bg), S(cfg.bg, 45), 98) : _hsl(H(cfg.bg), S(cfg.bg, 55), 4);
+    const card = claro ? _hsl(H(cfg.card), S(cfg.card, 40), 98) : _hsl(H(cfg.card), S(cfg.card, 40), 12);
+    const ln = claro ? _hsl(H(cfg.card), S(cfg.card, 30), 88) : _hsl(H(cfg.card), S(cfg.card, 35), 19);
+    const ln2 = claro ? _hsl(H(cfg.card), S(cfg.card, 30), 80) : _hsl(H(cfg.card), S(cfg.card, 35), 28);
+    const g = L => _hex(_hsl(H(cfg.bg), S(cfg.bg, claro ? 50 : 55), L));
+    const d = claro ? -1 : 1, fundos = [bg, card];
+    const tx = claro ? _hsl(H(cfg.bg), S(cfg.bg, 35), 10) : _hsl(H(cfg.bg), S(cfg.bg, 30), 96);
+    const tx2 = _garantir(H(cfg.bg), S(cfg.bg, 15), claro ? 34 : 74, fundos, 4.5, claro ? -1 : 1);
+    const tx3 = _garantir(H(cfg.bg), S(cfg.bg, 12), claro ? 40 : 64, fundos, 4.5, claro ? -1 : 1);
+    const tx4 = _hsl(H(cfg.bg), S(cfg.bg, 15), claro ? 25 : 82), tx5 = _hsl(H(cfg.bg), S(cfg.bg, 15), claro ? 18 : 90);
+    const acc = _garantir(H(cfg.acc), S(cfg.acc, 75), 44, [[255, 255, 255]], 4.5, -1);
+    const gold = _garantir(H(cfg.dest), S(cfg.dest, 90), claro ? 40 : 58, fundos, 4.5, d);
+    const gold2 = claro ? gold : _garantir(H(cfg.dest), S(cfg.dest, 90), 68, fundos, 4.5, 1);
+    const info = _garantir(H(cfg.acc), S(cfg.acc, 85), claro ? 36 : 64, fundos, 4.5, d);
+    const cy2 = claro ? info : _garantir(H(cfg.acc), S(cfg.acc, 85), 76, fundos, 4.5, 1);
+    const rgb = c => c.join(',');
+    return {
+        '--bg': _hex(bg), '--bg2': _hex(bg2), '--bg3': _hex(card), '--g1': g(claro ? 86 : 24), '--g2': g(claro ? 91 : 15), '--g3': g(claro ? 95 : 9),
+        '--tx': _hex(tx), '--tx2': _hex(tx2), '--tx3': _hex(tx3), '--tx4': _hex(tx4), '--tx5': _hex(tx5), '--ln': _hex(ln), '--acc': _hex(acc),
+        '--gold': _hex(gold), '--gold2': _hex(gold2), '--info': _hex(info), '--cy': _hex(info), '--cy2': _hex(cy2),
+        '--pos': claro ? '#047857' : '#34d399', '--neg': claro ? '#b91c1c' : '#f87171',
+        '--ln-rgb': rgb(ln), '--cd-rgb': rgb(card), '--bg2-rgb': rgb(bg2), '--fr-rgb': rgb(bg2), '--cy-rgb': rgb(info), '--ln2-rgb': rgb(ln2)
+    };
+}
+let customCfg = JSON.parse(JSON.stringify(CUSTOM_PADRAO));
+try { const c = JSON.parse(localStorage.getItem(CUSTOM_CHAVE) || 'null'); if (c && c.bg && c.card && c.acc && c.dest) customCfg = c; } catch (e) {}
+function atualizarSkinCustom() {
+    const v = gerarCustom(customCfg);
+    SKINS.custom = { nome: '🎚️ Personalizada', desc: 'Você escolhe a tonalidade de cada cor', claro: !!customCfg.claro, vars: v, prev: [v['--bg'], v['--bg3'], v['--acc'], v['--gold']] };
+}
+
 const SKIN_CHAVE = 'agendaSkin';
+atualizarSkinCustom();
 let skinAtual = 'classico';
 
 function aplicarSkin(id) {
@@ -67,18 +120,81 @@ function aplicarSkin(id) {
     m.content = vars ? vars['--bg'] : '#060b19';
 }
 function escolherSkin(id) {
+    if (id === 'custom') atualizarSkinCustom();
     aplicarSkin(id);
     try { localStorage.setItem(SKIN_CHAVE, skinAtual); } catch (e) {}
     if (typeof renderizarEstilos === 'function') renderizarEstilos();
     if (typeof desenharPizza === 'function') { try { desenharPizza(); } catch (e) {} }
 }
+
+// ===== Paletas guardadas pela pessoa + estilos escondidos (apagados) =====
+const PALETAS_CHAVE = 'agendaPaletas', OCULTAS_CHAVE = 'agendaSkinsOcultas', MAX_PALETAS = 12;
+function _lerJson(k, pad) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? pad : v; } catch (e) { return pad; } }
+function _gravarJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function paletasSalvas() { const a = _lerJson(PALETAS_CHAVE, []); return Array.isArray(a) ? a.filter(p => p && p.id && p.cfg && p.cfg.bg && p.cfg.card && p.cfg.acc && p.cfg.dest) : []; }
+function skinsOcultas() { const a = _lerJson(OCULTAS_CHAVE, []); return Array.isArray(a) ? a.filter(id => id !== 'classico' && SKINS[id] && id !== 'custom') : []; }
+const _esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function _prevCfg(cfg) { const v = gerarCustom(cfg); return [v['--bg'], v['--bg3'], v['--acc'], v['--gold']]; }
+function salvarPaleta() {
+    const lista = paletasSalvas();
+    if (lista.length >= MAX_PALETAS) { alert('Máximo de ' + MAX_PALETAS + ' paletas guardadas. Apague uma para guardar outra.'); return; }
+    const nome = (prompt('Nome da sua paleta:', 'Minha paleta ' + (lista.length + 1)) || '').trim().slice(0, 24);
+    if (!nome) return;
+    lista.push({ id: 'p' + Date.now().toString(36), nome, cfg: JSON.parse(JSON.stringify(customCfg)) });
+    _gravarJson(PALETAS_CHAVE, lista); renderizarEstilos();
+}
+function usarPaleta(id) {
+    const p = paletasSalvas().find(x => x.id === id); if (!p) return;
+    customCfg = JSON.parse(JSON.stringify(p.cfg)); customAplicar(true); renderizarEstilos();
+}
+function apagarPaleta(id) {
+    const p = paletasSalvas().find(x => x.id === id); if (!p || !confirm('Apagar a paleta «' + p.nome + '»?')) return;
+    _gravarJson(PALETAS_CHAVE, paletasSalvas().filter(x => x.id !== id)); renderizarEstilos();
+}
+function ocultarSkin(id) {
+    if (id === 'classico' || !SKINS[id] || id === 'custom') return;
+    if (!confirm('Apagar o estilo «' + SKINS[id].nome + '» da lista? Dá para trazer de volta em "Restaurar estilos apagados".')) return;
+    const o = skinsOcultas(); if (o.indexOf(id) < 0) o.push(id); _gravarJson(OCULTAS_CHAVE, o);
+    if (skinAtual === id) { escolherSkin('classico'); return; }
+    renderizarEstilos();
+}
+function restaurarSkins() { _gravarJson(OCULTAS_CHAVE, []); renderizarEstilos(); }
+
 function renderizarEstilos() {
     const c = document.getElementById('estilosCorpo'); if (!c) return;
-    c.innerHTML = Object.keys(SKINS).map(id => {
-        const s = SKINS[id];
-        return `<button type="button" class="skin-op${id === skinAtual ? ' sel' : ''}" onclick="escolherSkin('${id}')"><b>${s.nome}${id === skinAtual ? ' ✓' : ''}</b><small>${s.desc}</small><span class="skin-sw">${s.prev.map((x, i) => `<i class="${i === 0 ? 'sw-main' : ''}" style="background:${x}"></i>`).join('')}</span></button>`;
-    }).join('') + '<p style="font-size:11px;color:var(--tx3);margin-top:6px;">A escolha fica guardada neste aparelho. Só as cores mudam; o desenho das telas é o mesmo.</p>';
+    const sw = (a, id) => `<i id="${id}" class="${id === 'swC0' ? 'sw-main' : ''}" style="background:${a}"></i>`;
+    const cu = SKINS.custom, sel = skinAtual === 'custom';
+    const lin = (k, nome) => `<div class="cu-lin"><span>${nome}</span><input type="range" class="hue-sl${customCfg[k].n ? ' neu' : ''}" min="0" max="359" value="${customCfg[k].h}" data-k="${k}" aria-label="${nome}" oninput="customAjustar('${k}',this.value)" onchange="renderizarEstilos()"><button type="button" class="cu-neu${customCfg[k].n ? ' on' : ''}" onclick="customNeutro('${k}')" aria-label="Cor neutra (sem tonalidade)">⚪</button></div>`;
+    const cart = `<div class="skin-op cu${sel ? ' sel' : ''}"><div onclick="escolherSkin('custom')"><b>${cu.nome}${sel ? ' ✓' : ''}</b><small>Arraste cada barra para escolher a tonalidade. ⚪ = sem cor (cinza).</small></div>
+        <span class="skin-sw" style="margin-bottom:10px">${cu.prev.map((x, i) => sw(x, 'swC' + i)).join('')}</span>
+        ${lin('bg', 'Fundo')}${lin('card', 'Cartões')}${lin('acc', 'Botões')}${lin('dest', 'Destaque')}
+        <div class="cu-modo"><button type="button" class="${customCfg.claro ? '' : 'on'}" onclick="customModo(false)">🌙 Escuro</button><button type="button" class="${customCfg.claro ? 'on' : ''}" onclick="customModo(true)">☀️ Claro</button><button type="button" onclick="customRestaurar()">↺ Padrão</button></div></div>`;
+    const ocultas = skinsOcultas();
+    const x = (acao, rot) => `<button type="button" class="skin-x" onclick="${acao}" aria-label="${rot}">✕</button>`;
+    const sws = a => `<span class="skin-sw">${a.map((c, i) => `<i class="${i === 0 ? 'sw-main' : ''}" style="background:${c}"></i>`).join('')}</span>`;
+    const cfgAtual = JSON.stringify(customCfg);
+    const minhas = paletasSalvas().map(pl => { const ativa = sel && JSON.stringify(pl.cfg) === cfgAtual;
+        return `<div class="skin-op${ativa ? ' sel' : ''}"><div class="skin-main" onclick="usarPaleta('${pl.id}')"><b>⭐ ${_esc(pl.nome)}${ativa ? ' ✓' : ''}</b><small>A sua paleta guardada</small>${sws(_prevCfg(pl.cfg))}</div>${x(`apagarPaleta('${pl.id}')`, 'Apagar paleta')}</div>`; }).join('');
+    const base = Object.keys(SKINS).filter(id => id !== 'custom' && ocultas.indexOf(id) < 0).map(id => {
+        const sk = SKINS[id];
+        return `<div class="skin-op${id === skinAtual ? ' sel' : ''}"><div class="skin-main" onclick="escolherSkin('${id}')"><b>${sk.nome}${id === skinAtual ? ' ✓' : ''}</b><small>${sk.desc}</small>${sws(sk.prev)}</div>${id === 'classico' ? '' : x(`ocultarSkin('${id}')`, 'Apagar estilo')}</div>`;
+    }).join('');
+    c.innerHTML = cart + '<button type="button" class="cu-salvar" onclick="salvarPaleta()">💾 Guardar a minha paleta atual</button>'
+        + (minhas ? '<div class="skin-sec">Minhas paletas</div>' + minhas : '')
+        + '<div class="skin-sec">Estilos do app</div>' + base
+        + (ocultas.length ? `<button type="button" class="cu-salvar cu-rest" onclick="restaurarSkins()">↺ Restaurar estilos apagados (${ocultas.length})</button>` : '')
+        + '<p style="font-size:11px;color:var(--tx3);margin-top:6px;">Tudo fica guardado neste aparelho. O Clássico não pode ser apagado. Só as cores mudam; o desenho das telas é o mesmo.</p>';
 }
+function customSalvar() { try { localStorage.setItem(CUSTOM_CHAVE, JSON.stringify(customCfg)); localStorage.setItem(SKIN_CHAVE, 'custom'); } catch (e) {} }
+function customAplicar(redesenhar) {
+    atualizarSkinCustom(); aplicarSkin('custom'); customSalvar();
+    SKINS.custom.prev.forEach((x, i) => { const e = document.getElementById('swC' + i); if (e) e.style.background = x; });
+    if (redesenhar && typeof desenharPizza === 'function') { try { desenharPizza(); } catch (e) {} }
+}
+function customAjustar(k, v) { customCfg[k].h = +v; customCfg[k].n = false; const sl = document.querySelector('.hue-sl[data-k="' + k + '"]'); if (sl) sl.classList.remove('neu'); customAplicar(false); }
+function customNeutro(k) { customCfg[k].n = !customCfg[k].n; customAplicar(true); renderizarEstilos(); }
+function customModo(claro) { customCfg.claro = !!claro; customAplicar(true); renderizarEstilos(); }
+function customRestaurar() { customCfg = JSON.parse(JSON.stringify(CUSTOM_PADRAO)); customAplicar(true); renderizarEstilos(); }
 function abrirEstilos() { renderizarEstilos(); abrirTela('telaEstilos'); }
 
 (function () { let id = 'classico'; try { id = localStorage.getItem(SKIN_CHAVE) || 'classico'; } catch (e) {} aplicarSkin(id); })();
