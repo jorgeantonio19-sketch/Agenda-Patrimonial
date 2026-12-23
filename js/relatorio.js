@@ -93,8 +93,8 @@
 
         let html = `<div class="rel-tot">
             <div><small>Capital investido</small><b>${sinal(t.capital)}</b></div>
-            <div><small>Rendimentos</small><b style="color:#34d399;">${sinal(t.rend)}</b></div>
-            <div><small>Rendim. ÷ capital</small><b style="color:#fbbf24;">${pct}</b></div></div>
+            <div><small>Rendimentos</small><b style="color:var(--pos);">${sinal(t.rend)}</b></div>
+            <div><small>Rendim. ÷ capital</small><b style="color:var(--gold2);">${pct}</b></div></div>
             <div class="rel-leg"><span><i class="dv"></i>Dividendos ${usd(t.divs)}</span><span><i class="op"></i>Opções ${sinal(t.opcoes)}</span><span><i class="rf"></i>Renda Fixa ${usd(t.jurosRF)}</span></div>`;
 
         // ----- evolução do capital investido (barras SVG, acumulado)
@@ -121,7 +121,7 @@
             linhas += `<div class="rel-mes">
                 <div class="rel-mes-topo"><span>${NOMES_MES[m.mes - 1]} ${m.ano}</span></div>
                 <div class="rel-linha"><small>Aportes</small><span class="rel-barra"><i class="ap" style="width:${Math.max(0, m.aportes / maxAp * 100).toFixed(1)}%"></i></span><b>${sinal(m.aportes)}</b></div>
-                <div class="rel-linha"><small>Rendimentos</small><span class="rel-barra"><i class="dv" style="width:${w(m.divs)}"></i><i class="op" style="width:${w(Math.max(0, m.opcoes))}"></i><i class="rf" style="width:${w(m.jurosRF)}"></i></span><b style="color:#34d399;">${sinal(m.rend)}</b></div>
+                <div class="rel-linha"><small>Rendimentos</small><span class="rel-barra"><i class="dv" style="width:${w(m.divs)}"></i><i class="op" style="width:${w(Math.max(0, m.opcoes))}"></i><i class="rf" style="width:${w(m.jurosRF)}"></i></span><b style="color:var(--pos);">${sinal(m.rend)}</b></div>
             </div>`;
         });
         html += linhas || '<div class="vazio-msg">Sem movimentos neste período.</div>';

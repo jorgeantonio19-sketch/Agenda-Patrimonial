@@ -133,10 +133,10 @@
         const hoje = new Date(); hoje.setHours(0,0,0,0);
         const dExp = new Date(val + 'T00:00:00');
         const diffDias = Math.round((dExp - hoje) / 86400000);
-        if (diffDias > 1) info.innerHTML = `⏳ Faltam <b style="color:#34d399;">${diffDias} dias</b> para a expiração`;
-        else if (diffDias === 1) info.innerHTML = `⏳ Falta <b style="color:#fbbf24;">1 dia</b> para a expiração`;
-        else if (diffDias === 0) info.innerHTML = `⚠️ <b style="color:#fbbf24;">Expira hoje!</b>`;
-        else info.innerHTML = `🔴 <b style="color:#f87171;">Expirada há ${Math.abs(diffDias)} dia(s)</b>`;
+        if (diffDias > 1) info.innerHTML = `⏳ Faltam <b style="color:var(--pos);">${diffDias} dias</b> para a expiração`;
+        else if (diffDias === 1) info.innerHTML = `⏳ Falta <b style="color:var(--gold2);">1 dia</b> para a expiração`;
+        else if (diffDias === 0) info.innerHTML = `⚠️ <b style="color:var(--gold2);">Expira hoje!</b>`;
+        else info.innerHTML = `🔴 <b style="color:var(--neg);">Expirada há ${Math.abs(diffDias)} dia(s)</b>`;
     }
     function ajustarLabelsDinamicos() {
         const inst = document.getElementById('instrumento').value;
@@ -150,14 +150,14 @@
             const ehFundo = inst === 'FII' || inst === 'REIT' || inst === 'ETF';
             lq.innerText = ehFundo ? "Cotas" : "Qtd. Ações";
             lp.innerText = ehFundo ? "Preço da Cota ($)" : "Preço da Ação ($)";
-            if (dir === 'DIVIDENDO') { lf.innerText = "Dividendo Recebido ($)"; ifin.style.color = "#34d399"; }
-            else { lf.innerText = "Valor Financeiro ($)"; ifin.style.color = "#f8fafc"; }
+            if (dir === 'DIVIDENDO') { lf.innerText = "Dividendo Recebido ($)"; ifin.style.color = "var(--pos)"; }
+            else { lf.innerText = "Valor Financeiro ($)"; ifin.style.color = "var(--tx)"; }
         }
         else {
             lq.innerText = "Qtd. Ações (Lote)";
             lp.innerText="Preço Ref. Strike ($)";
-            if (dir === 'VENDA') { lf.innerText="Prémio Recebido ($)"; lv.innerText="Prémio Rec. / Ação ($)"; ifin.style.color="#34d399"; }
-            else { lf.innerText="Prémio Pago ($)"; lv.innerText="Prémio Pago / Ação ($)"; ifin.style.color="#f87171"; }
+            if (dir === 'VENDA') { lf.innerText="Prémio Recebido ($)"; lv.innerText="Prémio Rec. / Ação ($)"; ifin.style.color="var(--pos)"; }
+            else { lf.innerText="Prémio Pago ($)"; lv.innerText="Prémio Pago / Ação ($)"; ifin.style.color="var(--neg)"; }
         }
     }
 
@@ -316,20 +316,20 @@
         if (filtro === 'TODOS') { el.textContent = ''; if (elVar) elVar.textContent = ''; return; }
         const moeda = (agenda.find(i => i.ticker === filtro) || {}).moeda || 'USD';
         const meu = ++precoAtivoPedido;
-        el.style.color = '#94a3b8'; el.textContent = '…';
+        el.style.color = 'var(--tx2)'; el.textContent = '…';
         let dados = null;
         try { dados = await buscarPrecoYahoo(tickerYahooDoAtivo(filtro, moeda)); } catch (e) {}
         if (!dados && moeda === 'BRL') { try { dados = await buscarPrecoYahoo(filtro); } catch (e) {} }
         if (meu !== precoAtivoPedido) return; // o filtro mudou enquanto esperava
-        if (!dados || !dados.preco) { el.style.color = '#64748b'; el.textContent = '—'; if (elVar) elVar.textContent = ''; return; }
-        el.style.color = dados.variacao > 0 ? '#34d399' : (dados.variacao < 0 ? '#f87171' : '#e2e8f0');
+        if (!dados || !dados.preco) { el.style.color = 'var(--tx3)'; el.textContent = '—'; if (elVar) elVar.textContent = ''; return; }
+        el.style.color = dados.variacao > 0 ? 'var(--pos)' : (dados.variacao < 0 ? 'var(--neg)' : 'var(--tx5)');
         el.textContent = formatarNativo(dados.preco, moeda);
         el.title = 'Preço atual' + (dados.variacao ? ' (' + (dados.variacao > 0 ? '+' : '') + dados.variacao.toFixed(2) + '% no dia)' : '');
         const pm = parseFloat(el.dataset.pm || '0');
         if (elVar) {
             if (pm > 0) {
                 const v = (dados.preco / pm - 1) * 100;
-                elVar.style.color = v >= 0 ? '#34d399' : '#f87171';
+                elVar.style.color = v >= 0 ? 'var(--pos)' : 'var(--neg)';
                 elVar.textContent = (v >= 0 ? '▲ +' : '▼ ') + v.toFixed(1) + '% atual vs PM';
             } else { elVar.textContent = ''; }
         }
@@ -387,12 +387,12 @@
             const diff = Math.round((dExp - hoje) / 86400000);
             const txtDias = diff === 0 ? 'HOJE' : (diff === 1 ? '1 dia' : `${diff} dias`);
             return `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px;">
-                <span><b style="color:#fbbf24;">${op.ticker}</b> ${op.tipoOpcao} · strike $${op.preco.toFixed(2)}</span>
-                <span style="color:#f87171;font-weight:700;">${txtDias}</span>
+                <span><b style="color:var(--gold2);">${op.ticker}</b> ${op.tipoOpcao} · strike $${op.preco.toFixed(2)}</span>
+                <span style="color:var(--neg);font-weight:700;">${txtDias}</span>
             </div>`;
         }).join('');
 
-        alertaEl.innerHTML = `<div style="font-weight:800;color:#f87171;font-size:12px;margin-bottom:4px;">⚠️ OPÇÕES PRÓXIMAS DA EXPIRAÇÃO</div>${itens}`;
+        alertaEl.innerHTML = `<div style="font-weight:800;color:var(--neg);font-size:12px;margin-bottom:4px;">⚠️ OPÇÕES PRÓXIMAS DA EXPIRAÇÃO</div>${itens}`;
         alertaEl.style.display = 'block';
     }
 
@@ -563,17 +563,17 @@
                 let pmExib = op.instrumento === 'ACAO' && op.precoMedioData ? op.precoMedioData : pmEvo;
                 const valorFluxo = ehDiv ? op.dividendo : Math.abs(op.valorEfeito);
                 const refTxt = ehDiv
-                    ? (acoesPorAtivo[t] > 0 ? `${simboloMoeda(op.moeda)}${(op.dividendo / acoesPorAtivo[t]).toFixed(3)}<span style="font-size:8px;color:#64748b;">/cota</span>` : '—')
+                    ? (acoesPorAtivo[t] > 0 ? `${simboloMoeda(op.moeda)}${(op.dividendo / acoesPorAtivo[t]).toFixed(3)}<span style="font-size:8px;color:var(--tx3);">/cota</span>` : '—')
                     : `${simboloMoeda(op.moeda)}${op.preco.toFixed(2)}`;
                 linhasHTML.push(`<tr>
-                    <td style="padding-left:8px;color:#64748b;">${op.data.substring(0,5)}</td>
+                    <td style="padding-left:8px;color:var(--tx3);">${op.data.substring(0,5)}</td>
                     <td class="text-amber"><b>${op.ticker}</b></td>
                     <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
                     <td>${dirTxt}</td>
                     <td>${refTxt}</td>
                     <td>${ehDiv ? '—' : fmtQtd(op.qtdOriginal)}</td>
                     <td class="${corValor}">${sinal}${formatarNativo(valorFluxo, op.moeda)}</td>
-                    <td style="color:${acoesPorAtivo[t]>0?'#fbbf24':'#64748b'};font-weight:600;">${fmtQtd(acoesPorAtivo[t])}</td>
+                    <td style="color:${acoesPorAtivo[t]>0?'var(--gold2)':'var(--tx3)'};font-weight:600;">${fmtQtd(acoesPorAtivo[t])}</td>
                     <td class="text-green" style="font-weight:700;">${simboloMoeda(op.moeda)}${pmExib.toFixed(3)}</td>
                     ${gerarCelulaExercicio(op)}
                     ${gerarCelulaPnL(op)}
@@ -589,12 +589,12 @@
         if (filtro === 'TODOS') {
             let total = 0; Object.keys(acoesPorAtivo).forEach(k => total += acoesPorAtivo[k]);
             document.getElementById('resumoTotalAplicado').innerText = "Selecione Ativo";
-            document.getElementById('resumoTotalAplicado').style.color = "#94a3b8";
+            document.getElementById('resumoTotalAplicado').style.color = "var(--tx2)";
             document.getElementById('resumoCapitalConv').textContent = '';
             document.getElementById('precoAtualAtivo').dataset.pm = '0';
             document.getElementById('resumoTotalAcoes').innerText = fmtQtd(total);
             document.getElementById('resumoPM').innerText = "Múltiplos Ativos";
-            document.getElementById('resumoPM').style.color = "#94a3b8";
+            document.getElementById('resumoPM').style.color = "var(--tx2)";
             atualizarResumoDividendos('TODOS', 0, 'USD');
         } else {
             const din = dineroPorAtivo[filtro] || 0;
@@ -606,10 +606,10 @@
             document.getElementById('resumoCapitalConv').textContent = (moedaAtivo !== moedaExibicao && taxasCambio.EURUSD && taxasCambio.USDBRL && din > 0)
                 ? '≈ ' + formatarMoeda(din, moedaAtivo) : '';
             document.getElementById('precoAtualAtivo').dataset.pm = String(pm);
-            document.getElementById('resumoTotalAplicado').style.color = "#34d399";
+            document.getElementById('resumoTotalAplicado').style.color = "var(--pos)";
             document.getElementById('resumoTotalAcoes').innerText = fmtQtd(acoes);
             document.getElementById('resumoPM').innerText = `${simboloMoeda(moedaAtivo)}${pm.toFixed(3)}`;
-            document.getElementById('resumoPM').style.color = "#34d399";
+            document.getElementById('resumoPM').style.color = "var(--pos)";
             atualizarResumoDividendos(filtro, din, moedaAtivo);
         }
         atualizarPrecoAtivoFiltrado();

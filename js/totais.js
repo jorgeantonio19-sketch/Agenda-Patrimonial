@@ -26,7 +26,7 @@
         // Opções: só informativo (ganho acumulado). Não entra em nenhuma soma do património.
         const elOpcoes = document.getElementById('catOpcoesValor');
         elOpcoes.textContent = formatarGanhoUSD(ultimoGanhoOpcoes);
-        elOpcoes.style.color = ultimoGanhoOpcoes >= 0 ? '' : '#f87171';
+        elOpcoes.style.color = ultimoGanhoOpcoes >= 0 ? '' : 'var(--neg)';
 
         document.getElementById('catRendaFixaValor').textContent = fmtEUR(ultimoCapitalRF);
 
@@ -37,7 +37,7 @@
         const lucroEl = document.getElementById('catGeralLucro');
         const sinal = ultimoJurosRF >= 0 ? '+' : '';
         lucroEl.textContent = sinal + fmtEUR(ultimoJurosRF);
-        lucroEl.style.color = ultimoJurosRF >= 0 ? '#34d399' : '#f87171';
+        lucroEl.style.color = ultimoJurosRF >= 0 ? 'var(--pos)' : 'var(--neg)';
 
         // Valor Geral (Património Líquido) = Ações + Cash Tastytrade + Renda Fixa.
         // Calculado aqui (e não só em calcularTotaisConsolidados) para acompanhar também
@@ -135,7 +135,7 @@
         // não soma nem subtrai do Valor Geral.
         const ganhoOpcoes = calcularGanhoAcumuladoOpcoes();
         elGanho.innerText = formatarGanhoUSD(ganhoOpcoes);
-        elGanho.style.color = ganhoOpcoes >= 0 ? '#fbbf24' : '#f87171';
+        elGanho.style.color = ganhoOpcoes >= 0 ? 'var(--gold2)' : 'var(--neg)';
 
         if (elAtualizado) {
             const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });

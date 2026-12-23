@@ -81,7 +81,7 @@
                 if (!preco) continue;
                 const variacao = anterior && anterior !== preco ? ((preco - anterior) / anterior * 100) : 0;
                 const marketState = meta.marketState || calcularEstadoMercadoNY();
-                const obj = { ticker, preco, variacao, variacaoAbs: preco - anterior, marketState, ts: Date.now() };
+                const obj = { ticker, preco, variacao, variacaoAbs: preco - anterior, marketState, estadoReal: !!meta.marketState, ts: Date.now() };
                 cachePrecos[ticker] = obj;
                 return obj;
             } catch(e) { continue; }

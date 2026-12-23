@@ -226,7 +226,7 @@
         const passo = Math.max(1, Math.ceil(n / 6));
         P.forEach((p, i) => { if (i % passo === 0 || i === n - 1) svg += `<text x="${X(i).toFixed(1)}" y="158" text-anchor="middle" font-size="9" fill="#64748b">${NOMES_MES[p.mes - 1].slice(0, 3)}${n > 13 ? ' ' + String(p.ano).slice(2) : ''}</text>`; });
         html += `<div class="rel-sec">Retorno acumulado</div>
-            <div class="rel-leg"><span><i style="background:#38bdf8"></i>Carteira</span><span><i style="background:#fbbf24"></i>S&amp;P 500</span><span><i style="background:#a78bfa"></i>IBOV</span></div>
+            <div class="rel-leg"><span><i style="background:var(--info)"></i>Carteira</span><span><i style="background:var(--gold2)"></i>S&amp;P 500</span><span><i style="background:#a78bfa"></i>IBOV</span></div>
             <svg class="rel-svg" viewBox="0 0 360 166" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Retorno acumulado da carteira contra S&P 500 e IBOV">${svg}</svg>`;
 
         html += `<div class="rend-lin"><div>Valor da carteira hoje<small>Aportado líquido ${usd(r.aportado)} · ${r.meses} ${r.meses === 1 ? 'mês' : 'meses'}</small></div><b>${usd(r.valorFinal)}</b></div>`;

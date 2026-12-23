@@ -128,7 +128,7 @@
         const sobe = basico && basico.variacao >= 0;
         corpo.innerHTML = `
             ${basico ? `<div class="ativo-topo"><div class="ativo-preco">${basico.preco.toFixed(2)}</div>
-                <div class="ativo-var" style="color:${sobe ? '#34d399' : '#f87171'};">${sobe ? '+' : ''}${basico.variacaoAbs.toFixed(2)} (${sobe ? '+' : ''}${basico.variacao.toFixed(2)}%)</div></div>` : ''}
+                <div class="ativo-var" style="color:${sobe ? 'var(--pos)' : 'var(--neg)'};">${sobe ? '+' : ''}${basico.variacaoAbs.toFixed(2)} (${sobe ? '+' : ''}${basico.variacao.toFixed(2)}%)</div></div>` : ''}
             <div class="ativo-erro">
                 <div>Não consegui carregar os detalhes agora.</div>
                 <div class="ativo-mini">${ativoEsc(erro && erro.message || 'sem ligação')}</div>
@@ -272,7 +272,7 @@
         const r = resumoPosicaoAtivo(simbolo);
         if (!r) return '';
         const mo = r.moeda;
-        const verde = (t) => `<span style="color:#34d399;">${t}</span>`, verm = (t) => `<span style="color:#f87171;">${t}</span>`;
+        const verde = (t) => `<span style="color:var(--pos);">${t}</span>`, verm = (t) => `<span style="color:var(--neg);">${t}</span>`;
         const sinal = (v, t) => v >= 0 ? verde('+' + t) : verm('-' + t);
         let linhas = '';
         if (r.qtd > 0) {
@@ -379,7 +379,7 @@
         cv._geo = { W, H, pts, x, y, cor, base };
         // resumo do período
         const varP = (ult - pts[0][1]) / pts[0][1] * 100;
-        if (scrub) scrub.innerHTML = `<span style="color:${varP >= 0 ? '#34d399' : '#f87171'}">${varP >= 0 ? '+' : ''}${ativoNum(varP, 2)}% no período</span>`;
+        if (scrub) scrub.innerHTML = `<span style="color:${varP >= 0 ? 'var(--pos)' : 'var(--neg)'}">${varP >= 0 ? '+' : ''}${ativoNum(varP, 2)}% no período</span>`;
     }
 
     function ativoLigarScrub() {

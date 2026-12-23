@@ -80,7 +80,7 @@
         res.textContent = jurosFmt(fim.total);
         det.innerHTML =
             `<div class="juros-lin"><span>Total investido</span><b>${jurosFmt(fim.investido)}</b></div>` +
-            `<div class="juros-lin"><span>Juros ganhos</span><b style="color:#34d399;">${jurosFmt(juros)}</b></div>` +
+            `<div class="juros-lin"><span>Juros ganhos</span><b style="color:var(--pos);">${jurosFmt(juros)}</b></div>` +
             `<div class="juros-lin"><span>Retorno sobre o investido</span><b>${fim.investido > 0 ? jurosPct(juros / fim.investido * 100, 1) : '—'}</b></div>` +
             `<div class="juros-lin"><span>Taxa equivalente</span><b>${jurosPct(r.im * 100, 3)} ao mês · ${jurosPct(r.ia * 100, 2)} ao ano</b></div>` +
             `<div class="juros-lin"><span>Prazo</span><b>${Math.floor(meses / 12)} ano(s) e ${meses % 12} mês(es)</b></div>`;
@@ -91,7 +91,7 @@
         if (meses % 12 !== 0) linhas.push(fim);
         document.getElementById('jurosTabelaCorpo').innerHTML = linhas.map(p => {
             const rot = p.mes % 12 === 0 ? 'Ano ' + (p.mes / 12) : 'Mês ' + p.mes;
-            return `<tr><td>${rot}</td><td>${jurosFmt(p.investido)}</td><td style="color:#34d399;">${jurosFmt(p.total - p.investido)}</td><td><b>${jurosFmt(p.total)}</b></td></tr>`;
+            return `<tr><td>${rot}</td><td>${jurosFmt(p.investido)}</td><td style="color:var(--pos);">${jurosFmt(p.total - p.investido)}</td><td><b>${jurosFmt(p.total)}</b></td></tr>`;
         }).join('');
 
         graf.style.display = 'block'; tab.style.display = 'block';

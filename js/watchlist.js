@@ -73,9 +73,9 @@
         let precoHtml, variacaoHtml = '', selo = '';
 
         if (dados === undefined) {
-            precoHtml = '<span style="font-size:11px;color:#64748b;">A carregar...</span>';
+            precoHtml = '<span style="font-size:11px;color:var(--tx3);">A carregar...</span>';
         } else if (dados === null) {
-            precoHtml = '<span style="font-size:11px;color:#64748b;">Sem dados</span>';
+            precoHtml = '<span style="font-size:11px;color:var(--tx3);">Sem dados</span>';
         } else {
             const sobe = dados.variacao >= 0;
             const corVar = sobe ? '#34d399' : '#f87171';

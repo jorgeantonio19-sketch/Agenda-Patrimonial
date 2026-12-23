@@ -88,7 +88,7 @@
                 const dd = ult ? `${String(ult.dia).padStart(2, '0')}/${String(ult.mes).padStart(2, '0')}/${ult.ano}` : '';
                 const cl = a.arr[0].classe === 'ACAO' ? 'Ação' : a.arr[0].classe;
                 const pct = total > 0 ? (a.tot / total * 100).toFixed(1) : '0.0';
-                html += `<div class="rend-lin"><div>${escHtml(a.t)} <span style="color:#64748b;font-size:11px;">${escHtml(cl)}</span><small>${a.arr.length} pagamento(s) · último em ${dd} · ${pct}% do total</small></div><b>+${rendUSD(a.tot)}</b></div>`;
+                html += `<div class="rend-lin"><div>${escHtml(a.t)} <span style="color:var(--tx3);font-size:11px;">${escHtml(cl)}</span><small>${a.arr.length} pagamento(s) · último em ${dd} · ${pct}% do total</small></div><b>+${rendUSD(a.tot)}</b></div>`;
             });
         }
         lista.innerHTML = html;
