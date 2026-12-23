@@ -578,3 +578,17 @@ que eu identifico o módulo certo a mexer.
   **Rendimentos** = dividendos + ganho das opções vendidas + juros da Renda Fixa (APY, juro composto diário via
   `valorRendaFixaNaData`). Mostra CUSTO, não valor de mercado; câmbio de hoje. Função pura `calcularRelatorioPatrimonio(hoje)`.
 - `sw.js`: `relatorio.js` entra no `ASSETS`. `APP_VERSAO = 'v30'`, `CACHE_NAME = 'agenda-patrimonial-v30'`.
+
+
+## v31
+
+- **Topo das telas do Menu**: tirado o espaço duplicado acima do título (a moldura do app já fica abaixo da barra de status;
+  `.tela-topo` somava a área segura de novo). O botão de voltar fica na altura do cabeçalho principal.
+- **Relatórios → aba "vs Mercado"** (`js/rentabilidade.js`, novo): retorno acumulado da carteira (**TWR**, Dietz modificado mensal)
+  contra **S&P 500** e **IBOV**, mais a **TIR** anualizada (retorno do seu dinheiro, com a data de cada aporte). Valor do mês =
+  cotas × fecho mensal Yahoo + Renda Fixa + dividendos e opções já recebidos. Ativo sem histórico fica pelo custo e é avisado.
+  Em USD ao câmbio de hoje; índices sem dividendos.
+- **api/preco.js**: aceita `range` e `interval` opcionais (lista fechada). Sem eles, funciona exatamente como antes.
+- **Menu → Livros e Cursos** (`js/loja.js`, novo): só links de afiliado, com aviso fixo. Para adicionar um item, copie o bloco
+  de exemplo no topo de `js/loja.js` para dentro de `LOJA_ITENS`. Só links http(s) aparecem; títulos são escapados.
+- `sw.js`: cache v31, com `rentabilidade.js` e `loja.js`.

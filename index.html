@@ -362,8 +362,23 @@
             <div class="seg3">
                 <button type="button" id="relAba12" class="active" onclick="relatorioAba('12')">12 meses</button>
                 <button type="button" id="relAbaTUDO" onclick="relatorioAba('TUDO')">Tudo</button>
+                <button type="button" id="relAbaMERC" onclick="relatorioAba('MERC')">vs Mercado</button>
             </div>
             <div id="relCorpo"></div>
+        </div>
+    </div>
+
+    <!-- TELA: 📚 Livros e Cursos (só links de afiliado) -->
+    <div class="tela-sub" id="telaLoja">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaLoja')" aria-label="Voltar">←</button><span>📚 Livros e Cursos</span></div>
+        <div class="tela-corpo">
+            <div class="prev-aviso" style="margin:0 0 12px;">🤝 <b>Links de afiliado.</b> Se comprar por estes links, a Agenda Patrimonial pode receber uma comissão, sem custo extra para você. O app não vende nada diretamente e as indicações não são recomendação de investimento.</div>
+            <div class="seg3">
+                <button type="button" id="lojaAbaTODOS" class="active" onclick="lojaAba('TODOS')">Todos</button>
+                <button type="button" id="lojaAbaLivro" onclick="lojaAba('livro')">Livros</button>
+                <button type="button" id="lojaAbaCurso" onclick="lojaAba('curso')">Cursos</button>
+            </div>
+            <div id="lojaCorpo"></div>
         </div>
     </div>
 
@@ -745,7 +760,7 @@
                 <button type="button" class="menu-item" onclick="abrirTela('telaDados')"><span class="mi-ic">💾</span><b>Dados e Backups</b><span class="mi-sub">Exportar, importar, imprimir</span></button>
                 <button type="button" class="menu-item" onclick="abrirTela('telaSuporte')"><span class="mi-ic">🛟</span><b>Suporte</b><span class="mi-sub">Sobre, contato, FAQ</span></button>
                 <button type="button" class="menu-item" onclick="abrirRelatorio()"><span class="mi-ic">📈</span><b>Relatórios</b><span class="mi-sub">Evolução do património</span></button>
-                <button type="button" class="menu-item soon"><span class="mi-ic">📚</span><b>Livros e Cursos</b><span class="mi-sub">Links de afiliados</span></button>
+                <button type="button" class="menu-item" onclick="abrirLoja()"><span class="mi-ic">📚</span><b>Livros e Cursos</b><span class="mi-sub">Links de afiliados</span></button>
             </div>
             <div class="section-card" style="text-align:center;">
                 <div style="color:#94a3b8; font-size:12px;">© 2026 · <span id="footerNome">Jorge Costa</span> · Todos os direitos reservados</div>
@@ -781,6 +796,8 @@
 <script src="/js/menu.js"></script>
 <script src="/js/rendimentos.js"></script>
 <script src="/js/relatorio.js"></script>
+<script src="/js/rentabilidade.js"></script>
+<script src="/js/loja.js"></script>
 <script src="/js/dicionario.js"></script>
 <script src="/js/atualizar.js"></script>
 <script src="/js/ativo.js"></script>
