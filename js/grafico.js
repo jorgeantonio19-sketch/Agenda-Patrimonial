@@ -101,7 +101,7 @@
 
         if (dados.length === 0) {
             pizzaGeom = null;
-            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = R - r; ctx.beginPath(); ctx.arc(cx, cy, (R + r) / 2, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = corCss('--ln'); ctx.lineWidth = R - r; ctx.beginPath(); ctx.arc(cx, cy, (R + r) / 2, 0, Math.PI * 2); ctx.stroke();
             ctx.fillStyle = '#475569'; ctx.font = '600 12px ' + FONTE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText('Sem dados', cx, cy - (modoPizza === 'dinheiro' ? 6 : 0));
             if (modoPizza === 'dinheiro') { ctx.font = '10px ' + FONTE; ctx.fillText('a aguardar preços…', cx, cy + 10); }
@@ -133,14 +133,14 @@
         // Centro: percentagem, nome e (quando faz sentido) o valor da fatia selecionada
         const sd = dados[selIdx];
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#f8fafc'; ctx.font = '800 22px ' + FONTE;
+        ctx.fillStyle = corCss('--tx'); ctx.font = '800 22px ' + FONTE;
         ctx.fillText(sd.pct.toFixed(1) + '%', cx, cy - 10);
         ctx.fillStyle = sd.cor; ctx.font = '700 11px ' + FONTE;
         let nomeTxt = sd.nome;
         while (nomeTxt.length > 3 && ctx.measureText(nomeTxt).width > 2 * r - 14) nomeTxt = nomeTxt.slice(0, -2) + '…';
         ctx.fillText(nomeTxt, cx, cy + 7);
         if (modoPizza !== 'quantidade') {
-            ctx.fillStyle = '#94a3b8'; ctx.font = '600 10px ' + FONTE;
+            ctx.fillStyle = corCss('--tx2'); ctx.font = '600 10px ' + FONTE;
             ctx.fillText(formatarMoeda(sd.valor, 'USD', 0), cx, cy + 22);
         }
 

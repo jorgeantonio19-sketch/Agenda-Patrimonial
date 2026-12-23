@@ -83,8 +83,8 @@
                 const d = JSON.parse(e.target.result);
 
                 if (Array.isArray(d)) {
-                    // Formato antigo: só o registo de operações (sem Renda Fixa/Watchlist/Cash)
-                    if (confirm('Backup antigo detetado (só o Registo — sem Renda Fixa/Watchlist/Cash). O histórico atual será substituído. Continuar?')) {
+                    // Formato antigo: só o registo de operações (sem Renda Fixa/Watchlist/Reserva)
+                    if (confirm('Backup antigo detetado (só o Registo — sem Renda Fixa/Watchlist/Reserva). O histórico atual será substituído. Continuar?')) {
                         agenda = d; agenda.forEach(i => { if(!i.id) i.id = Date.now()+Math.floor(Math.random()*1000); });
                         persistirDadosAgenda(agenda); idItemEditando = null;
                         document.getElementById('zonaExportacao').style.display='none';
@@ -93,7 +93,7 @@
                     }
                 } else if (d && typeof d === 'object' && Array.isArray(d.agenda)) {
                     // Formato completo (v2): Registo + Renda Fixa + Watchlist + Cash + Nome
-                    if (confirm('Ao importar, TODOS os dados atuais (Registo, Renda Fixa, Watchlist, Cash, Nome) serão substituídos pelo backup. Continuar?')) {
+                    if (confirm('Ao importar, TODOS os dados atuais (Registo, Renda Fixa, Watchlist, Reserva, Nome) serão substituídos pelo backup. Continuar?')) {
                         agenda = d.agenda;
                         agenda.forEach(i => { if(!i.id) i.id = Date.now()+Math.floor(Math.random()*1000); });
                         persistirDadosAgenda(agenda);
