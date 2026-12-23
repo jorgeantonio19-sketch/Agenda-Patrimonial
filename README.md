@@ -616,3 +616,5 @@ que eu identifico o módulo certo a mexer.
 - **Links da loja editáveis no app** (para o app público): `api/loja.js` guarda a lista no servidor (Redis/Upstash). Segure o dedo ~1 s no título «Livros e Cursos» → senha de editor → adicionar/mover/remover. A senha vive só no Vercel (`LOJA_ADMIN_KEY`), nunca no código.
   - Configuração única no Vercel: Storage → Marketplace → Upstash Redis (grátis) ligado ao projeto (cria `KV_REST_API_URL` e `KV_REST_API_TOKEN`) + variável `LOJA_ADMIN_KEY` (senha longa) → Redeploy.
   - Se o servidor falhar, o app mostra a última lista guardada no aparelho (ou o plano B `LOJA_ITENS` em js/loja.js).
+- **Skin Personalizada** (Menu → Estilos, primeiro cartão): 4 barras de tonalidade (Fundo, Cartões, Botões, Destaque), botão ⚪ para cinza neutro, modo Escuro/Claro e "Padrão". Textos e cores derivadas são ajustados automaticamente para manter contraste legível (≥ 4,5, testado em 216 combinações).
+- **Minhas paletas**: «💾 Guardar a minha paleta atual» (até 12, com nome) e ✕ para apagar. **Apagar estilos**: ✕ em cada estilo do app (menos o Clássico) e «↺ Restaurar estilos apagados».
