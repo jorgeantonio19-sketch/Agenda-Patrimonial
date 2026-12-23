@@ -77,8 +77,9 @@
 
     // ---------- tela ----------
     function renderizarRelatorio() {
-        ['12', 'TUDO'].forEach(k => { const b = document.getElementById('relAba' + k); if (b) b.classList.toggle('active', k === relAba); });
+        ['12', 'TUDO', 'MERC'].forEach(k => { const b = document.getElementById('relAba' + k); if (b) b.classList.toggle('active', k === relAba); });
         const corpo = document.getElementById('relCorpo');
+        if (relAba === 'MERC') { renderizarRentabilidade(corpo); return; }
         const r = calcularRelatorioPatrimonio();
         if (!r.meses.length) {
             corpo.innerHTML = '<div class="vazio-msg">Ainda não há dados para o relatório.<br>Registe compras, dividendos ou opções (botão <b>+</b>) ou uma posição de Renda Fixa.</div>';
