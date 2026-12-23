@@ -517,3 +517,25 @@ i.dv { background: var(--pos); } i.op { background: var(--gold2); } i.rf { backg
 .loja-ed-lista { margin-top:4px; }
 .loja-ed-it { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-top:1px solid rgba(var(--ln-rgb),0.9); font-size:12px; color:var(--tx); }
 .loja-ed-it button { background:var(--ln); color:var(--tx); border:none; border-radius:6px; padding:4px 9px; margin-left:4px; font-size:13px; }
+
+/* v34 — skin personalizada (barras de tonalidade) */
+.skin-op.cu { cursor:default; }
+.cu-lin { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:12px; color:var(--tx2); }
+.cu-lin span { width:62px; flex:none; font-weight:700; }
+input[type="range"].hue-sl { -webkit-appearance:none; appearance:none; flex:1; width:auto; height:16px; border-radius:8px; border:1px solid rgba(255,255,255,0.25); outline:none; padding:0; background:linear-gradient(to right,hsl(0,80%,50%),hsl(60,80%,50%),hsl(120,80%,45%),hsl(180,80%,45%),hsl(240,80%,55%),hsl(300,80%,50%),hsl(360,80%,50%)); }
+input[type="range"].hue-sl.neu { background:linear-gradient(to right,#000,#888,#fff); }
+input[type="range"].hue-sl::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:26px; height:26px; border-radius:50%; background:#fff; border:3px solid #0f172a; box-shadow:0 1px 6px rgba(0,0,0,0.5); }
+.hue-sl::-moz-range-thumb { width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid #0f172a; }
+.cu-neu { background:var(--ln); border:1px solid transparent; border-radius:8px; width:34px; height:30px; font-size:14px; flex:none; opacity:0.6; }
+.cu-neu.on { opacity:1; border-color:var(--acc); }
+.cu-modo { display:flex; gap:6px; margin-top:12px; }
+.cu-modo button { flex:1; padding:8px 0; border-radius:8px; border:1px solid transparent; background:var(--ln); color:var(--tx2); font-size:12px; font-weight:700; }
+.cu-modo button.on { background:var(--acc); color:#fff; }
+
+/* v34 — paletas guardadas e estilos apagáveis */
+.skin-op { position:relative; }
+.skin-main { cursor:pointer; padding-right:34px; }
+.skin-x { position:absolute; top:8px; right:8px; width:30px; height:30px; border-radius:50%; border:none; background:rgba(var(--ln-rgb),0.9); color:var(--tx2); font-size:13px; }
+.skin-sec { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--tx3); margin:14px 2px 8px; }
+.cu-salvar { width:100%; margin:0 0 4px; padding:12px; border-radius:12px; border:1px dashed var(--acc); background:transparent; color:var(--tx); font-size:13px; font-weight:700; }
+.cu-rest { margin-top:6px; border-color:var(--tx3); color:var(--tx2); }
