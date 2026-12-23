@@ -50,6 +50,15 @@ const SKINS = {
         '--ln-rgb': '48,36,93', '--cd-rgb': '36,25,80', '--bg2-rgb': '10,5,32', '--fr-rgb': '24,12,71', '--cy-rgb': '217,90,244', '--ln2-rgb': '69,51,117' } }
 };
 
+// Estilos "Vidro + Neon": mesma paleta de um estilo base, mais efeitos (cartões de vidro com desfoque, contornos e brilhos neon)
+function _neon(base, id, nome, desc, vars) {
+    const b = SKINS[base];
+    SKINS[id] = { nome, desc, fx: true, claro: false, vars: Object.assign({}, b.vars, vars), prev: vars.prev || b.prev };
+}
+_neon('moderno', 'neonazul', '✨ Neon Azul (vidro)', 'Vidro escuro com brilho ciano e azul', { '--cy': '#22d3ee', '--cy2': '#67e8f9', '--info': '#22d3ee', '--cy-rgb': '34,211,238', '--g1': '#0b3a66', prev: ['#020a15', '#0d1926', '#2563eb', '#22d3ee'] });
+_neon('glassroxo', 'neonroxo', '✨ Neon Roxo (vidro)', 'Roxo translúcido com brilho magenta', { '--cy': '#e879f9', '--cy2': '#f0abfc', '--info': '#c4b5fd', '--cy-rgb': '232,121,249', '--g1': '#5b3fc4', prev: ['#0d0e2e', '#2e3258', '#6244d6', '#e879f9'] });
+_neon('verde', 'neonverde', '✨ Neon Verde (vidro)', 'Preto-esmeralda com brilho verde vivo', { '--cy': '#4ade80', '--cy2': '#86efac', '--info': '#4ade80', '--cy-rgb': '74,222,128', '--g1': '#0d5a3a', prev: ['#03120d', '#0c2419', '#15803d', '#4ade80'] });
+
 // ===== Skin PERSONALIZADA: a pessoa escolhe a tonalidade (matiz) de 4 cores e o modo escuro/claro. =====
 // O resto (textos, linhas, verdes/vermelhos) é derivado e ajustado até ter contraste legível (WCAG ≥ 4,5).
 const CUSTOM_CHAVE = 'agendaSkinCustom';
@@ -98,7 +107,7 @@ let customCfg = JSON.parse(JSON.stringify(CUSTOM_PADRAO));
 try { const c = JSON.parse(localStorage.getItem(CUSTOM_CHAVE) || 'null'); if (c && c.bg && c.card && c.acc && c.dest) customCfg = c; } catch (e) {}
 function atualizarSkinCustom() {
     const v = gerarCustom(customCfg);
-    SKINS.custom = { nome: '🎚️ Personalizada', desc: 'Você escolhe a tonalidade de cada cor', claro: !!customCfg.claro, vars: v, prev: [v['--bg'], v['--bg3'], v['--acc'], v['--gold']] };
+    SKINS.custom = { nome: '🎚️ Personalizada', desc: 'Você escolhe a tonalidade de cada cor', claro: !!customCfg.claro, fx: !!customCfg.fx, vars: v, prev: [v['--bg'], v['--bg3'], v['--acc'], v['--gold']] };
 }
 
 const SKIN_CHAVE = 'agendaSkin';
@@ -114,6 +123,7 @@ function aplicarSkin(id) {
     const vars = SKINS[id].vars;
     if (vars) Object.keys(vars).forEach(v => st.setProperty(v, vars[v]));
     document.documentElement.setAttribute('data-skin', id);
+    if (SKINS[id].fx) document.documentElement.setAttribute('data-fx', SKINS[id].claro ? 'light' : 'dark'); else document.documentElement.removeAttribute('data-fx');
     if (SKINS[id].claro) st.colorScheme = 'light'; else st.removeProperty('color-scheme');
     let m = document.querySelector('meta[name="theme-color"]');
     if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
@@ -168,7 +178,8 @@ function renderizarEstilos() {
     const cart = `<div class="skin-op cu${sel ? ' sel' : ''}"><div onclick="escolherSkin('custom')"><b>${cu.nome}${sel ? ' ✓' : ''}</b><small>Arraste cada barra para escolher a tonalidade. ⚪ = sem cor (cinza).</small></div>
         <span class="skin-sw" style="margin-bottom:10px">${cu.prev.map((x, i) => sw(x, 'swC' + i)).join('')}</span>
         ${lin('bg', 'Fundo')}${lin('card', 'Cartões')}${lin('acc', 'Botões')}${lin('dest', 'Destaque')}
-        <div class="cu-modo"><button type="button" class="${customCfg.claro ? '' : 'on'}" onclick="customModo(false)">🌙 Escuro</button><button type="button" class="${customCfg.claro ? 'on' : ''}" onclick="customModo(true)">☀️ Claro</button><button type="button" onclick="customRestaurar()">↺ Padrão</button></div></div>`;
+        <div class="cu-modo"><button type="button" class="${customCfg.claro ? '' : 'on'}" onclick="customModo(false)">🌙 Escuro</button><button type="button" class="${customCfg.claro ? 'on' : ''}" onclick="customModo(true)">☀️ Claro</button><button type="button" onclick="customRestaurar()">↺ Padrão</button></div>
+        <div class="cu-modo"><button type="button" class="${customCfg.fx ? 'on' : ''}" onclick="customFx(${!customCfg.fx})">✨ Efeito vidro e neon: ${customCfg.fx ? 'ligado' : 'desligado'}</button></div></div>`;
     const ocultas = skinsOcultas();
     const x = (acao, rot) => `<button type="button" class="skin-x" onclick="${acao}" aria-label="${rot}">✕</button>`;
     const sws = a => `<span class="skin-sw">${a.map((c, i) => `<i class="${i === 0 ? 'sw-main' : ''}" style="background:${c}"></i>`).join('')}</span>`;
@@ -193,6 +204,7 @@ function customAplicar(redesenhar) {
 }
 function customAjustar(k, v) { customCfg[k].h = +v; customCfg[k].n = false; const sl = document.querySelector('.hue-sl[data-k="' + k + '"]'); if (sl) sl.classList.remove('neu'); customAplicar(false); }
 function customNeutro(k) { customCfg[k].n = !customCfg[k].n; customAplicar(true); renderizarEstilos(); }
+function customFx(on) { customCfg.fx = !!on; customAplicar(true); renderizarEstilos(); }
 function customModo(claro) { customCfg.claro = !!claro; customAplicar(true); renderizarEstilos(); }
 function customRestaurar() { customCfg = JSON.parse(JSON.stringify(CUSTOM_PADRAO)); customAplicar(true); renderizarEstilos(); }
 function abrirEstilos() { renderizarEstilos(); abrirTela('telaEstilos'); }
