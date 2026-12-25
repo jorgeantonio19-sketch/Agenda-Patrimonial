@@ -2,7 +2,7 @@
 // Cada tela é um <div class="tela-sub"> no nível do corpo da página (fora do .app-scroll),
 // aberta por abrirTela('id') e fechada pela seta ← (fecharTela).
 
-    const APP_VERSAO = 'v34';
+    const APP_VERSAO = 'v35';
     // E-mail de contato mostrado em Menu → Suporte. Deixe vazio para mostrar "em breve".
     const CONTATO_EMAIL = 'agendapatrimonial.app@gmail.com';
     // Telefone de contato (9 dígitos, Portugal). Deixe vazio para não mostrar.

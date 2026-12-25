@@ -95,12 +95,19 @@ function textoTarja(id, agora) {
         const pm = proximaMudanca(id, agora);
         if (pm) {
             const ms = pm.quando - agora;
-            if (ms < 24 * 3600000) extra = (est === 'CLOSED' ? 'abre em ' : est === 'REGULAR' ? 'fecha em ' : 'muda em ') + duracaoCurta(ms);
-            else extra = 'abre ' + pm.quando.toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '') + ' ' + pm.quando.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+            const dia = (d) => d.toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '') + ' ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+            // quando é o pré-mercado que vem a seguir, o que interessa é a abertura do pregão (hora local do aparelho)
+            let alvo = pm.quando;
+            if (est !== 'REGULAR' && pm.para !== 'REGULAR') { for (let t = pm.quando.getTime(); t < agora.getTime() + 8 * 86400000; t += 60000) { if (estadoPorHorario(id, new Date(t)) === 'REGULAR') { alvo = new Date(t); break; } } }
+            const msA = alvo - agora;
+            if (est === 'REGULAR') extra = 'fecha em ' + duracaoCurta(ms);
+            else if (est === 'POST') extra = 'muda em ' + duracaoCurta(ms);
+            else if (msA < 24 * 3600000) extra = 'pregão abre em ' + duracaoCurta(msA);
+            else extra = 'pregão abre ' + dia(alvo);
         }
     }
     const classe = est === 'REGULAR' ? 'aberta' : est === 'CLOSED' ? 'fechada' : est === 'PRE' ? 'pre' : 'pos';
-    return { classe, html: `<span class="tb-dot"></span><b>${b.nome}</b><span>${rotulo}${extra ? ' · ' + extra : ''}</span>${estimativa ? '<span class="tb-est">est.</span>' : ''}` };
+    return { classe, html: `<span class="tb-dot"></span><b>${b.nome}</b><span>${rotulo}${extra ? ' · ' + extra : ''}</span>${estimativa ? '<span class="tb-est">estim.</span>' : ''}` };
 }
 function atualizarTarja() {
     const el = document.getElementById('tarjaBolsa'); if (!el) return;
@@ -112,7 +119,7 @@ function atualizarTarja() {
 function renderizarEscolhaBolsa() {
     const c = document.getElementById('bolsaCorpo'); if (!c) return;
     c.innerHTML = Object.keys(BOLSAS).map(id => `<button type="button" class="bolsa-op${id === bolsaEscolhida ? ' sel' : ''}" onclick="escolherBolsa('${id}')"><span>${BOLSAS[id].longo}<small>${BOLSAS[id].info}</small></span><span>${id === bolsaEscolhida ? '✓' : ''}</span></button>`).join('')
-        + '<p style="font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.5;">Quando filtra um ativo no Histórico, a tarja passa a mostrar a bolsa dele. “est.” = calculado pelo horário oficial (feriados não considerados); sem “est.” = estado confirmado pela Yahoo.</p>';
+        + '<p style="font-size:11px;color:var(--tx3);margin-top:6px;line-height:1.5;">Quando filtra um ativo no Histórico, a tarja passa a mostrar a bolsa dele. “estim.” = estimado pelo horário oficial, na hora do seu aparelho (feriados não considerados); sem “estim.” = estado confirmado pela Yahoo.</p>';
 }
 function abrirEscolhaBolsa() { renderizarEscolhaBolsa(); abrirTela('telaBolsa'); }
 function escolherBolsa(id) {

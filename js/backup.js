@@ -26,7 +26,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'agenda_patrimonial_' + new Date().toISOString().split('T')[0] + '.csv';
+        a.download = 'agenda_patrimonial_' + _slugCarteira() + new Date().toISOString().split('T')[0] + '.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -58,7 +58,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'agenda_patrimonial_backup_' + new Date().toISOString().split('T')[0] + '.json';
+        a.download = 'agenda_patrimonial_backup_' + _slugCarteira() + new Date().toISOString().split('T')[0] + '.json';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -147,3 +147,6 @@
             alert('Histórico recuperado da Caixa Negra!');
         }
     }
+
+    // nome da carteira aberta, seguro para nome de ficheiro (a Principal não leva prefixo, como sempre)
+    function _slugCarteira() { try { if (carteiraAtivaId === 'principal') return ''; return carteiraAtiva().nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') + '_'; } catch (e) { return ''; } }
