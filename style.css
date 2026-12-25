@@ -539,3 +539,66 @@ input[type="range"].hue-sl::-webkit-slider-thumb { -webkit-appearance:none; appe
 .skin-sec { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--tx3); margin:14px 2px 8px; }
 .cu-salvar { width:100%; margin:0 0 4px; padding:12px; border-radius:12px; border:1px dashed var(--acc); background:transparent; color:var(--tx); font-size:13px; font-weight:700; }
 .cu-rest { margin-top:6px; border-color:var(--tx3); color:var(--tx2); }
+
+/* ===== v34 — efeito VIDRO + NEON (ligado por html[data-fx="dark"|"light"], definido em estilos.js) ===== */
+html[data-fx] body { background-image: radial-gradient(circle at 12% 8%, rgba(var(--cy-rgb),0.22), transparent 38%), radial-gradient(circle at 92% 38%, rgba(var(--ln2-rgb),0.55), transparent 42%), radial-gradient(ellipse 130% 55% at 50% 0%, var(--g1) 0%, var(--g2) 30%, var(--g3) 55%, var(--bg) 78%); background-attachment: fixed; }
+html[data-fx] .app-frame { backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); border-color: rgba(var(--cy-rgb),0.35); box-shadow: 0 0 30px rgba(var(--cy-rgb),0.16), 0 20px 40px -15px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.10); }
+/* cartões de vidro */
+html[data-fx] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.cat-card,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op) { backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%); }
+html[data-fx] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa,.tabs-nav) { box-shadow: 0 8px 32px rgba(0,0,0,0.35), 0 0 0 1px rgba(var(--cy-rgb),0.10), inset 0 1px 0 rgba(255,255,255,0.10); }
+html[data-fx="dark"] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa) { background-color: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.13); }
+html[data-fx="dark"] .tabs-nav { background-color: rgba(255,255,255,0.07); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+html[data-fx="light"] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa) { background-color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.85); box-shadow: 0 8px 28px rgba(15,23,42,0.12), inset 0 1px 0 #fff; }
+html[data-fx="light"] .tabs-nav { background-color: rgba(255,255,255,0.7); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+/* brilho neon nos elementos ativos */
+html[data-fx] :is(.tab-btn.active,.seg3 button.active,.btn-submit,.btn-add-fab,.loja-btn,.ativo-btn,.cu-modo button.on,.juros-alt.active,.ativo-per.ativa) { box-shadow: 0 0 16px rgba(var(--cy-rgb),0.55), inset 0 1px 0 rgba(255,255,255,0.25); }
+html[data-fx] .skin-op.sel, html[data-fx] .bolsa-op.sel, html[data-fx] .tarja-bolsa.aberta { border-color: var(--cy); box-shadow: 0 0 18px rgba(var(--cy-rgb),0.45), inset 0 1px 0 rgba(255,255,255,0.12); }
+html[data-fx] h1 { text-shadow: 0 0 18px rgba(var(--cy-rgb),0.55); }
+html[data-fx] input:focus, html[data-fx] select:focus { border-color: var(--cy); box-shadow: 0 0 0 1px var(--cy), 0 0 14px rgba(var(--cy-rgb),0.45); }
+
+/* v34 — Rendimentos: ativos em linhas + aviso de próximos dividendos */
+.rend-mes { border-bottom:1px solid rgba(var(--ln-rgb),0.7); padding-bottom:6px; }
+.rend-mes .rend-cab { border-bottom:none; padding-bottom:4px; font-weight:700; }
+.rend-sub { display:flex; justify-content:space-between; gap:10px; padding:5px 0 5px 12px; margin-left:4px; border-left:2px solid rgba(var(--cy-rgb),0.45); font-size:12.5px; color:var(--tx); }
+.rend-sub small { display:block; color:var(--tx3); font-size:10.5px; margin-top:1px; }
+.rend-sub b { color:var(--pos); white-space:nowrap; font-weight:700; }
+.rend-prox { border:1px solid rgba(var(--ln-rgb),0.9); background:rgba(var(--cd-rgb),0.7); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+.rp-tit { font-size:12px; font-weight:800; color:var(--tx); margin-bottom:6px; }
+.rp-tit small { display:block; font-weight:500; color:var(--tx3); font-size:10.5px; }
+.rp-lin { display:flex; align-items:center; gap:10px; padding:7px 8px; margin:4px 0; border-radius:9px; border-left:4px solid var(--tx3); background:rgba(var(--ln-rgb),0.35); font-size:13px; }
+.rp-lin .rp-t { flex:1; min-width:0; font-weight:700; color:var(--tx); }
+.rp-lin .rp-t small { display:block; font-weight:600; font-size:11px; }
+.rp-lin b { white-space:nowrap; font-size:12.5px; color:var(--tx); }
+.rp-dot { width:10px; height:10px; border-radius:50%; background:var(--tx3); flex:none; }
+.rp-v { border-left-color:var(--pos); } .rp-v .rp-dot { background:var(--pos); } .rp-v .rp-t small { color:var(--pos); }
+.rp-a { border-left-color:var(--gold2); } .rp-a .rp-dot { background:var(--gold2); } .rp-a .rp-t small { color:var(--gold2); }
+.rp-r { border-left-color:var(--neg); } .rp-r .rp-dot { background:var(--neg); } .rp-r .rp-t small { color:var(--neg); }
+.rp-c .rp-t small { color:var(--tx2); }
+.rp-leg { display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; font-size:10.5px; font-weight:700; }
+.rp-leg .rp-v { color:var(--pos); } .rp-leg .rp-a { color:var(--gold2); } .rp-leg .rp-r { color:var(--neg); }
+.rp-leg span { border-left:none; background:none; }
+@media print { .rend-prox { display:none !important; } }
+.rp-tit { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.rp-x { background:none; border:1px solid var(--ln); color:var(--tx3); border-radius:8px; width:30px; height:30px; font-size:13px; flex:none; cursor:pointer; }
+.rp-mostrar { display:block; width:100%; background:none; border:1px dashed var(--ln); color:var(--tx3); border-radius:10px; padding:8px; font-size:11.5px; margin-bottom:10px; cursor:pointer; }
+
+/* v34f: botão e impressão de Rendimentos */
+.rend-print-btn { margin-left:auto; background:none; border:1px solid var(--ln); color:var(--tx2); border-radius:10px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+#printRend { display:none; }
+@media print {
+  html.print-rend .app-frame, html.print-rend .tela-sub, html.print-rend .ptr-ind { display:none !important; }
+  html.print-rend, html.print-rend body { background:#fff !important; height:auto !important; overflow:visible !important; }
+  html.print-rend #printRend { display:block !important; position:static; padding:8px 4px; font-family:-apple-system,Helvetica,Arial,sans-serif; }
+  #printRend, #printRend * { text-shadow:none !important; color:#111 !important; background:transparent !important; border-color:#bbb !important; box-shadow:none !important; backdrop-filter:none !important; }
+  #printRend h1 { font-size:20px; margin:0; }
+  #printRend h2 { font-size:15px; margin:18px 0 6px; border-bottom:2px solid #111; padding-bottom:3px; }
+  #printRend .pr-sub { font-size:11px; color:#555 !important; margin:2px 0 12px; }
+  #printRend .pr-tot { display:flex; gap:12px; margin-bottom:6px; }
+  #printRend .pr-tot div { flex:1; border:1px solid #bbb; border-radius:8px; padding:8px; text-align:center; }
+  #printRend .pr-tot small { display:block; font-size:10px; text-transform:uppercase; color:#555 !important; }
+  #printRend .pr-tot b { font-size:16px; }
+  #printRend b { color:#047857 !important; }
+  #printRend .rend-mes, #printRend .rend-lin { break-inside:avoid; page-break-inside:avoid; }
+  #printRend .rend-ano { font-weight:800; margin-top:10px; display:flex; justify-content:space-between; }
+  #printRend small { color:#555 !important; }
+}

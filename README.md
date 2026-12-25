@@ -619,3 +619,18 @@ que eu identifico o módulo certo a mexer.
 - **Skin Personalizada** (Menu → Estilos, primeiro cartão): 4 barras de tonalidade (Fundo, Cartões, Botões, Destaque), botão ⚪ para cinza neutro, modo Escuro/Claro e "Padrão". Textos e cores derivadas são ajustados automaticamente para manter contraste legível (≥ 4,5, testado em 216 combinações).
 - **Minhas paletas**: «💾 Guardar a minha paleta atual» (até 12, com nome) e ✕ para apagar. **Apagar estilos**: ✕ em cada estilo do app (menos o Clássico) e «↺ Restaurar estilos apagados».
 - **Vidro + neon**: 3 estilos novos (Neon Azul, Neon Roxo, Neon Verde) e, na Personalizada, o botão «✨ Efeito vidro e neon». Efeito em CSS por `html[data-fx]` (cartões translúcidos com desfoque, contornos e brilhos). Cache do service worker: v34c.
+
+### v34 (d) — Rendimentos
+- "Por mês": cada ativo em sua linha, com dia do pagamento e valor recebido.
+- Aviso "Próximos dividendos" (só na tela Rendimentos): estimativa pelo histórico de cada ativo (precisa de 2+ meses de pagamento). Verde até 9 dias, amarelo 10–20, vermelho acima de 20. Atrasado: cinza "previsto há N dias".
+
+### v34 (e) — Rendimentos
+- Aba "Por ano": cada ativo em sua linha (total do ano e nº de pagamentos).
+- Aviso "Próximos dividendos" com botão ✕ para ocultar; fica um atalho "Mostrar próximos dividendos" (guardado em localStorage `agendaRendProxOculto`).
+
+### v34 (f) — Números, Strike e impressão de Rendimentos
+- Formato único em todo o app: **1.000,00** (ponto nos milhares, vírgula nos decimais), em $, € e R$, percentagens e câmbio. Novo `js/numeros.js` (`fmtNum`, `lerNumero`).
+- Campos de valor (Registo, Juros Compostos, Reserva, Renda Fixa) aceitam 1.000,00 · 1000,00 · 1000 · 1,000.00 e, ao sair do campo, reescrevem na forma correta.
+- Coluna "Ref." do Histórico → "Strike".
+- Rendimentos: botão 🖨️ Imprimir (relatório com Por mês + Por ano + Por ativo; sem o aviso de próximos dividendos).
+- `rendaFixa.js` alterado (formato e leitura do APY).

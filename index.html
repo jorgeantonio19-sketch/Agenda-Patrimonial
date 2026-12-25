@@ -13,7 +13,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Agenda Patr.">
     <link rel="stylesheet" href="/style.css">
-    <script src="/js/estilos.js"></script>
+    <script src="/js/numeros.js"></script>
+<script src="/js/estilos.js"></script>
 </head>
 <body>
 <div class="app-frame">
@@ -103,19 +104,19 @@
                     </div>
                     <div class="form-row" id="containerQtd">
                         <label id="labelQtd">Qtd. Ações (Lote)</label>
-                        <input type="number" step="any" inputmode="decimal" id="qtdAcoes" placeholder="Ex: 100" oninput="calcularPremioUnitarioDinamico()">
+                        <input type="text" inputmode="decimal" class="num-fmt" data-min="0" id="qtdAcoes" placeholder="Ex: 100" oninput="calcularPremioUnitarioDinamico()">
                     </div>
                     <div class="form-row" id="containerPrecoRef">
                         <label id="labelPrecoRef">Preço Ref. Strike ($)</label>
-                        <input type="number" step="0.001" id="precoAtivo" placeholder="0.00">
+                        <input type="text" inputmode="decimal" class="num-fmt" id="precoAtivo" placeholder="0,00">
                     </div>
                     <div class="form-row" id="containerFinanceiro">
                         <label id="labelFinanceiro">Valor Financeiro ($)</label>
-                        <input type="number" step="0.01" id="valorFinanceiro" placeholder="0.00" style="font-weight: 700; color: var(--pos);" oninput="calcularPremioUnitarioDinamico()">
+                        <input type="text" inputmode="decimal" class="num-fmt" id="valorFinanceiro" placeholder="0,00" style="font-weight: 700; color: var(--pos);" oninput="calcularPremioUnitarioDinamico()">
                     </div>
                     <div class="form-row" id="containerVagaOpcao">
                         <label id="labelVagaDinamica" style="color: #eab308;">Prémio por Ação ($)</label>
-                        <div class="info-box-premio" id="boxPremioUnitario">$0.00 /ação</div>
+                        <div class="info-box-premio" id="boxPremioUnitario">$0,00 /ação</div>
                     </div>
                     <div class="form-row span-full" id="containerDataExercicio" style="display: none;">
                         <label style="color: var(--gold2);">📅 Data do Exercício (Expiração)</label>
@@ -124,11 +125,11 @@
                     </div>
                     <div class="form-row span-full" id="containerPremioFechamento" style="display: none;">
                         <label style="color: var(--cy2);">🔒 Prémio Pago/Recebido no Fechamento (opcional)</label>
-                        <input type="number" step="0.01" id="premioFechamento" placeholder="Preencher só se já fechou/recomprou esta opção">
+                        <input type="text" inputmode="decimal" class="num-fmt" id="premioFechamento" placeholder="Preencher só se já fechou/recomprou esta opção">
                     </div>
                     <div class="form-row" id="containerPrecoMedioData" style="display: none;">
                         <label style="color: var(--cy2);">PM do Ativo na Data ($)</label>
-                        <input type="number" step="0.001" id="precoMedioData" placeholder="0.000" style="color: var(--cy2); border-color: var(--cy);">
+                        <input type="text" inputmode="decimal" class="num-fmt" data-min="3" id="precoMedioData" placeholder="0,000" style="color: var(--cy2); border-color: var(--cy);">
                     </div>
                     <div class="form-row span-full">
                         <button type="submit" id="btnSubmitForm" class="btn-submit">Gravar na Agenda</button>
@@ -249,22 +250,22 @@
                 <div style="display:flex; gap:8px; margin-top:8px;">
                     <div style="flex:1;">
                         <label style="font-size:10px; color:var(--tx3);">CAPITAL INICIAL</label>
-                        <input type="number" inputmode="decimal" step="any" id="jurosCapital" placeholder="0.00" oninput="calcularJuros()">
+                        <input type="text" inputmode="decimal" class="num-fmt" data-min="2" id="jurosCapital" placeholder="0,00" oninput="calcularJuros()">
                     </div>
                     <div style="flex:1;">
                         <label style="font-size:10px; color:var(--tx3);">APORTE MENSAL</label>
-                        <input type="number" inputmode="decimal" step="any" id="jurosAporte" placeholder="0.00" oninput="calcularJuros()">
+                        <input type="text" inputmode="decimal" class="num-fmt" data-min="2" id="jurosAporte" placeholder="0,00" oninput="calcularJuros()">
                     </div>
                 </div>
                 <div style="display:flex; gap:8px; margin-top:8px;">
                     <div style="flex:1;">
                         <label style="font-size:10px; color:var(--tx3);">TAXA (%)</label>
-                        <input type="number" inputmode="decimal" step="any" id="jurosTaxa" placeholder="0.00" oninput="calcularJuros()">
+                        <input type="text" inputmode="decimal" class="num-fmt" data-min="2" id="jurosTaxa" placeholder="0,00" oninput="calcularJuros()">
                         <div class="juros-alterna"><button type="button" id="jurosTaxaMes" class="juros-alt" onclick="jurosDefinirTaxa('MES')">ao mês</button><button type="button" id="jurosTaxaAno" class="juros-alt active" onclick="jurosDefinirTaxa('ANO')">ao ano</button></div>
                     </div>
                     <div style="flex:1;">
                         <label style="font-size:10px; color:var(--tx3);">PRAZO</label>
-                        <input type="number" inputmode="decimal" step="any" id="jurosPrazo" placeholder="0" oninput="calcularJuros()">
+                        <input type="text" inputmode="decimal" class="num-fmt" data-min="0" id="jurosPrazo" placeholder="0" oninput="calcularJuros()">
                         <div class="juros-alterna"><button type="button" id="jurosPrazoMes" class="juros-alt" onclick="jurosDefinirPrazo('MES')">meses</button><button type="button" id="jurosPrazoAno" class="juros-alt active" onclick="jurosDefinirPrazo('ANO')">anos</button></div>
                     </div>
                 </div>
@@ -343,8 +344,9 @@
 
     <!-- TELA: 💰 Rendimentos -->
     <div class="tela-sub" id="telaRendimentos">
-        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRendimentos')" aria-label="Voltar">←</button><span>💰 Rendimentos</span></div>
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRendimentos')" aria-label="Voltar">←</button><span>💰 Rendimentos</span><button type="button" class="rend-print-btn" onclick="imprimirRendimentos()" aria-label="Imprimir">🖨️ Imprimir</button></div>
         <div class="tela-corpo">
+            <div id="rendProx"></div>
             <div class="seg3">
                 <button type="button" id="rendAbaMES" class="active" onclick="rendimentosAba('MES')">Por mês</button>
                 <button type="button" id="rendAbaANO" onclick="rendimentosAba('ANO')">Por ano</button>
@@ -586,18 +588,18 @@
                 <div class="totais-updated" id="totaisUltimaAtualizacao"></div>
                 <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ln);">
                     <label style="color: var(--cy2);">💵 Reserva para investir ($) — editar manualmente</label>
-                    <input type="text" inputmode="decimal" id="cashTastytrade" placeholder="0.00" style="color: var(--cy2); border-color: var(--cy);" oninput="salvarCashTastytrade()">
+                    <input type="text" inputmode="decimal" class="num-fmt" id="cashTastytrade" placeholder="0,00" style="color: var(--cy2); border-color: var(--cy);" oninput="salvarCashTastytrade()">
                 </div>
             </div>
 
             <!-- ===== TOTAL ALOCADO POR CATEGORIA ===== -->
             <div class="cat-card cat-card-acoes">
                 <div class="cat-card-titulo">📊 Ações</div>
-                <div class="cat-card-valor" id="catAcoesValor">$0.00</div>
+                <div class="cat-card-valor" id="catAcoesValor">$0,00</div>
             </div>
             <div class="cat-card cat-card-opcoes">
                 <div class="cat-card-titulo">🎲 Opções · Ganho Acumulado</div>
-                <div class="cat-card-valor" id="catOpcoesValor">$0.00</div>
+                <div class="cat-card-valor" id="catOpcoesValor">$0,00</div>
                 <div class="cat-card-sub">Prémios recebidos − recompras · só informativo, não entra no património</div>
             </div>
             <div class="cat-card cat-card-rf">
@@ -607,7 +609,7 @@
 
             <div class="cat-card cat-card-geral">
                 <div class="cat-card-titulo">📦 Total Geral Alocado</div>
-                <div class="cat-card-valor" id="catGeralAlocado">$0.00</div>
+                <div class="cat-card-valor" id="catGeralAlocado">$0,00</div>
                 <div class="cat-card-sub">Ações + Renda Fixa · as opções ficam de fora (só informativas)</div>
                 <div class="cat-card-lucro" id="catGeralLucro">+€0,00</div>
                 <div class="cat-card-sub">Lucro/Prejuízo — juros da Renda Fixa (Ações/Opções ainda sem custo de compra registado)</div>
@@ -615,7 +617,7 @@
 
             <div class="cat-card cat-card-tudojunto">
                 <div class="cat-card-titulo">🌍 Tudo Junto — Ações + Reserva + Renda Fixa</div>
-                <div class="cat-card-valor" id="tjValorUSD">$0.00</div>
+                <div class="cat-card-valor" id="tjValorUSD">$0,00</div>
                 <div class="cat-card-sub" id="tjValorEUR" style="font-size:13px; color:rgba(255,255,255,0.75); margin-top:5px;">≈ €0,00</div>
                 <div class="cat-card-sub" id="tjValorBRL" style="font-size:13px; color:rgba(255,255,255,0.75);">≈ R$0,00</div>
                 <div class="cat-card-sub" id="tjTaxaInfo" style="margin-top:6px;">A obter taxas de câmbio...</div>
@@ -655,11 +657,11 @@
                 <div class="rf-form-grid" style="margin-top:8px;">
                     <div>
                         <label>💶 Capital Investido (€)</label>
-                        <input type="text" inputmode="decimal" id="rfCapital" placeholder="0.00">
+                        <input type="text" inputmode="decimal" class="num-fmt" id="rfCapital" placeholder="0,00">
                     </div>
                     <div>
                         <label>📈 Taxa Anual — APY (%)</label>
-                        <input type="number" step="0.01" id="rfApy" placeholder="Ex: 2.40">
+                        <input type="text" inputmode="decimal" class="num-fmt" id="rfApy" placeholder="Ex: 2,40">
                     </div>
                 </div>
                 <div style="margin-top:8px;">
@@ -711,7 +713,7 @@
                 </div>
                 <div class="widget pm-highlight">
                     <p style="color: var(--pos) !important;">Preço Médio Real (PM)</p>
-                    <p id="resumoPM" style="color: var(--pos);">$0.000</p>
+                    <p id="resumoPM" style="color: var(--pos);">$0,000</p>
                     <p id="resumoPMvar" class="widget-sub"></p>
                 </div>
             </div>
@@ -727,7 +729,7 @@
                         <thead>
                             <tr>
                                 <th style="padding-left: 8px;">Data</th>
-                                <th>Ativo</th><th>Inst.</th><th>Dir.</th><th>Ref.</th>
+                                <th>Ativo</th><th>Inst.</th><th>Dir.</th><th>Strike</th>
                                 <th>Qtd</th><th>Fluxo</th>
                                 <th style="color: var(--gold2);">Acum.</th>
                                 <th style="color: var(--pos);">PM Real</th>
