@@ -68,7 +68,7 @@
         const rendaFixaEmUSD = taxaEurUsd ? (ultimoCapitalRF * taxaEurUsd) : ultimoCapitalRF;
         const totalUSD = cash + ultimoValorAplicado + rendaFixaEmUSD;
 
-        el.textContent = '$' + totalUSD.toFixed(2);
+        el.textContent = '$' + fmtNum(totalUSD);
 
         const elEur = document.getElementById('tjValorEUR');
         const elBrl = document.getElementById('tjValorBRL');
@@ -79,11 +79,11 @@
             : '≈ €?? (câmbio EUR indisponível agora)';
 
         elBrl.textContent = taxaUsdBrl
-            ? '≈ R$' + (totalUSD * taxaUsdBrl).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            ? '≈ R$' + fmtNum(totalUSD * taxaUsdBrl)
             : '≈ R$?? (câmbio BRL indisponível agora)';
 
         elTaxa.textContent = (taxaEurUsd && taxaUsdBrl)
-            ? `Câmbio ao vivo: 1€ = $${taxaEurUsd.toFixed(4)} · $1 = R$${taxaUsdBrl.toFixed(4)}`
+            ? `Câmbio ao vivo: 1€ = $${fmtNum(taxaEurUsd, 4)} · $1 = R$${fmtNum(taxaUsdBrl, 4)}`
             : 'Não foi possível obter as taxas de câmbio agora — a tentar de novo no próximo minuto.';
     }
 
@@ -93,7 +93,7 @@
     function carregarCashTastytrade() {
         const v = localStorage.getItem('agenda_cash_tastytrade');
         const el = document.getElementById('cashTastytrade');
-        if (el) el.value = v !== null ? v : '';
+        if (el) el.value = (v !== null && v !== '') ? fmtCampoValor(parseNumeroFlexivel(v)) : '';
     }
     function salvarCashTastytrade() {
         const el = document.getElementById('cashTastytrade');

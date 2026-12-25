@@ -89,7 +89,7 @@
         const sinal = (v) => (v < 0 ? '−' : '') + usd(Math.abs(v));
         const janela = relAba === '12' ? r.meses.slice(-12) : r.meses;
         const t = r.totais;
-        const pct = t.capital > 0 ? (t.rend / t.capital * 100).toFixed(1) + '%' : '—';
+        const pct = t.capital > 0 ? fmtNum(t.rend / t.capital * 100, 1) + '%' : '—';
 
         let html = `<div class="rel-tot">
             <div><small>Capital investido</small><b>${sinal(t.capital)}</b></div>
@@ -128,7 +128,7 @@
 
         // ----- totais por ano
         html += '<div class="rel-sec">Totais por ano</div>' + r.anos.slice().reverse().map(a =>
-            `<div class="rend-lin"><div>${a.ano}<small>Aportes ${sinal(a.aportes)} · Rendimentos ${sinal(a.rend)}</small></div><b>${a.aportes > 0 ? (a.rend / a.aportes * 100).toFixed(1) + '%' : '—'}</b></div>`).join('');
+            `<div class="rend-lin"><div>${a.ano}<small>Aportes ${sinal(a.aportes)} · Rendimentos ${sinal(a.rend)}</small></div><b>${a.aportes > 0 ? fmtNum(a.rend / a.aportes * 100, 1) + '%' : '—'}</b></div>`).join('');
 
         html += `<div class="prev-aviso">⚠ Esta versão mostra o <b>custo</b> (o que você colocou e o que rendeu), não o valor de mercado. Valores convertidos ao câmbio de hoje. A Renda Fixa entra com o capital no mês de início e os juros mês a mês (APY, juro composto diário). Retorno real contra índices vem numa próxima versão.</div>`;
         corpo.innerHTML = html;

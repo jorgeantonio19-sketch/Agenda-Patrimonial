@@ -53,7 +53,7 @@
         v = v || 0;
         const convertido = formatarMoeda(v, 'EUR');
         if (moedaExibicao === 'EUR' || !taxasCambio.EURUSD) return convertido;
-        const original = '€' + v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const original = '€' + fmtNum(v);
         return convertido + ' (' + original + ')';
     }
 
@@ -68,7 +68,7 @@
     function adicionarRendaFixa() {
         const corretora = document.getElementById('rfCorretora').value.trim();
         const capital = parseNumeroFlexivel(document.getElementById('rfCapital').value);
-        const apy = parseFloat(document.getElementById('rfApy').value);
+        const apy = parseNumeroFlexivel(document.getElementById('rfApy').value);
         const dataInicio = document.getElementById('rfDataInicio').value;
 
         if (!corretora || !capital || capital <= 0 || !apy || apy < 0 || !dataInicio) {
@@ -116,7 +116,7 @@
                 div.innerHTML = `
                     <div class="rf-item-top">
                         <span class="rf-item-corretora">🏦 ${pos.corretora}</span>
-                        <span class="rf-item-apy">${pos.apy.toFixed(2)}% APY</span>
+                        <span class="rf-item-apy">${fmtNum(pos.apy)}% APY</span>
                     </div>
                     <div class="rf-item-row"><span>Capital</span><span>${fmtEUR(pos.capital)}</span></div>
                     <div class="rf-item-row"><span>Início</span><span>${new Date(pos.dataInicio+'T00:00:00').toLocaleDateString('pt-PT')}</span></div>
@@ -146,7 +146,7 @@
         document.getElementById('rfLucroMes').textContent = fmtEUR(Math.max(0, lucroMes));
         document.getElementById('rfLucroTotal').textContent = fmtEUR(Math.max(0, jurosTotal));
         document.getElementById('rfCapitalTotal').textContent = fmtEUR(capitalTotal);
-        document.getElementById('rfTaxaMedia').textContent = taxaMedia.toFixed(2) + '%';
+        document.getElementById('rfTaxaMedia').textContent = fmtNum(taxaMedia) + '%';
         document.getElementById('rfJuroDiario').textContent = formatarMoeda(jurosDiarios, 'EUR', 3);
 
         // A Renda Fixa e as Ações/Opções entram no cartão geral de categorias.

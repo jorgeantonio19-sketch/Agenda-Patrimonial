@@ -199,12 +199,12 @@
 
     function htmlRentabilidade(r, status) {
         if (!r) return '<div class="vazio-msg">Ainda não há dados para comparar.</div>';
-        const pc = (v) => v === null || v === undefined ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',') + '%';
+        const pc = (v) => v === null || v === undefined ? '—' : (v >= 0 ? '+' : '−') + fmtNum(Math.abs(v), 1) + '%';
         const cor = (v) => v === null ? '#94a3b8' : (v >= 0 ? '#34d399' : '#f87171');
         const usd = (v) => formatarMoeda(v, 'USD');
         const cards = (nome, v, extra) => `<div><small>${nome}</small><b style="color:${cor(v)};">${pc(v)}</b>${extra ? `<small>${extra}</small>` : ''}</div>`;
         let html = `<div class="rel-tot">${cards('Carteira (TWR)', r.twr)}${cards('S&P 500', r.spx)}${cards('IBOV', r.ibov)}</div>`;
-        const dif = (v) => v === null ? '' : `${r.twr - v >= 0 ? 'à frente' : 'atrás'} do ${v === r.spx ? 'S&P 500' : 'IBOV'} ${Math.abs(r.twr - v).toFixed(1).replace('.', ',')} p.p.`;
+        const dif = (v) => v === null ? '' : `${r.twr - v >= 0 ? 'à frente' : 'atrás'} do ${v === r.spx ? 'S&P 500' : 'IBOV'} ${fmtNum(Math.abs(r.twr - v), 1)} p.p.`;
         html += `<div class="rend-lin"><div>Sua TIR (retorno do seu dinheiro)<small>${r.meses < 12 ? 'Anualizada — com menos de 12 meses é só indicativa' : 'Anualizada, considera quando você aportou'}</small></div><b style="color:${cor(r.tirAnual)}">${pc(r.tirAnual)}</b></div>`;
         const d = [dif(r.spx), dif(r.ibov)].filter(Boolean);
         if (d.length) html += `<div class="rend-lin"><div>Resumo<small>${d.join(' · ')}</small></div><b></b></div>`;
@@ -221,7 +221,7 @@
             return pts.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="${corL}" stroke-width="${esp}" stroke-linejoin="round" stroke-linecap="round"/>` : '';
         };
         let svg = `<line x1="34" x2="340" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#334155" stroke-dasharray="3 3"/>`;
-        [mn + pad, 0, mx - pad].forEach(v => { svg += `<text x="30" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#64748b">${v.toFixed(0)}%</text>`; });
+        [mn + pad, 0, mx - pad].forEach(v => { svg += `<text x="30" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#64748b">${fmtNum(v, 0)}%</text>`; });
         svg += linha('ibov', '#a78bfa', 1.6) + linha('spx', '#fbbf24', 1.6) + linha('twr', '#38bdf8', 2.8);
         const passo = Math.max(1, Math.ceil(n / 6));
         P.forEach((p, i) => { if (i % passo === 0 || i === n - 1) svg += `<text x="${X(i).toFixed(1)}" y="158" text-anchor="middle" font-size="9" fill="#64748b">${NOMES_MES[p.mes - 1].slice(0, 3)}${n > 13 ? ' ' + String(p.ano).slice(2) : ''}</text>`; });

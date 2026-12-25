@@ -22,26 +22,26 @@
     function ativoPreco(v, moeda, casas) {
         if (v === null || v === undefined || isNaN(v)) return '—';
         casas = casas === undefined ? 2 : casas;
-        return ativoSimbolo(moeda || ativoMoeda) + Number(v).toLocaleString('en-US', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+        return ativoSimbolo(moeda || ativoMoeda) + fmtNum(v, casas);
     }
     function ativoNum(v, casas) {
         if (v === null || v === undefined || isNaN(v)) return '—';
-        return Number(v).toLocaleString('pt-PT', { minimumFractionDigits: casas || 0, maximumFractionDigits: casas === undefined ? 2 : casas });
+        return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas || 0, maximumFractionDigits: casas === undefined ? 2 : casas });
     }
     function ativoCompacto(v, moeda) {
         if (v === null || v === undefined || isNaN(v)) return '—';
         const a = Math.abs(v), s = v < 0 ? '-' : '';
         const pre = moeda ? ativoSimbolo(moeda) : '';
-        const f = (x, suf) => s + pre + x.toLocaleString('pt-PT', { maximumFractionDigits: 2 }) + ' ' + suf;
+        const f = (x, suf) => s + pre + x.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' ' + suf;
         if (a >= 1e12) return f(a / 1e12, 'tri');
         if (a >= 1e9) return f(a / 1e9, 'bi');
         if (a >= 1e6) return f(a / 1e6, 'mi');
         if (a >= 1e3) return f(a / 1e3, 'mil');
-        return s + pre + a.toLocaleString('pt-PT', { maximumFractionDigits: 2 });
+        return s + pre + a.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
     }
     function ativoPct(v, casas) {   // v já em %
         if (v === null || v === undefined || isNaN(v)) return '—';
-        return Number(v).toLocaleString('pt-PT', { minimumFractionDigits: casas === undefined ? 2 : casas, maximumFractionDigits: casas === undefined ? 2 : casas }) + '%';
+        return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas === undefined ? 2 : casas, maximumFractionDigits: casas === undefined ? 2 : casas }) + '%';
     }
     function ativoData(ts, comHora) {
         if (!ts) return '—';
@@ -127,8 +127,8 @@
         if (meu !== ativoPedido) return;
         const sobe = basico && basico.variacao >= 0;
         corpo.innerHTML = `
-            ${basico ? `<div class="ativo-topo"><div class="ativo-preco">${basico.preco.toFixed(2)}</div>
-                <div class="ativo-var" style="color:${sobe ? 'var(--pos)' : 'var(--neg)'};">${sobe ? '+' : ''}${basico.variacaoAbs.toFixed(2)} (${sobe ? '+' : ''}${basico.variacao.toFixed(2)}%)</div></div>` : ''}
+            ${basico ? `<div class="ativo-topo"><div class="ativo-preco">${fmtNum(basico.preco)}</div>
+                <div class="ativo-var" style="color:${sobe ? 'var(--pos)' : 'var(--neg)'};">${sobe ? '+' : ''}${fmtNum(basico.variacaoAbs)} (${sobe ? '+' : ''}${fmtNum(basico.variacao)}%)</div></div>` : ''}
             <div class="ativo-erro">
                 <div>Não consegui carregar os detalhes agora.</div>
                 <div class="ativo-mini">${ativoEsc(erro && erro.message || 'sem ligação')}</div>

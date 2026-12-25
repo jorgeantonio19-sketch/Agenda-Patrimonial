@@ -134,7 +134,7 @@
         const sd = dados[selIdx];
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = corCss('--tx'); ctx.font = '800 22px ' + FONTE;
-        ctx.fillText(sd.pct.toFixed(1) + '%', cx, cy - 10);
+        ctx.fillText(fmtNum(sd.pct, 1) + '%', cx, cy - 10);
         ctx.fillStyle = sd.cor; ctx.font = '700 11px ' + FONTE;
         let nomeTxt = sd.nome;
         while (nomeTxt.length > 3 && ctx.measureText(nomeTxt).width > 2 * r - 14) nomeTxt = nomeTxt.slice(0, -2) + '…';
@@ -148,7 +148,7 @@
         const maior = dados[0].valor;
         dados.forEach((d, i) => {
             const larg = Math.max(2, d.valor / maior * 100);
-            legenda.innerHTML += `<div class="legend-item${i === selIdx ? ' sel' : ''}" data-nome="${d.nome.replace(/"/g, '&quot;')}"><div class="legend-dot" style="background:${d.cor}"></div><span class="legend-label">${d.nome}</span><span class="legend-bar"><i style="width:${larg.toFixed(1)}%;background:${d.cor}"></i></span><span class="legend-pct">${d.pct.toFixed(1)}%</span></div>`;
+            legenda.innerHTML += `<div class="legend-item${i === selIdx ? ' sel' : ''}" data-nome="${d.nome.replace(/"/g, '&quot;')}"><div class="legend-dot" style="background:${d.cor}"></div><span class="legend-label">${d.nome}</span><span class="legend-bar"><i style="width:${larg.toFixed(1)}%;background:${d.cor}"></i></span><span class="legend-pct">${fmtNum(d.pct, 1)}%</span></div>`;
         });
     }
 

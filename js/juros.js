@@ -9,19 +9,18 @@
     let jurosUltimo = null;        // última simulação (para o gráfico poder redesenhar)
 
     function jurosNum(id) {
-        const v = parseFloat(String(document.getElementById(id).value).replace(',', '.'));
+        const v = lerNumero(document.getElementById(id).value);
         return isFinite(v) ? v : 0;
     }
 
     // Formata na moeda de exibição escolhida no Menu (sem converter: os números são os que o utilizador digitou)
     function jurosFmt(v) {
         const m = (typeof moedaExibicao !== 'undefined') ? moedaExibicao : 'USD';
-        const loc = m === 'EUR' ? 'pt-PT' : (m === 'BRL' ? 'pt-BR' : 'en-US');
-        const sim = m === 'EUR' ? '€' : (m === 'BRL' ? 'R$' : '$');
-        return sim + Number(v).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const sim = m === 'EUR' ? '€' : (m === 'BRL' ? 'R$' : '$');
+        return sim + fmtNum(v);
     }
     function jurosPct(v, casas) {
-        return Number(v).toLocaleString('pt-PT', { minimumFractionDigits: casas, maximumFractionDigits: casas }) + '%';
+        return fmtNum(v, casas) + '%';
     }
 
     // Núcleo puro (testável): devolve a série mês a mês.
@@ -134,10 +133,10 @@
         try {
             const salvo = JSON.parse(localStorage.getItem(JUROS_CHAVE) || 'null');
             if (salvo) {
-                document.getElementById('jurosCapital').value = salvo.capital || '';
-                document.getElementById('jurosAporte').value = salvo.aporte || '';
-                document.getElementById('jurosTaxa').value = salvo.taxa || '';
-                document.getElementById('jurosPrazo').value = salvo.prazo || '';
+                document.getElementById('jurosCapital').value = salvo.capital ? fmtCampoValor(lerNumero(salvo.capital)) : '';
+                document.getElementById('jurosAporte').value = salvo.aporte ? fmtCampoValor(lerNumero(salvo.aporte)) : '';
+                document.getElementById('jurosTaxa').value = salvo.taxa ? fmtCampoValor(lerNumero(salvo.taxa)) : '';
+                document.getElementById('jurosPrazo').value = salvo.prazo ? fmtCampoValor(lerNumero(salvo.prazo), 0) : '';
                 if (salvo.taxaTipo === 'MES' || salvo.taxaTipo === 'ANO') jurosTaxaTipo = salvo.taxaTipo;
                 if (salvo.prazoTipo === 'MES' || salvo.prazoTipo === 'ANO') jurosPrazoTipo = salvo.prazoTipo;
             }

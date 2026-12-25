@@ -80,8 +80,8 @@
             const sobe = dados.variacao >= 0;
             const corVar = sobe ? '#34d399' : '#f87171';
             const sinal = sobe ? '+' : '';
-            precoHtml = dados.preco.toFixed(2);
-            variacaoHtml = `<div class="wl-variacao" style="color:${corVar};">${sinal}${dados.variacaoAbs.toFixed(2)} ${sinal}${dados.variacao.toFixed(2)}%</div>`;
+            precoHtml = fmtNum(dados.preco);
+            variacaoHtml = `<div class="wl-variacao" style="color:${corVar};">${sinal}${fmtNum(dados.variacaoAbs)} ${sinal}${fmtNum(dados.variacao)}%</div>`;
             selo = `<div class="wl-ts" data-ts="${dados.ts}">🕒 ${tempoDecorrido(dados.ts)}</div>`;
         }
 

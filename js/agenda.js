@@ -84,10 +84,10 @@
     // ===== PRÉMIO =====
     function calcularPremioUnitarioDinamico() {
         if (document.getElementById('instrumento').value !== 'OPCAO') return;
-        const qtd = parseFloat(document.getElementById('qtdAcoes').value) || 0;
-        const fin = parseFloat(document.getElementById('valorFinanceiro').value) || 0;
+        const qtd = lerNumero(document.getElementById('qtdAcoes').value);
+        const fin = lerNumero(document.getElementById('valorFinanceiro').value);
         const box = document.getElementById('boxPremioUnitario');
-        box.innerText = (qtd > 0 && fin >= 0) ? `${simboloMoeda(formMoedaSelecionada)}${(fin/qtd).toFixed(2)} /ação` : `${simboloMoeda(formMoedaSelecionada)}0.00 /ação`;
+        box.innerText = (qtd > 0 && fin >= 0) ? `${simboloMoeda(formMoedaSelecionada)}${fmtNum(fin/qtd)} /ação` : `${simboloMoeda(formMoedaSelecionada)}0,00 /ação`;
     }
 
     // ===== CAMPOS DINÂMICOS =====
@@ -174,13 +174,13 @@
         const classe = (tipoSel === 'FII' || tipoSel === 'REIT' || tipoSel === 'ETF') ? tipoSel : 'ACAO';
         const ehDividendo = instrumento === 'ACAO' && direcao === 'DIVIDENDO';
         const tipoOpcao = instrumento === 'OPCAO' ? document.getElementById('tipoOpcao').value : 'N/A';
-        const preco = parseFloat(document.getElementById('precoAtivo').value) || 0;
-        const qtd = arredQtd(parseFloat(document.getElementById('qtdAcoes').value));
-        const valorBruto = parseFloat(document.getElementById('valorFinanceiro').value) || 0;
-        const precoMedioData = (instrumento === 'ACAO' && !ehDividendo) ? (parseFloat(document.getElementById('precoMedioData').value) || 0) : 0;
+        const preco = lerNumero(document.getElementById('precoAtivo').value);
+        const qtd = arredQtd(lerNumero(document.getElementById('qtdAcoes').value));
+        const valorBruto = lerNumero(document.getElementById('valorFinanceiro').value);
+        const precoMedioData = (instrumento === 'ACAO' && !ehDividendo) ? lerNumero(document.getElementById('precoMedioData').value) : 0;
         const dataExercicio = instrumento === 'OPCAO' ? document.getElementById('dataExercicio').value : '';
         const premioFechamentoRaw = instrumento === 'OPCAO' ? document.getElementById('premioFechamento').value : '';
-        const premioFechamento = premioFechamentoRaw !== '' ? parseFloat(premioFechamentoRaw) : null;
+        const premioFechamento = premioFechamentoRaw.trim() !== '' ? lerNumero(premioFechamentoRaw) : null;
 
         if (ehDividendo && !(valorBruto > 0)) { alert('Indique o valor do dividendo recebido.'); return; }
         let valorEfeito = 0, qtdEfeito = 0, dividendo = 0;
@@ -242,13 +242,13 @@
         if (item.instrumento === 'OPCAO') {
             document.getElementById('tipoOpcao').value = item.tipoOpcao;
             document.getElementById('dataExercicio').value = item.dataExercicio || '';
-            document.getElementById('premioFechamento').value = (item.premioFechamento !== null && item.premioFechamento !== undefined) ? item.premioFechamento : '';
+            document.getElementById('premioFechamento').value = (item.premioFechamento !== null && item.premioFechamento !== undefined) ? fmtCampoValor(item.premioFechamento) : '';
             atualizarDiasExercicio();
-        } else document.getElementById('precoMedioData').value = item.precoMedioData || 0;
+        } else document.getElementById('precoMedioData').value = fmtCampoValor(item.precoMedioData || 0, 3);
         document.getElementById('direcao').value = item.direcao;
-        document.getElementById('precoAtivo').value = item.preco;
-        document.getElementById('qtdAcoes').value = item.qtdOriginal;
-        document.getElementById('valorFinanceiro').value = item.direcao === 'DIVIDENDO' ? item.dividendo : Math.abs(item.valorEfeito);
+        document.getElementById('precoAtivo').value = fmtCampoValor(item.preco);
+        document.getElementById('qtdAcoes').value = fmtCampoValor(item.qtdOriginal, 0);
+        document.getElementById('valorFinanceiro').value = fmtCampoValor(item.direcao === 'DIVIDENDO' ? item.dividendo : Math.abs(item.valorEfeito));
         atualizarEstiloDirecao(); ajustarLabelsDinamicos();
         if (item.instrumento === 'OPCAO') calcularPremioUnitarioDinamico();
         document.getElementById('tituloFormulario').innerText = "✏️ Modo de Edição Ativo";
@@ -297,7 +297,7 @@
     // Usado no Histórico, para PM, preço, fluxo e capital ficarem todos na mesma moeda (R$ para B3, $ para EUA, € ...).
     function formatarNativo(valor, moeda, casas) {
         casas = (casas === undefined) ? 2 : casas;
-        return simboloMoeda(moeda || 'USD') + Number(valor).toLocaleString('en-US', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+        return simboloMoeda(moeda || 'USD') + fmtNum(valor, casas);
     }
 
     // Símbolo que a Yahoo entende: ativos da B3 (moeda BRL) precisam do sufixo .SA
@@ -324,13 +324,13 @@
         if (!dados || !dados.preco) { el.style.color = 'var(--tx3)'; el.textContent = '—'; if (elVar) elVar.textContent = ''; return; }
         el.style.color = dados.variacao > 0 ? 'var(--pos)' : (dados.variacao < 0 ? 'var(--neg)' : 'var(--tx5)');
         el.textContent = formatarNativo(dados.preco, moeda);
-        el.title = 'Preço atual' + (dados.variacao ? ' (' + (dados.variacao > 0 ? '+' : '') + dados.variacao.toFixed(2) + '% no dia)' : '');
+        el.title = 'Preço atual' + (dados.variacao ? ' (' + (dados.variacao > 0 ? '+' : '') + fmtNum(dados.variacao) + '% no dia)' : '');
         const pm = parseFloat(el.dataset.pm || '0');
         if (elVar) {
             if (pm > 0) {
                 const v = (dados.preco / pm - 1) * 100;
                 elVar.style.color = v >= 0 ? 'var(--pos)' : 'var(--neg)';
-                elVar.textContent = (v >= 0 ? '▲ +' : '▼ ') + v.toFixed(1) + '% atual vs PM';
+                elVar.textContent = (v >= 0 ? '▲ +' : '▼ ') + fmtNum(v, 1) + '% atual vs PM';
             } else { elVar.textContent = ''; }
         }
     }
@@ -387,7 +387,7 @@
             const diff = Math.round((dExp - hoje) / 86400000);
             const txtDias = diff === 0 ? 'HOJE' : (diff === 1 ? '1 dia' : `${diff} dias`);
             return `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px;">
-                <span><b style="color:var(--gold2);">${op.ticker}</b> ${op.tipoOpcao} · strike $${op.preco.toFixed(2)}</span>
+                <span><b style="color:var(--gold2);">${op.ticker}</b> ${op.tipoOpcao} · strike $${fmtNum(op.preco)}</span>
                 <span style="color:var(--neg);font-weight:700;">${txtDias}</span>
             </div>`;
         }).join('');
@@ -510,7 +510,7 @@
             texto = `💰 Dividendos recebidos (todos): <b>${formatarMoeda(totalUSD, 'USD')}</b> · ${divs.length} pagamento(s)`;
         } else {
             const total = divs.reduce((s, op) => s + (op.dividendo || 0), 0);
-            const rend = capitalAlocado > 0 ? ` · rendimento s/ custo: <b>${(total / capitalAlocado * 100).toFixed(2)}%</b>` : '';
+            const rend = capitalAlocado > 0 ? ` · rendimento s/ custo: <b>${fmtNum(total / capitalAlocado * 100)}%</b>` : '';
             texto = `💰 Dividendos de ${filtro}: <b>${formatarNativo(total, moedaAtivo)}</b> · ${divs.length} pagamento(s)${rend}`;
         }
         el.innerHTML = texto;
@@ -563,8 +563,8 @@
                 let pmExib = op.instrumento === 'ACAO' && op.precoMedioData ? op.precoMedioData : pmEvo;
                 const valorFluxo = ehDiv ? op.dividendo : Math.abs(op.valorEfeito);
                 const refTxt = ehDiv
-                    ? (acoesPorAtivo[t] > 0 ? `${simboloMoeda(op.moeda)}${(op.dividendo / acoesPorAtivo[t]).toFixed(3)}<span style="font-size:8px;color:var(--tx3);">/cota</span>` : '—')
-                    : `${simboloMoeda(op.moeda)}${op.preco.toFixed(2)}`;
+                    ? (acoesPorAtivo[t] > 0 ? `${simboloMoeda(op.moeda)}${fmtNum(op.dividendo / acoesPorAtivo[t], 3)}<span style="font-size:8px;color:var(--tx3);">/cota</span>` : '—')
+                    : `${simboloMoeda(op.moeda)}${fmtNum(op.preco)}`;
                 linhasHTML.push(`<tr>
                     <td style="padding-left:8px;color:var(--tx3);">${op.data.substring(0,5)}</td>
                     <td class="text-amber"><b>${op.ticker}</b></td>
@@ -574,7 +574,7 @@
                     <td>${ehDiv ? '—' : fmtQtd(op.qtdOriginal)}</td>
                     <td class="${corValor}">${sinal}${formatarNativo(valorFluxo, op.moeda)}</td>
                     <td style="color:${acoesPorAtivo[t]>0?'var(--gold2)':'var(--tx3)'};font-weight:600;">${fmtQtd(acoesPorAtivo[t])}</td>
-                    <td class="text-green" style="font-weight:700;">${simboloMoeda(op.moeda)}${pmExib.toFixed(3)}</td>
+                    <td class="text-green" style="font-weight:700;">${simboloMoeda(op.moeda)}${fmtNum(pmExib, 3)}</td>
                     ${gerarCelulaExercicio(op)}
                     ${gerarCelulaPnL(op)}
                     <td class="col-acao" style="text-align:center;white-space:nowrap;">
@@ -608,7 +608,7 @@
             document.getElementById('precoAtualAtivo').dataset.pm = String(pm);
             document.getElementById('resumoTotalAplicado').style.color = "var(--pos)";
             document.getElementById('resumoTotalAcoes').innerText = fmtQtd(acoes);
-            document.getElementById('resumoPM').innerText = `${simboloMoeda(moedaAtivo)}${pm.toFixed(3)}`;
+            document.getElementById('resumoPM').innerText = `${simboloMoeda(moedaAtivo)}${fmtNum(pm, 3)}`;
             document.getElementById('resumoPM').style.color = "var(--pos)";
             atualizarResumoDividendos(filtro, din, moedaAtivo);
         }

@@ -189,7 +189,7 @@
         if (destino === 'EUR') valorFinal = valorUSD / taxasCambio.EURUSD;
         else if (destino === 'BRL') valorFinal = valorUSD * taxasCambio.USDBRL;
 
-        if (destino === 'EUR') return '€' + valorFinal.toLocaleString('pt-PT', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+        if (destino === 'EUR') return '€' + valorFinal.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
         if (destino === 'BRL') return 'R$' + valorFinal.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
-        return '$' + valorFinal.toLocaleString('en-US', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+        return '$' + fmtNum(valorFinal, casas);
     }
