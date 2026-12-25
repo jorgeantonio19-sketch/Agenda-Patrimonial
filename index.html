@@ -13,20 +13,29 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Agenda Patr.">
     <link rel="stylesheet" href="/style.css">
-    <script src="/js/numeros.js"></script>
+    <script src="/js/carteiras.js"></script>
+<script src="/js/numeros.js"></script>
 <script src="/js/estilos.js"></script>
 </head>
 <body>
 <div class="app-frame">
     <header>
-        <button type="button" class="btn-add-fab" onclick="abrirModalRegisto()" aria-label="Novo registo">+</button>
+        <button type="button" class="btn-add-fab" onclick="abrirMaisPop()" aria-label="Novo movimento ou nova carteira">+</button>
+        <div class="mais-pop" id="maisPop"><button type="button" onclick="maisNovoMovimento()">📝 Novo movimento</button><button type="button" onclick="novaCarteira()">📁 Nova carteira</button></div>
         <h1>📈 AGENDA PATRIMONIAL</h1>
         <div class="owner-zone">
             <span class="owner-name" id="nomeProprietario" onclick="alterarNomeDono()">CLIQUE PARA DIGITAR SEU NOME</span>
-        </div>
+        </div><button type="button" class="carteira-chip" id="carteiraChip" onclick="abrirCarteiras()" aria-label="Trocar de carteira">📁 Principal ▾</button>
         <p class="subtitle">Controlo de PM, Rolagens e Posições da Carteira</p>
         <button type="button" class="tarja-bolsa" id="tarjaBolsa" onclick="abrirEscolhaBolsa()" aria-label="Estado da bolsa"></button>
     </header>
+
+    <!-- MODAL: CARTEIRAS -->
+    <div class="modal-overlay" id="modalCarteiras" onclick="if(event.target===this) fecharCarteiras()">
+    <div class="modal-registo-content">
+        <div class="modal-registo-header"><span>📁 Carteiras</span><button type="button" class="modal-close" onclick="fecharCarteiras()">✕</button></div>
+        <div class="modal-registo-body" id="carteirasCorpo"></div>
+    </div></div>
 
     <!-- MODAL: REGISTO — aberto pelo botão + do cabeçalho, fecha ao tocar fora ou no X -->
     <div class="modal-overlay" id="modalRegisto" onclick="if(event.target===this) fecharModalRegisto()">

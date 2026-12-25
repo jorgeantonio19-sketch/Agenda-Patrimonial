@@ -634,3 +634,11 @@ que eu identifico o módulo certo a mexer.
 - Coluna "Ref." do Histórico → "Strike".
 - Rendimentos: botão 🖨️ Imprimir (relatório com Por mês + Por ano + Por ativo; sem o aviso de próximos dividendos).
 - `rendaFixa.js` alterado (formato e leitura do APY).
+
+### v35 — Carteiras (a partir daqui todas as entregas são v35)
+- Botão **+** abre dois botões: **📝 Novo movimento** e **📁 Nova carteira**. Etiqueta **📁 Nome ▾** ao lado do nome do proprietário abre a lista (trocar, ✏️ renomear, 🗑️ apagar, exportar/importar todas).
+- Cada carteira tem o seu Histórico, Renda Fixa, Reserva e moeda de exibição. Watchlist, estilos, nome e bolsa são comuns.
+- A carteira **Principal** usa as chaves de sempre (sem migração); as outras usam as mesmas chaves com sufixo `__<id>` (ver `js/carteiras.js`, que tem de carregar primeiro).
+- Semáforo dos próximos dividendos com cores fixas (verde/amarelo/vermelho), independentes do tema.
+- Tarja da bolsa: mostra a abertura do **pregão** na hora do aparelho; "estim." no lugar de "est.".
+- `sw.js`: o nome do cache agora é `agenda-patrimonial-v35-N` (N sobe a cada entrega; só serve para o iPhone baixar os ficheiros novos).
