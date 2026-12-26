@@ -657,3 +657,9 @@ que eu identifico o módulo certo a mexer.
 - Histórico: nova coluna **Preço** (ação = preço, opção = prêmio por ação, dividendo = por cota); **Strike** só para opções.
 - Pizza: botão "Escolher o que aparece" (Ações, ETFs, FIIs, REITs, Renda Fixa, Reserva), salvo por carteira.
 - Textos revisados para português do Brasil. Cache do service worker: `agenda-patrimonial-v35-3`.
+
+## v35 — 4ª entrega
+- **Menu → Idioma**: Português (Brasil) e English. A escolha vale para o aparelho todo (`agenda_idioma`). O inglês é aplicado por `js/idioma.js` (dicionário de frases sobre o texto da tela, inclusive alert/confirm e textos do gráfico). O Dicionário do Investidor continua só em português. Para acrescentar uma língua: `IDIOMA_DICIONARIOS.xx` + `IDIOMAS`.
+- **Pizza**: nova classe "Opções (prêmios recebidos)" (desligada por padrão).
+- **Topo**: nome e carteira viram dois botões iguais.
+- Cache do service worker: `agenda-patrimonial-v35-4`.

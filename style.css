@@ -675,3 +675,13 @@ header { padding-bottom: 14px; }
 .rf-cap-lin select { width: 92px; }
 
 .pizza-classes-btn { display:block; margin:8px auto 0; padding:6px 12px; border-radius:999px; border:1px dashed var(--ln); background:transparent; color:var(--tx3); font-size:11px; font-weight:700; cursor:pointer; }
+
+/* Topo: nome e carteira são dois botões iguais */
+.hdr-id .owner-name, .hdr-id .carteira-chip { display:inline-block; padding:3px 10px; border-radius:999px; border:1px solid var(--ln); background:rgba(var(--cy-rgb),0.12); color:var(--cy2); font-size:11px; font-weight:700; line-height:1.4; border-bottom:1px solid var(--ln); text-decoration:none; text-transform:none; letter-spacing:0; }
+.hdr-id .owner-name { max-width:100%; }
+.hdr-id .carteira-chip { max-width:50%; }
+
+/* Idioma */
+.idioma-op { display:flex; align-items:center; gap:12px; width:100%; padding:14px; margin-bottom:8px; border-radius:12px; border:1px solid var(--ln); background:var(--bg2, rgba(255,255,255,0.04)); color:var(--tx); font-size:15px; cursor:pointer; text-align:left; }
+.idioma-op.on { border-color: var(--cy2); background: rgba(var(--cy-rgb),0.12); }
+.idioma-flag { font-size:24px; } .idioma-op b { flex:1; } .idioma-ck { color: var(--cy2); font-weight:800; }
