@@ -6,7 +6,8 @@
 // os restantes ficheiros continuem a ler e gravar como sempre.
 
 const CART_REG = 'agenda_carteiras', CART_ATIVA = 'agenda_carteira_ativa';
-const CART_CHAVES = ['agenda_operacional_data', 'agenda_backup_seguranca', 'agenda_moeda_exibicao', 'agenda_renda_fixa', 'agenda_cash_tastytrade'];
+const CART_CHAVES = ['agenda_operacional_data', 'agenda_backup_seguranca', 'agenda_moeda_exibicao', 'agenda_renda_fixa', 'agenda_cash_tastytrade',
+    'agenda_reservas', 'agenda_layout', 'agendaSkin', 'agendaSkinCustom'];   // as três últimas: balões e cor (skin) de cada carteira
 const _ls = { get: Storage.prototype.getItem, set: Storage.prototype.setItem, rem: Storage.prototype.removeItem };
 
 function _regLer() {
@@ -52,6 +53,8 @@ function criarCarteira(nome) {
     if (_nomeExiste(nome)) return { erro: 'Já existe uma carteira com esse nome.' };
     const id = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
     carteiras.push({ id, nome }); _regSalvar();
+    // a carteira nova começa com a mesma cor (skin) da que está aberta; depois cada uma segue o seu caminho
+    ['agendaSkin', 'agendaSkinCustom'].forEach(k => { const v = _lerDe(carteiraAtivaId, k); if (v !== null && v !== undefined) { try { _ls.set.call(localStorage, _chaveDe(id, k), v); } catch (e) {} } });
     return { id };
 }
 function novaCarteira() {
@@ -85,7 +88,7 @@ function apagarCarteira(id) {
 function exportarTodasCarteiras() {
     const lista = carteiras.map(c => {
         const j = (k, pad) => { try { const v = _lerDe(c.id, k); return v ? JSON.parse(v) : pad; } catch (e) { return pad; } };
-        return { nome: c.nome, agenda: j('agenda_operacional_data', []), rendaFixa: j('agenda_renda_fixa', []), cashTastytrade: _lerDe(c.id, 'agenda_cash_tastytrade') || '', moedaExibicao: _lerDe(c.id, 'agenda_moeda_exibicao') || 'USD' };
+        return { nome: c.nome, agenda: j('agenda_operacional_data', []), rendaFixa: j('agenda_renda_fixa', []), cashTastytrade: _lerDe(c.id, 'agenda_cash_tastytrade') || '', reservas: j('agenda_reservas', null), layout: j('agenda_layout', null), skin: _lerDe(c.id, 'agendaSkin') || '', skinCustom: j('agendaSkinCustom', null), moedaExibicao: _lerDe(c.id, 'agenda_moeda_exibicao') || 'USD' };
     });
     const dados = { versao: 3, tipo: 'todas-as-carteiras', exportadoEm: new Date().toISOString(), carteiras: lista };
     const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json;charset=utf-8;' });
@@ -110,6 +113,10 @@ function importarTodasCarteiras(ev) {
                 _ls.set.call(localStorage, _chaveDe(id, 'agenda_operacional_data'), JSON.stringify(Array.isArray(c.agenda) ? c.agenda : []));
                 _ls.set.call(localStorage, _chaveDe(id, 'agenda_renda_fixa'), JSON.stringify(Array.isArray(c.rendaFixa) ? c.rendaFixa : []));
                 if (c.cashTastytrade) _ls.set.call(localStorage, _chaveDe(id, 'agenda_cash_tastytrade'), String(c.cashTastytrade));
+                if (Array.isArray(c.reservas)) _ls.set.call(localStorage, _chaveDe(id, 'agenda_reservas'), JSON.stringify(c.reservas));
+                if (c.layout && Array.isArray(c.layout.ordem)) _ls.set.call(localStorage, _chaveDe(id, 'agenda_layout'), JSON.stringify(c.layout));
+                if (typeof c.skin === 'string' && c.skin) _ls.set.call(localStorage, _chaveDe(id, 'agendaSkin'), c.skin);
+                if (c.skinCustom && typeof c.skinCustom === 'object') _ls.set.call(localStorage, _chaveDe(id, 'agendaSkinCustom'), JSON.stringify(c.skinCustom));
                 if (['USD', 'EUR', 'BRL'].indexOf(c.moedaExibicao) >= 0) _ls.set.call(localStorage, _chaveDe(id, 'agenda_moeda_exibicao'), c.moedaExibicao);
                 n++;
             });

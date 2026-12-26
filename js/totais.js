@@ -30,18 +30,10 @@
 
         document.getElementById('catRendaFixaValor').textContent = fmtEUR(ultimoCapitalRF);
 
-        // Total geral alocado = Ações + Renda Fixa (as opções ficam de fora de propósito).
-        const totalAlocado = ultimoValorAplicado + capitalRFemUSD;
-        document.getElementById('catGeralAlocado').textContent = formatarMoeda(totalAlocado, 'USD');
+        // Reserva para investir (soma das contas, em USD; formatada na moeda de exibição)
+        if (typeof atualizarBalaoReserva === 'function') atualizarBalaoReserva();
 
-        const lucroEl = document.getElementById('catGeralLucro');
-        const sinal = ultimoJurosRF >= 0 ? '+' : '';
-        lucroEl.textContent = sinal + fmtEUR(ultimoJurosRF);
-        lucroEl.style.color = ultimoJurosRF >= 0 ? 'var(--pos)' : 'var(--neg)';
-
-        // Valor Geral (Património Líquido) = Ações + Cash Tastytrade + Renda Fixa.
-        // Calculado aqui (e não só em calcularTotaisConsolidados) para acompanhar também
-        // as mudanças de Renda Fixa, que chegam fora do ciclo de 1 minuto dos totais.
+        // Valor Geral (Ações + Reserva + Renda Fixa): só para o cálculo interno (relatórios).
         const elGeral = document.getElementById('totalValorGeral');
         if (elGeral && totaisProntos) {
             const valorGeral = ultimoValorAplicado + obterCashTastytrade() + capitalRFemUSD;
@@ -52,9 +44,9 @@
         if (typeof desenharPizza === 'function') desenharPizza();
     }
 
-    // ===== TUDO JUNTO (Cash + Ações + Renda Fixa, convertido para $/€/R$ com câmbio real) =====
-    // Opções fica de fora de propósito: é só informativo (ganho acumulado) e a garantia retida
-    // já está contabilizada dentro do Cash/margem da conta.
+    // ===== TOTAL ALOCADO (Ações + Renda Fixa, convertido para $/€/R$ com câmbio real) =====
+    // Opções ficam de fora (só informativas) e a Reserva também (dinheiro ainda não alocado):
+    // se houver reserva, mostra-se uma linha à parte "Com a reserva".
     async function atualizarTudoJunto() {
         const el = document.getElementById('tjValorUSD');
         if (!el) return; // secção ainda não está no DOM
@@ -66,7 +58,7 @@
 
         const cash = obterCashTastytrade();
         const rendaFixaEmUSD = taxaEurUsd ? (ultimoCapitalRF * taxaEurUsd) : ultimoCapitalRF;
-        const totalUSD = cash + ultimoValorAplicado + rendaFixaEmUSD;
+        const totalUSD = ultimoValorAplicado + rendaFixaEmUSD;
 
         el.textContent = '$' + fmtNum(totalUSD);
 
@@ -82,6 +74,12 @@
             ? '≈ R$' + fmtNum(totalUSD * taxaUsdBrl)
             : '≈ R$?? (câmbio BRL indisponível agora)';
 
+        const elCom = document.getElementById('tjComReserva');
+        if (elCom) {
+            if (cash > 0) { elCom.style.display = ''; elCom.textContent = 'Com a reserva: ' + formatarMoeda(totalUSD + cash, 'USD'); }
+            else elCom.style.display = 'none';
+        }
+
         elTaxa.textContent = (taxaEurUsd && taxaUsdBrl)
             ? `Câmbio ao vivo: 1€ = $${fmtNum(taxaEurUsd, 4)} · $1 = R$${fmtNum(taxaUsdBrl, 4)}`
             : 'Não foi possível obter as taxas de câmbio agora — a tentar de novo no próximo minuto.';
@@ -89,21 +87,7 @@
 
 
 
-    // ===== CASH TASTYTRADE (SALDO MANUAL, SEM API PÚBLICA) =====
-    function carregarCashTastytrade() {
-        const v = localStorage.getItem('agenda_cash_tastytrade');
-        const el = document.getElementById('cashTastytrade');
-        if (el) el.value = (v !== null && v !== '') ? fmtCampoValor(parseNumeroFlexivel(v)) : '';
-    }
-    function salvarCashTastytrade() {
-        const el = document.getElementById('cashTastytrade');
-        if (!el) return;
-        localStorage.setItem('agenda_cash_tastytrade', el.value || '0');
-        calcularTotaisConsolidados();
-    }
-    function obterCashTastytrade() {
-        return parseNumeroFlexivel(localStorage.getItem('agenda_cash_tastytrade'));
-    }
+    // A Reserva para investir (antes "cash Tastytrade", um campo só) agora é uma lista de contas: ver reserva.js.
 
     // ===== TOTAIS CONSOLIDADOS (IBKR + TASTYTRADE) =====
     async function calcularTotaisConsolidados() {

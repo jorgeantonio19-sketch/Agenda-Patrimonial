@@ -19,6 +19,7 @@
     }
     function fecharModalRegisto() {
         document.getElementById('modalRegisto').classList.remove('active');
+        if (typeof restaurarFormularioMovimento === 'function') restaurarFormularioMovimento();
     }
 
     // ===== MODAL DE GLOSSÁRIO (aba Menu) =====
@@ -77,6 +78,7 @@
 
     // Iniciar totais consolidados (IBKR + Tastytrade) — atualiza a cada 1 minuto
     carregarCashTastytrade();
+    if (typeof aplicarLayout === 'function') aplicarLayout();
     iniciarTotaisLoop();
 
     // Renda Fixa

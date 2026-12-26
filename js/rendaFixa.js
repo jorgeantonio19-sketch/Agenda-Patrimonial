@@ -65,6 +65,7 @@
         return pos.capital * Math.pow(1 + taxaDiaria, dias);
     }
 
+    let rfEditandoId = null;
     function adicionarRendaFixa() {
         const corretora = document.getElementById('rfCorretora').value.trim();
         const capital = parseNumeroFlexivel(document.getElementById('rfCapital').value);
@@ -76,15 +77,38 @@
             return;
         }
 
-        rendaFixa.push({ id: Date.now(), corretora, capital, apy, dataInicio });
+        if (rfEditandoId !== null) {
+            const pos = rendaFixa.find(p => p.id === rfEditandoId);
+            if (pos) { pos.corretora = corretora; pos.capital = capital; pos.apy = apy; pos.dataInicio = dataInicio; }
+        } else {
+            rendaFixa.push({ id: Date.now(), corretora, capital, apy, dataInicio });
+        }
         persistirRendaFixa();
-
-        document.getElementById('rfCorretora').value = '';
-        document.getElementById('rfCapital').value = '';
-        document.getElementById('rfApy').value = '';
-        document.getElementById('rfDataInicio').value = '';
-
+        limparFormRendaFixa();
         renderizarRendaFixa();
+        if (typeof fecharModalRegisto === 'function') fecharModalRegisto();
+    }
+    function limparFormRendaFixa() {
+        rfEditandoId = null;
+        ['rfCorretora', 'rfCapital', 'rfApy', 'rfDataInicio'].forEach(id => { document.getElementById(id).value = ''; });
+        const b = document.getElementById('rfBtnSalvar'); if (b) b.textContent = '➕ Adicionar Renda Fixa';
+        const c = document.getElementById('rfBtnCancelar'); if (c) c.style.display = 'none';
+        const t = document.getElementById('rfTituloForm'); if (t) t.textContent = '💰 Renda Fixa';
+    }
+    function cancelarEdicaoRendaFixa() { limparFormRendaFixa(); }
+    // ✏️ no Histórico: abre o Novo movimento na Renda Fixa com os dados da posição
+    function editarRendaFixa(id) {
+        const pos = rendaFixa.find(p => p.id === id); if (!pos) return;
+        rfEditandoId = id;
+        if (typeof abrirModalRegisto === 'function') abrirModalRegisto();
+        if (typeof mostrarFormulario === 'function') mostrarFormulario('RF');
+        document.getElementById('rfCorretora').value = pos.corretora;
+        document.getElementById('rfCapital').value = fmtCampoValor(pos.capital);
+        document.getElementById('rfApy').value = fmtCampoValor(pos.apy);
+        document.getElementById('rfDataInicio').value = pos.dataInicio;
+        document.getElementById('rfBtnSalvar').textContent = '💾 Guardar alterações';
+        document.getElementById('rfBtnCancelar').style.display = '';
+        document.getElementById('rfTituloForm').textContent = '✏️ Editar Renda Fixa';
     }
 
     function removerRendaFixa(id) {
@@ -105,6 +129,8 @@
         const umMesAtras = new Date(hoje); umMesAtras.setMonth(umMesAtras.getMonth() - 1);
 
         lista.innerHTML = '';
+        const blocoHist = document.getElementById('histRendaFixa');
+        if (blocoHist) blocoHist.style.display = rendaFixa.length ? '' : 'none';
         if (rendaFixa.length === 0) {
             lista.innerHTML = '<div class="rf-empty">Nenhuma posição de Renda Fixa registada ainda.</div>';
         } else {
@@ -115,13 +141,13 @@
                 div.className = 'rf-item';
                 div.innerHTML = `
                     <div class="rf-item-top">
-                        <span class="rf-item-corretora">🏦 ${pos.corretora}</span>
+                        <span class="rf-item-corretora">🏦 ${escHtml(pos.corretora)}</span>
                         <span class="rf-item-apy">${fmtNum(pos.apy)}% APY</span>
                     </div>
                     <div class="rf-item-row"><span>Capital</span><span>${fmtEUR(pos.capital)}</span></div>
                     <div class="rf-item-row"><span>Início</span><span>${new Date(pos.dataInicio+'T00:00:00').toLocaleDateString('pt-PT')}</span></div>
                     <div class="rf-item-row"><span>Juros acumulados</span><span class="rf-item-juros">+${fmtEUR(juros)}</span></div>
-                    <div class="rf-item-row" style="margin-top:6px;"><span></span><button class="rf-del-btn" onclick="removerRendaFixa(${pos.id})">🗑️ Remover</button></div>
+                    <div class="rf-item-row" style="margin-top:6px;"><span></span><span><button type="button" class="rf-ed-btn" onclick="editarRendaFixa(${pos.id})">✏️ Editar</button> <button type="button" class="rf-del-btn" onclick="removerRendaFixa(${pos.id})">🗑️ Remover</button></span></div>
                 `;
                 lista.appendChild(div);
             });

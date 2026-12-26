@@ -50,6 +50,8 @@
             rendaFixa: rendaFixa,
             watchlist: watchlist,
             cashTastytrade: localStorage.getItem('agenda_cash_tastytrade') || '',
+            reservas: reservas,
+            layout: (typeof layoutLer === 'function') ? layoutLer() : null,
             ownerName: localStorage.getItem('agenda_owner_name') || ''
         };
 
@@ -104,7 +106,11 @@
                         watchlist = Array.isArray(d.watchlist) ? d.watchlist : [];
                         persistirWatchlist();
 
-                        if (d.cashTastytrade !== undefined) localStorage.setItem('agenda_cash_tastytrade', d.cashTastytrade);
+                        // Reserva: formato novo (lista de contas) ou o antigo (um valor só, vira a conta "Reserva" em USD)
+                        if (Array.isArray(d.reservas)) { reservas = d.reservas.filter(x => x && x.id); }
+                        else { const v = parseNumeroFlexivel(d.cashTastytrade); reservas = v > 0 ? [{ id: Date.now(), nome: 'Reserva', valor: v, moeda: 'USD' }] : []; }
+                        persistirReservas();
+                        if (d.layout && Array.isArray(d.layout.ordem)) { layoutSalvar(d.layout); aplicarLayout(); }
                         if (d.ownerName) localStorage.setItem('agenda_owner_name', d.ownerName);
 
                         idItemEditando = null;

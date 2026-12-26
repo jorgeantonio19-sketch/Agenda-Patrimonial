@@ -38,7 +38,31 @@
     function arredQtd(n) { return Math.round((Number(n) || 0) * 1e6) / 1e6; }
     function fmtQtd(n) { return String(arredQtd(n)); }
 
+    // Qual formulário aparece no Novo movimento: 'MOV' (ação/opção/FII/REIT/ETF), 'RF' (Renda Fixa) ou 'RESERVA'
+    function mostrarFormulario(qual) {
+        const mov = document.getElementById('secFormMovimento'), rf = document.getElementById('secFormRF'), rs = document.getElementById('secFormReserva');
+        if (mov) mov.style.display = qual === 'MOV' ? '' : 'none';
+        if (rf) rf.style.display = qual === 'RF' ? '' : 'none';
+        if (rs) rs.style.display = qual === 'RESERVA' ? '' : 'none';
+        document.getElementById('popupInstrumento').style.display = 'none';
+        if (qual === 'MOV') return;
+        const trigger = document.getElementById('idBtnInstrumentoTrigger');
+        trigger.classList.remove('btn-trigger-padrao', ...Object.values(TIPOS_INSTRUMENTO).map(t => t.trig));
+        trigger.classList.add('btn-trigger-padrao');
+        trigger.innerHTML = qual === 'RF' ? '💰 RENDA FIXA' : '💵 RESERVA';
+        if (qual === 'RESERVA' && typeof renderizarFormReserva === 'function') renderizarFormReserva();
+    }
+    // Ao fechar o Novo movimento volta ao formulário de movimento (e ao instrumento que estava)
+    function restaurarFormularioMovimento() {
+        const rf = document.getElementById('secFormRF'), rs = document.getElementById('secFormReserva');
+        if ((rf && rf.style.display !== 'none') || (rs && rs.style.display !== 'none')) {
+            if (typeof cancelarEdicaoRendaFixa === 'function') cancelarEdicaoRendaFixa();
+            selecionarInstrumento(document.getElementById('instrumento').value || 'ACAO');
+        }
+    }
+
     function selecionarInstrumento(tipo) {
+        mostrarFormulario('MOV');
         document.getElementById('instrumento').value = tipo;
         localStorage.setItem('agenda_instrumento_ativo', tipo);
         const trigger = document.getElementById('idBtnInstrumentoTrigger');
@@ -567,7 +591,7 @@
                     : `${simboloMoeda(op.moeda)}${fmtNum(op.preco)}`;
                 linhasHTML.push(`<tr>
                     <td style="padding-left:8px;color:var(--tx3);">${op.data.substring(0,5)}</td>
-                    <td class="text-amber"><b>${op.ticker}</b></td>
+                    <td class="text-amber tk-mv" onclick="abrirCopiarMover(${op.id})" title="Copiar ou mover para outra carteira"><b>${op.ticker}</b></td>
                     <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
                     <td>${dirTxt}</td>
                     <td>${refTxt}</td>
