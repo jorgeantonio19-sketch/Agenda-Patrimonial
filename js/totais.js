@@ -16,14 +16,14 @@
 
     function atualizarCategoriasCarteira() {
         const elA = document.getElementById('catAcoesValor');
-        if (!elA) return; // secção ainda não está no DOM
+        if (!elA) return; // seção ainda não está no DOM
 
         // Renda fixa convertida para USD (para somar com as ações antes de formatar na moeda escolhida).
         const capitalRFemUSD = taxasCambio.EURUSD ? (ultimoCapitalRF * taxasCambio.EURUSD) : ultimoCapitalRF;
 
         document.getElementById('catAcoesValor').textContent = formatarMoeda(ultimoValorAplicado, 'USD');
 
-        // Opções: só informativo (ganho acumulado). Não entra em nenhuma soma do património.
+        // Opções: só informativo (ganho acumulado). Não entra em nenhuma soma do patrimônio.
         const elOpcoes = document.getElementById('catOpcoesValor');
         elOpcoes.textContent = formatarGanhoUSD(ultimoGanhoOpcoes);
         elOpcoes.style.color = ultimoGanhoOpcoes >= 0 ? '' : 'var(--neg)';
@@ -49,7 +49,7 @@
     // se houver reserva, mostra-se uma linha à parte "Com a reserva".
     async function atualizarTudoJunto() {
         const el = document.getElementById('tjValorUSD');
-        if (!el) return; // secção ainda não está no DOM
+        if (!el) return; // seção ainda não está no DOM
 
         // Usa o cache partilhado (atualizado por atualizarTaxasCambio no arranque/loop)
         // em vez de pedir de novo à Yahoo — evita duplicar pedidos.
@@ -67,7 +67,7 @@
         const elTaxa = document.getElementById('tjTaxaInfo');
 
         elEur.textContent = taxaEurUsd
-            ? '≈ ' + fmtEUR(totalUSD / taxaEurUsd)
+            ? '≈ €' + fmtNum(totalUSD / taxaEurUsd)
             : '≈ €?? (câmbio EUR indisponível agora)';
 
         elBrl.textContent = taxaUsdBrl
@@ -82,7 +82,7 @@
 
         elTaxa.textContent = (taxaEurUsd && taxaUsdBrl)
             ? `Câmbio ao vivo: 1€ = $${fmtNum(taxaEurUsd, 4)} · $1 = R$${fmtNum(taxaUsdBrl, 4)}`
-            : 'Não foi possível obter as taxas de câmbio agora — a tentar de novo no próximo minuto.';
+            : 'Não foi possível obter as taxas de câmbio agora — tentando de novo no próximo minuto.';
     }
 
 
@@ -114,15 +114,15 @@
 
         elAplicado.innerText = formatarMoeda(valorAplicado, 'USD');
 
-        // Opções · Ganho Acumulado (líquido): prémios recebidos nas vendas de CALL/PUT
-        // menos o que foi pago nas recompras (Prémio de Fechamento). Só informativo —
+        // Opções · Ganho Acumulado (líquido): prêmios recebidos nas vendas de CALL/PUT
+        // menos o que foi pago nas recompras (Prêmio de Fechamento). Só informativo —
         // não soma nem subtrai do Valor Geral.
         const ganhoOpcoes = calcularGanhoAcumuladoOpcoes();
         elGanho.innerText = formatarGanhoUSD(ganhoOpcoes);
         elGanho.style.color = ganhoOpcoes >= 0 ? 'var(--gold2)' : 'var(--neg)';
 
         if (elAtualizado) {
-            const hora = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+            const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
             const aviso = falhaAcao ? ' · ⚠️ Algum preço usou o último valor conhecido' : '';
             elAtualizado.innerText = `Atualizado às ${hora}${aviso}`;
         }

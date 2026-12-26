@@ -29,7 +29,7 @@ const SKINS = {
         '--bg': '#06281a', '--bg2': '#073020', '--bg3': '#0b3a26', '--g1': '#14704a', '--g2': '#0d4d33', '--g3': '#093a28',
         '--tx': '#f2fff7', '--tx2': '#b6d6c4', '--tx3': '#98bca8', '--ln': '#17553a', '--acc': '#15803d', '--gold': '#facc15', '--gold2': '#fde047', '--info': '#86efac', '--cy': '#86efac', '--cy2': '#bbf7d0',
         '--ln-rgb': '23,85,58', '--cd-rgb': '13,58,37', '--bg2-rgb': '7,48,32', '--fr-rgb': '6,40,26', '--cy-rgb': '134,239,172', '--ln2-rgb': '40,110,76' } },
-    preto: { nome: 'Preto', desc: 'Preto puro (ótimo em ecrã OLED)', prev: ['#000000', '#141414', '#374151', '#f59e0b'], vars: {
+    preto: { nome: 'Preto', desc: 'Preto puro (ótimo em tela OLED)', prev: ['#000000', '#141414', '#374151', '#f59e0b'], vars: {
         '--bg': '#000000', '--bg2': '#000000', '--bg3': '#0a0a0a', '--g1': '#1a1a1a', '--g2': '#101010', '--g3': '#080808',
         '--tx': '#ffffff', '--tx2': '#b3b3b3', '--tx3': '#8c8c8c', '--ln': '#262626', '--acc': '#374151', '--info': '#7dd3fc', '--cy': '#e5e5e5', '--cy2': '#ffffff',
         '--ln-rgb': '38,38,38', '--cd-rgb': '20,20,20', '--bg2-rgb': '0,0,0', '--fr-rgb': '0,0,0', '--cy-rgb': '229,229,229', '--ln2-rgb': '64,64,64' } },
@@ -137,7 +137,7 @@ function escolherSkin(id) {
     if (typeof desenharPizza === 'function') { try { desenharPizza(); } catch (e) {} }
 }
 
-// ===== Paletas guardadas pela pessoa + estilos escondidos (apagados) =====
+// ===== Paletas salvas pela pessoa + estilos escondidos (apagados) =====
 const PALETAS_CHAVE = 'agendaPaletas', OCULTAS_CHAVE = 'agendaSkinsOcultas', MAX_PALETAS = 12;
 function _lerJson(k, pad) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? pad : v; } catch (e) { return pad; } }
 function _gravarJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -147,7 +147,7 @@ const _esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;
 function _prevCfg(cfg) { const v = gerarCustom(cfg); return [v['--bg'], v['--bg3'], v['--acc'], v['--gold']]; }
 function salvarPaleta() {
     const lista = paletasSalvas();
-    if (lista.length >= MAX_PALETAS) { alert('Máximo de ' + MAX_PALETAS + ' paletas guardadas. Apague uma para guardar outra.'); return; }
+    if (lista.length >= MAX_PALETAS) { alert('Máximo de ' + MAX_PALETAS + ' paletas salvas. Apague uma para salvar outra.'); return; }
     const nome = (prompt('Nome da sua paleta:', 'Minha paleta ' + (lista.length + 1)) || '').trim().slice(0, 24);
     if (!nome) return;
     lista.push({ id: 'p' + Date.now().toString(36), nome, cfg: JSON.parse(JSON.stringify(customCfg)) });
@@ -185,16 +185,16 @@ function renderizarEstilos() {
     const sws = a => `<span class="skin-sw">${a.map((c, i) => `<i class="${i === 0 ? 'sw-main' : ''}" style="background:${c}"></i>`).join('')}</span>`;
     const cfgAtual = JSON.stringify(customCfg);
     const minhas = paletasSalvas().map(pl => { const ativa = sel && JSON.stringify(pl.cfg) === cfgAtual;
-        return `<div class="skin-op${ativa ? ' sel' : ''}"><div class="skin-main" onclick="usarPaleta('${pl.id}')"><b>⭐ ${_esc(pl.nome)}${ativa ? ' ✓' : ''}</b><small>A sua paleta guardada</small>${sws(_prevCfg(pl.cfg))}</div>${x(`apagarPaleta('${pl.id}')`, 'Apagar paleta')}</div>`; }).join('');
+        return `<div class="skin-op${ativa ? ' sel' : ''}"><div class="skin-main" onclick="usarPaleta('${pl.id}')"><b>⭐ ${_esc(pl.nome)}${ativa ? ' ✓' : ''}</b><small>Sua paleta salva</small>${sws(_prevCfg(pl.cfg))}</div>${x(`apagarPaleta('${pl.id}')`, 'Apagar paleta')}</div>`; }).join('');
     const base = Object.keys(SKINS).filter(id => id !== 'custom' && ocultas.indexOf(id) < 0).map(id => {
         const sk = SKINS[id];
         return `<div class="skin-op${id === skinAtual ? ' sel' : ''}"><div class="skin-main" onclick="escolherSkin('${id}')"><b>${sk.nome}${id === skinAtual ? ' ✓' : ''}</b><small>${sk.desc}</small>${sws(sk.prev)}</div>${id === 'classico' ? '' : x(`ocultarSkin('${id}')`, 'Apagar estilo')}</div>`;
     }).join('');
-    c.innerHTML = cart + '<button type="button" class="cu-salvar" onclick="salvarPaleta()">💾 Guardar a minha paleta atual</button>'
+    c.innerHTML = cart + '<button type="button" class="cu-salvar" onclick="salvarPaleta()">💾 Salvar a minha paleta atual</button>'
         + (minhas ? '<div class="skin-sec">Minhas paletas</div>' + minhas : '')
         + '<div class="skin-sec">Estilos do app</div>' + base
         + (ocultas.length ? `<button type="button" class="cu-salvar cu-rest" onclick="restaurarSkins()">↺ Restaurar estilos apagados (${ocultas.length})</button>` : '')
-        + '<p style="font-size:11px;color:var(--tx3);margin-top:6px;">Tudo fica guardado neste aparelho. O Clássico não pode ser apagado. Só as cores mudam; o desenho das telas é o mesmo.</p>';
+        + '<p style="font-size:11px;color:var(--tx3);margin-top:6px;">Tudo fica salvo neste aparelho. O Clássico não pode ser apagado. Só as cores mudam; o desenho das telas é o mesmo.</p>';
 }
 function customSalvar() { try { localStorage.setItem(CUSTOM_CHAVE, JSON.stringify(customCfg)); localStorage.setItem(SKIN_CHAVE, 'custom'); } catch (e) {} }
 function customAplicar(redesenhar) {

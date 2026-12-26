@@ -47,9 +47,9 @@
         window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
         // NOVO: quando o sw.js instala uma versão nova (CACHE_NAME mudou) e assume
-        // o controlo da página, ele avisa por postMessage — aqui recarregamos
-        // sozinhos em vez de obrigar a fechar e reabrir a app 2 vezes para ver
-        // os ficheiros JS atualizados.
+        // o controle da página, ele avisa por postMessage — aqui recarregamos
+        // sozinhos em vez de obrigar a fechar e reabrir o app 2 vezes para ver
+        // os arquivos JS atualizados.
         navigator.serviceWorker.addEventListener('message', (event) => {
             if (event.data && event.data.type === 'SW_ATUALIZADO') {
                 window.location.reload();
@@ -103,7 +103,7 @@
     let saiuEm = 0;
     function irParaInicio() {
         const reg = document.getElementById('modalRegisto');
-        if (reg && reg.classList.contains('active')) return;          // está a meio de um registo: não atrapalha
+        if (reg && reg.classList.contains('active')) return;          // está a meio de um registro: não atrapalha
         const ficha = document.getElementById('modalAtivo');
         if (ficha && ficha.classList.contains('active') && typeof fecharDetalheAtivo === 'function') fecharDetalheAtivo();
         document.querySelectorAll('.tela-sub.active').forEach(t => fecharTela(t.id));

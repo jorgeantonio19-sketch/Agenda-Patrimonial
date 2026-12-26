@@ -15,7 +15,7 @@
 
     // ---------- cálculo puro (testável) ----------
     // Aporte do mês   = compras − vendas de ações + capital novo da Renda Fixa (no mês do início)
-    // Rendimentos     = dividendos + ganho das opções vendidas (prémio − recompra, no mês da venda)
+    // Rendimentos     = dividendos + ganho das opções vendidas (prêmio − recompra, no mês da venda)
     //                   + juros da Renda Fixa do mês (juro composto diário pelo APY, via valorRendaFixaNaData)
     function calcularRelatorioPatrimonio(hoje) {
         hoje = hoje || new Date();
@@ -44,7 +44,7 @@
             const [a, m] = pos.dataInicio.split('-').map(Number);
             const ini = a * 12 + (m - 1);
             if (!a || !m || ini > mesAtual) return;
-            mes(ini).aportes += converterParaUSD(pos.capital, 'EUR');
+            mes(ini).aportes += converterParaUSD(rfCapEUR(pos), 'EUR');
             for (let idx = ini; idx <= mesAtual; idx++) {
                 const ano = Math.floor(idx / 12), mm = idx % 12;
                 const inicioMes = new Date(ano, mm, 1);

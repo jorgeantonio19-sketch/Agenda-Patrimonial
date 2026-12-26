@@ -1,9 +1,9 @@
 // carteiras.js — várias carteiras. CARREGAR PRIMEIRO (no <head>, antes de estado.js).
-// Cada carteira tem o seu Histórico (operações e dividendos), Renda Fixa, Reserva e moeda de exibição.
+// Cada carteira tem seu Histórico (operações e dividendos), Renda Fixa, Reserva e moeda de exibição.
 // Watchlist, estilos, nome do proprietário e bolsa são únicos para todas.
 // A carteira "Principal" usa exatamente as chaves de sempre (nada é migrado). As outras usam as mesmas
 // chaves com o sufixo "__<id>". O mapeamento é feito aqui, em getItem/setItem/removeItem, para que
-// os restantes ficheiros continuem a ler e gravar como sempre.
+// os restantes arquivos continuem a ler e gravar como sempre.
 
 const CART_REG = 'agenda_carteiras', CART_ATIVA = 'agenda_carteira_ativa';
 const CART_CHAVES = ['agenda_operacional_data', 'agenda_backup_seguranca', 'agenda_moeda_exibicao', 'agenda_renda_fixa', 'agenda_cash_tastytrade',
@@ -53,7 +53,7 @@ function criarCarteira(nome) {
     if (_nomeExiste(nome)) return { erro: 'Já existe uma carteira com esse nome.' };
     const id = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
     carteiras.push({ id, nome }); _regSalvar();
-    // a carteira nova começa com a mesma cor (skin) da que está aberta; depois cada uma segue o seu caminho
+    // a carteira nova começa com a mesma cor (skin) da que está aberta; depois cada uma segue seu caminho
     ['agendaSkin', 'agendaSkinCustom'].forEach(k => { const v = _lerDe(carteiraAtivaId, k); if (v !== null && v !== undefined) { try { _ls.set.call(localStorage, _chaveDe(id, k), v); } catch (e) {} } });
     return { id };
 }
@@ -77,14 +77,14 @@ function apagarCarteira(id) {
     if (id === 'principal') { alert('A carteira Principal não pode ser apagada (só renomeada).'); return; }
     const c = carteiras.find(x => x.id === id); if (!c) return;
     const n = _contarOps(id);
-    if (!confirm('Apagar a carteira "' + c.nome + '" e TODOS os seus dados (' + n + ' operações, Renda Fixa e Reserva)?\n\nIsto não pode ser desfeito. Dica: exporte um backup antes.')) return;
+    if (!confirm('Apagar a carteira "' + c.nome + '" e TODOS seus dados (' + n + ' operações, Renda Fixa e Reserva)?\n\nIsto não pode ser desfeito. Dica: exporte um backup antes.')) return;
     CART_CHAVES.forEach(k => { try { _ls.rem.call(localStorage, _chaveDe(id, k)); } catch (e) {} });
     carteiras = carteiras.filter(x => x.id !== id); _regSalvar();
     if (id === carteiraAtivaId) { try { _ls.set.call(localStorage, CART_ATIVA, 'principal'); } catch (e) {} location.reload(); return; }
     renderizarCarteiras();
 }
 
-// ===== Backup de todas as carteiras num só ficheiro =====
+// ===== Backup de todas as carteiras num só arquivo =====
 function exportarTodasCarteiras() {
     const lista = carteiras.map(c => {
         const j = (k, pad) => { try { const v = _lerDe(c.id, k); return v ? JSON.parse(v) : pad; } catch (e) { return pad; } };
@@ -103,7 +103,7 @@ function importarTodasCarteiras(ev) {
     r.onload = () => {
         try {
             const d = JSON.parse(r.result);
-            if (!d || d.tipo !== 'todas-as-carteiras' || !Array.isArray(d.carteiras)) { alert('Este ficheiro não é um backup de "todas as carteiras".'); return; }
+            if (!d || d.tipo !== 'todas-as-carteiras' || !Array.isArray(d.carteiras)) { alert('Este arquivo não é um backup de "todas as carteiras".'); return; }
             let n = 0;
             d.carteiras.forEach(c => {
                 let nome = _nomeLimpo(c.nome) || 'Importada';
@@ -122,7 +122,7 @@ function importarTodasCarteiras(ev) {
             });
             _regSalvar(); renderizarCarteiras();
             alert(n + ' carteira(s) importada(s) como novas. As que já existiam não foram alteradas.');
-        } catch (e) { alert('Ficheiro inválido.'); }
+        } catch (e) { alert('Arquivo inválido.'); }
         ev.target.value = '';
     };
     r.readAsText(f);
@@ -143,7 +143,7 @@ function renderizarCarteiras() {
     }).join('')
         + '<button type="button" class="cart-nova" onclick="novaCarteira()">📁 Nova carteira</button>'
         + '<div class="cart-bk"><button type="button" onclick="exportarTodasCarteiras()">💾 Exportar todas</button><button type="button" onclick="document.getElementById(\'cartImp\').click()">📥 Importar todas</button><input type="file" id="cartImp" accept=".json,application/json" style="display:none" onchange="importarTodasCarteiras(event)"></div>'
-        + '<p class="cart-nota">Cada carteira tem o seu Histórico, Renda Fixa, Reserva e moeda. A Watchlist e os estilos são comuns. Ao trocar de carteira o app recarrega.</p>';
+        + '<p class="cart-nota">Cada carteira tem seu Histórico, Renda Fixa, Reserva e moeda. A Watchlist e os estilos são comuns. Ao trocar de carteira o app recarrega.</p>';
 }
 function abrirCarteiras() { fecharMaisPop(); renderizarCarteiras(); document.getElementById('modalCarteiras').classList.add('active'); }
 function fecharCarteiras() { const m = document.getElementById('modalCarteiras'); if (m) m.classList.remove('active'); }

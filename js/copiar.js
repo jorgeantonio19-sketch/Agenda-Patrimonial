@@ -33,7 +33,7 @@ function renderizarCopiar() {
     c.innerHTML = h;
 }
 function _igual(a, b) { return a.ticker === b.ticker && a.data === b.data && a.direcao === b.direcao && a.instrumento === b.instrumento && a.preco === b.preco && a.qtdOriginal === b.qtdOriginal && a.valorEfeito === b.valorEfeito && a.dividendo === b.dividendo; }
-// Copia (ou move) a operação; devolve {ok, msg}. Não depende de ecrã: facilita testar.
+// Copia (ou move) a operação; devolve {ok, msg}. Não depende de tela: facilita testar.
 function copiarOperacaoPara(id, destinoId, mover) {
     const op = _opPorId(id), dest = carteiras.find(c => c.id === destinoId);
     if (!op || !dest || destinoId === carteiraAtivaId) return { ok: false, msg: 'Escolha uma carteira diferente.' };

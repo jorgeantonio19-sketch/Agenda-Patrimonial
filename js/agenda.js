@@ -1,6 +1,6 @@
 // agenda.js — núcleo: instrumento, formulário, gravar, editar, filtrar, P&L, processar
 
-    // ===== MOEDA DA OPERAÇÃO (formulário de Registo) =====
+    // ===== MOEDA DA OPERAÇÃO (formulário de Registro) =====
     let formMoedaSelecionada = 'USD';
     function formSetMoeda(m) {
         formMoedaSelecionada = m;
@@ -15,7 +15,7 @@
         const popup = document.getElementById('popupInstrumento');
         popup.style.display = (popup.style.display === 'flex') ? 'none' : 'flex';
     }
-    // Tipos do Registo. FII e REIT são guardados como instrumento 'ACAO' + campo `classe`
+    // Tipos do Registro. FII e REIT são salvos como instrumento 'ACAO' + campo `classe`
     // (assim posições, totais e pizza continuam a tratá-los como renda variável).
     const TIPOS_INSTRUMENTO = {
         ACAO:  { txt: '📊 AÇÃO',  trig: 'btn-trigger-acao',  pop: 'popBtnAcao',  ativo: 'active-acao' },
@@ -105,7 +105,7 @@
         if (inst !== 'OPCAO') document.getElementById('containerPrecoMedioData').style.display = div ? 'none' : 'flex';
     }
 
-    // ===== PRÉMIO =====
+    // ===== PRÊMIO =====
     function calcularPremioUnitarioDinamico() {
         if (document.getElementById('instrumento').value !== 'OPCAO') return;
         const qtd = lerNumero(document.getElementById('qtdAcoes').value);
@@ -180,8 +180,8 @@
         else {
             lq.innerText = "Qtd. Ações (Lote)";
             lp.innerText="Preço Ref. Strike ($)";
-            if (dir === 'VENDA') { lf.innerText="Prémio Recebido ($)"; lv.innerText="Prémio Rec. / Ação ($)"; ifin.style.color="var(--pos)"; }
-            else { lf.innerText="Prémio Pago ($)"; lv.innerText="Prémio Pago / Ação ($)"; ifin.style.color="var(--neg)"; }
+            if (dir === 'VENDA') { lf.innerText="Prêmio Recebido ($)"; lv.innerText="Prêmio Rec. / Ação ($)"; ifin.style.color="var(--pos)"; }
+            else { lf.innerText="Prêmio Pago ($)"; lv.innerText="Prêmio Pago / Ação ($)"; ifin.style.color="var(--neg)"; }
         }
     }
 
@@ -283,7 +283,7 @@
     }
 
     function excluirItem(idUnico) {
-        if (confirm('Tem a certeza que deseja eliminar esta operação?')) {
+        if (confirm('Tem certeza que deseja excluir esta operação?')) {
             agenda = agenda.filter(i => i.id !== idUnico);
             persistirDadosAgenda(agenda);
             if (idItemEditando === idUnico) {
@@ -363,7 +363,7 @@
         if (aba && aba.classList.contains('active') && !document.hidden) atualizarPrecoAtivoFiltrado();
     }, 60000);
 
-    // ===== P&L REALIZADO (SÓ QUANDO PRÉMIO DE FECHAMENTO FOI PREENCHIDO) =====
+    // ===== P&L REALIZADO (SÓ QUANDO PRÊMIO DE FECHAMENTO FOI PREENCHIDO) =====
     function gerarCelulaPnL(op) {
         if (op.instrumento !== 'OPCAO' || op.premioFechamento === null || op.premioFechamento === undefined || isNaN(op.premioFechamento)) {
             return '<td style="color:#475569;">—</td>';
@@ -448,10 +448,10 @@
     // Substitui a antiga lista manual POSICOES_CONSOLIDADAS.opcoesVendidas (estado.js).
     // (Hoje nenhum cartão/gráfico usa esta lista — as opções passaram a ser só informativas.
     // Fica disponível para futuras telas, ex: lista de posições abertas.)
-    // Considera "aberta" uma venda de opção que: ainda não tem prémio de fechamento
-    // registado (não foi recomprada/rolada) E ainda não passou da data de exercício.
+    // Considera "aberta" uma venda de opção que: ainda não tem prêmio de fechamento
+    // registrado (não foi recomprada/rolada) E ainda não passou da data de exercício.
     // Roda de novo sempre que chamada — nunca fica desatualizada quando um item é
-    // adicionado, editado (ex: preencher o prémio de fechamento) ou apagado.
+    // adicionado, editado (ex: preencher o prêmio de fechamento) ou apagado.
     function calcularOpcoesVendidas() {
         const hoje = new Date(); hoje.setHours(0,0,0,0);
         return agenda
@@ -473,13 +473,13 @@
     }
 
     // ===== GANHO ACUMULADO (LÍQUIDO) DAS OPÇÕES — TODO o histórico de vendas de CALL/PUT =====
-    // Soma TODA venda de opção já registada (aberta, fechada ou expirada):
-    //     prémio recebido  −  prémio pago na recompra (campo "Prémio no Fechamento", se houver)
+    // Soma TODA venda de opção já registrada (aberta, fechada ou expirada):
+    //     prêmio recebido  −  prêmio pago na recompra (campo "Prêmio no Fechamento", se houver)
     // É a mesma conta da coluna P&L do Histórico (ver gerarCelulaPnL), só que somada de tudo.
-    // Opções ainda abertas ou expiradas sem recompra contam o prémio inteiro; rolagens descontam
+    // Opções ainda abertas ou expiradas sem recompra contam o prêmio inteiro; rolagens descontam
     // o que custou fechar a anterior. O resultado pode ser negativo (rolagem feita com prejuízo).
-    // Só informativo: não entra em nenhuma soma do património.
-    // Cada operação é convertida pra USD conforme a sua própria moeda (op.moeda), pra não
+    // Só informativo: não entra em nenhuma soma do patrimônio.
+    // Cada operação é convertida pra USD conforme sua própria moeda (op.moeda), pra não
     // misturar BRL/EUR com USD.
     function calcularGanhoAcumuladoOpcoes() {
         return agenda
@@ -494,7 +494,7 @@
 
     // ===== SUA POSIÇÃO NUM ATIVO (usada na ficha do ativo) =====
     // Aceita o ticker do app ("BBAS3") ou o símbolo da Yahoo ("BBAS3.SA"). Tudo na moeda do próprio ativo.
-    // Mesmas contas do Histórico: capital = soma dos valorEfeito (já desconta prémios de opções) e PM = capital ÷ cotas.
+    // Mesmas contas do Histórico: capital = soma dos valorEfeito (já desconta prêmios de opções) e PM = capital ÷ cotas.
     function tickerDaAgenda(simbolo) {
         const s = String(simbolo || '').toUpperCase(), base = s.replace(/\.SA$/, '');
         const achado = agenda.find(i => { const t = String(i.ticker).toUpperCase(); return t === s || t.replace(/\.SA$/, '') === base; });
@@ -586,15 +586,20 @@
                 let dirTxt = ehDiv ? '<span class="text-green">💰</span>' : (op.direcao === 'VENDA' ? '<span class="text-green">VD</span>' : '<span class="text-blue">CP</span>');
                 let pmExib = op.instrumento === 'ACAO' && op.precoMedioData ? op.precoMedioData : pmEvo;
                 const valorFluxo = ehDiv ? op.dividendo : Math.abs(op.valorEfeito);
-                const refTxt = ehDiv
-                    ? (acoesPorAtivo[t] > 0 ? `${simboloMoeda(op.moeda)}${fmtNum(op.dividendo / acoesPorAtivo[t], 3)}<span style="font-size:8px;color:var(--tx3);">/cota</span>` : '—')
-                    : `${simboloMoeda(op.moeda)}${fmtNum(op.preco)}`;
+                const sm = simboloMoeda(op.moeda);
+                // STRIKE: só para opções. PREÇO: ação = preço da operação; opção = prêmio por ação; dividendo = valor por cota.
+                const refTxt = (op.instrumento === 'OPCAO' && !ehDiv) ? `${sm}${fmtNum(op.preco)}` : '—';
+                let precoTxt = '—';
+                if (ehDiv) precoTxt = acoesPorAtivo[t] > 0 ? `${sm}${fmtNum(op.dividendo / acoesPorAtivo[t], 3)}<span style="font-size:8px;color:var(--tx3);">/cota</span>` : '—';
+                else if (op.instrumento === 'OPCAO') precoTxt = op.qtdOriginal > 0 ? `${sm}${fmtNum(Math.abs(op.valorEfeito) / op.qtdOriginal)}` : '—';
+                else precoTxt = `${sm}${fmtNum(op.preco)}`;
                 linhasHTML.push(`<tr>
                     <td style="padding-left:8px;color:var(--tx3);">${op.data.substring(0,5)}</td>
                     <td class="text-amber tk-mv" onclick="abrirCopiarMover(${op.id})" title="Copiar ou mover para outra carteira"><b>${op.ticker}</b></td>
                     <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
                     <td>${dirTxt}</td>
                     <td>${refTxt}</td>
+                    <td>${precoTxt}</td>
                     <td>${ehDiv ? '—' : fmtQtd(op.qtdOriginal)}</td>
                     <td class="${corValor}">${sinal}${formatarNativo(valorFluxo, op.moeda)}</td>
                     <td style="color:${acoesPorAtivo[t]>0?'var(--gold2)':'var(--tx3)'};font-weight:600;">${fmtQtd(acoesPorAtivo[t])}</td>

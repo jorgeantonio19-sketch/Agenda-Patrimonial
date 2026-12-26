@@ -13,7 +13,7 @@
         return isFinite(v) ? v : 0;
     }
 
-    // Formata na moeda de exibição escolhida no Menu (sem converter: os números são os que o utilizador digitou)
+    // Formata na moeda de exibição escolhida no Menu (sem converter: os números são os que o usuário digitou)
     function jurosFmt(v) {
         const m = (typeof moedaExibicao !== 'undefined') ? moedaExibicao : 'USD';
                 const sim = m === 'EUR' ? '€' : (m === 'BRL' ? 'R$' : '$');

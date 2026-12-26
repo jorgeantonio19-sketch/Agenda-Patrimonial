@@ -5,7 +5,7 @@
     let watchlistLoop = null;
     // Último resultado conhecido de cada ticker (objeto de preço, ou null = "sem dados").
     // Serve para redesenhar a lista na hora (ao reordenar, apagar ou a cada refresh) sem voltar
-    // ao "A carregar..." enquanto a cotação nova não chega.
+    // ao "Carregando..." enquanto a cotação nova não chega.
     let wlCache = {};
 
     function persistirWatchlist() {
@@ -73,7 +73,7 @@
         let precoHtml, variacaoHtml = '', selo = '';
 
         if (dados === undefined) {
-            precoHtml = '<span style="font-size:11px;color:var(--tx3);">A carregar...</span>';
+            precoHtml = '<span style="font-size:11px;color:var(--tx3);">Carregando...</span>';
         } else if (dados === null) {
             precoHtml = '<span style="font-size:11px;color:var(--tx3);">Sem dados</span>';
         } else {
@@ -102,7 +102,7 @@
     }
 
     // Desenha a lista inteira a partir da ordem atual + último preço conhecido (cache).
-    // Tickers ainda sem cache aparecem como "A carregar...". Não faz nenhum pedido de rede.
+    // Tickers ainda sem cache aparecem como "Carregando...". Não faz nenhum pedido de rede.
     function desenharWatchlist() {
         const container = document.getElementById('watchlistContainer');
         if (!container) return;
@@ -120,12 +120,12 @@
         const container = document.getElementById('watchlistContainer');
         if (!container) return;
 
-        // Mostra a lista já com o último preço conhecido (ou "a carregar"), depois vai atualizando linha a linha
+        // Mostra a lista já com o último preço conhecido (ou "carregando"), depois vai atualizando linha a linha
         desenharWatchlist();
         if (watchlist.length === 0) return;
 
         // Todos os pedidos disparados ao mesmo tempo (antes era um ticker de cada vez em fila,
-        // por isso a fila inteira ficava presa em "A carregar..." se um deles fosse lento).
+        // por isso a fila inteira ficava presa em "Carregando..." se um deles fosse lento).
         // Cada linha atualiza-se sozinha assim que o SEU preço chega, sem esperar pelas outras.
         // A função só termina quando TODAS chegaram (o "puxar para atualizar" espera por isso).
         await Promise.all(watchlist.map(async (ticker) => {
@@ -182,7 +182,7 @@
         wlDrag.raf = requestAnimationFrame(wlAutoRolar);
     }
 
-    // Move a linha "levantada" com o dedo e desliza as outras para abrir o buraco no sítio certo.
+    // Move a linha "levantada" com o dedo e desliza as outras para abrir o buraco no site certo.
     function wlAtualizarArrasto() {
         const d = wlDrag;
         if (!d) return;

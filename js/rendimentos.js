@@ -38,11 +38,11 @@
         document.getElementById('rendTotalLbl').textContent = prev ? 'Estimativa 12 meses' : 'Total recebido';
         document.getElementById('rendRodape').textContent = prev
             ? 'Estimativa feita com o que você já recebeu: para cada mês, repete o valor por cota que o ativo pagou nesse mesmo mês nos últimos 12 meses, multiplicado pelas cotas que você tem hoje. Dividendos podem aumentar, diminuir ou deixar de ser pagos.'
-            : 'Soma os lançamentos 💰 Dividendo do Registo, convertidos para a moeda de exibição. A média conta todos os meses desde o primeiro dividendo, inclusive os sem pagamento.';
+            : 'Soma os lançamentos 💰 Dividendo do Registro, convertidos para a moeda de exibição. A média conta todos os meses desde o primeiro dividendo, inclusive os sem pagamento.';
 
         if (!divs.length) {
             elTotal.textContent = '—'; elMedia.textContent = '—';
-            lista.innerHTML = '<div class="vazio-msg">Ainda não há dividendos registados.<br>Use o botão <b>+</b> → Instrumento → <b>💰 Dividendo</b> para lançar o primeiro.</div>';
+            lista.innerHTML = '<div class="vazio-msg">Ainda não há dividendos registrados.<br>Use o botão <b>+</b> → Instrumento → <b>💰 Dividendo</b> para lançar o primeiro.</div>';
             return;
         }
 
@@ -107,7 +107,7 @@
     }
 
     // ===== PREVISÃO DOS PRÓXIMOS 12 MESES =====
-    // Para cada pagamento passado calcula o valor POR COTA (recebido ÷ cotas que o utilizador tinha na data).
+    // Para cada pagamento passado calcula o valor POR COTA (recebido ÷ cotas que o usuário tinha na data).
     // Cada mês dos próximos 12 repete o que o ativo pagou nesse mesmo mês nos últimos 12 meses × cotas de hoje.
     // Devolve { meses: [{ano, mes, itens: [{ticker, usd}], total}], curtos: [{ticker, meses}], totalUSD }
     function calcularPrevisaoDividendos(hoje) {
@@ -116,7 +116,7 @@
         const chaveData = (op) => op.data.split('/').reverse().join('-');
         const ordenada = [...agenda].sort((a, b) => { const x = chaveData(a), y = chaveData(b); return x !== y ? (x < y ? -1 : 1) : a.id - b.id; });
 
-        // cotas do utilizador no momento de cada dividendo
+        // cotas do usuário no momento de cada dividendo
         const qtdCorrente = {}, pagamentos = [];
         ordenada.forEach(op => {
             if (op.instrumento === 'ACAO' && op.direcao !== 'DIVIDENDO') qtdCorrente[op.ticker] = arredQtd((qtdCorrente[op.ticker] || 0) + (op.qtdEfeito || 0));
@@ -183,7 +183,7 @@
     }
 
     // ===== AVISO "PRÓXIMOS DIVIDENDOS" (só aparece nesta tela) =====
-    // Para cada ativo que ainda tem: olha o intervalo entre os pagamentos já registados (mensal, trimestral, semestral ou anual)
+    // Para cada ativo que ainda tem: olha o intervalo entre os pagamentos já registrados (mensal, trimestral, semestral ou anual)
     // e projeta o próximo pagamento (mesmo dia do mês, no ciclo seguinte). Valor estimado = último valor por cota × cotas de hoje.
     // Cor: até 9 dias = verde · 10 a 20 dias = amarelo · mais de 20 dias = vermelho.
     const _addMeses = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth() + n, 1, 12), ult = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), ult)); return x; };
@@ -209,12 +209,12 @@
         Object.keys(porAtivo).forEach(t => {
             if (!(qtdHoje[t] > 0)) return;
             const idxs = Object.keys(porAtivo[t].meses).map(Number).sort((a, b) => a - b), ms = idxs.map(i => porAtivo[t].meses[i]);
-            if (ms.length < 2) { semBase.push({ ticker: t, motivo: 'só 1 pagamento registado' }); return; }
+            if (ms.length < 2) { semBase.push({ ticker: t, motivo: 'só 1 pagamento registrado' }); return; }
             const difs = idxs.slice(1).map((v, i) => v - idxs[i]).sort((a, b) => a - b), mediana = difs[Math.floor(difs.length / 2)];
             if ([1, 3, 6, 12].indexOf(mediana) < 0) { semBase.push({ ticker: t, motivo: 'pagamentos irregulares' }); return; }
             const ult = ms[ms.length - 1];
             let prox = _addMeses(ult.data, mediana);
-            while ((prox - h0) / 86400000 < -10) prox = _addMeses(prox, mediana);   // ciclo já antigo: assume que não foi registado e avança
+            while ((prox - h0) / 86400000 < -10) prox = _addMeses(prox, mediana);   // ciclo já antigo: assume que não foi registrado e avança
             const dias = Math.round((prox - h0) / 86400000);
             proximos.push({ ticker: t, data: prox, dias, usd: converterParaUSD(ult.porCota * qtdHoje[t], ult.moeda), cada: mediana });
         });
@@ -255,7 +255,7 @@
             if (k === 'MES') { total = document.getElementById('rendTotal').textContent; media = document.getElementById('rendMedia').textContent; lblTotal = document.getElementById('rendTotalLbl').textContent; }
         });
         rendAba = antes; renderizarRendimentos();
-        if (!partes.MES || !partes.MES.trim()) { alert('Sem dividendos registados para imprimir.'); return; }
+        if (!partes.MES || !partes.MES.trim()) { alert('Sem dividendos registrados para imprimir.'); return; }
         let el = document.getElementById('printRend');
         if (!el) { el = document.createElement('div'); el.id = 'printRend'; document.body.appendChild(el); }
         const hoje = new Date().toLocaleDateString('pt-BR');

@@ -10,7 +10,7 @@ function lerNumero(str, vazioNaN) {
     if (s === '' || !/\d/.test(s)) return vazioNaN ? NaN : 0;
     const temV = s.includes(','), temP = s.includes('.');
     if (temV && temP) {
-        // o símbolo mais perto do fim é o decimal; o outro é separador de milhares
+        // o símbolo mais perto do fim é o decimal; o outro é aba de milhares
         s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
     } else if (temV || temP) {
         const sep = temV ? ',' : '.', p = s.split(sep);

@@ -1,5 +1,5 @@
 // layout.js — "Editar minha carteira": mostrar/ocultar e reordenar (segurar e arrastar) os balões da tela Carteira.
-// O layout é guardado por carteira (chave agenda_layout, mapeada em carteiras.js), junto com a cor da skin.
+// O layout é salvo por carteira (chave agenda_layout, mapeada em carteiras.js), junto com a cor da skin.
 
 const BALOES = [
     { id: 'distribuicao', nome: 'Distribuição da carteira', ic: '📈' },
@@ -12,7 +12,12 @@ const BALOES = [
 ];
 const LAYOUT_CHAVE = 'agenda_layout';
 
-function layoutPadrao() { return { ordem: BALOES.map(b => b.id), ocultos: [], tarja: true }; }
+const PIZZA_CLASSES = [
+    { id: 'ACAO', nome: 'Ações', ic: '📊' }, { id: 'ETF', nome: 'ETFs', ic: '🧺' }, { id: 'FII', nome: 'FIIs', ic: '🏢' },
+    { id: 'REIT', nome: 'REITs', ic: '🏘️' }, { id: 'RF', nome: 'Renda Fixa', ic: '💰' }, { id: 'CAIXA', nome: 'Reserva (caixa)', ic: '💵' }
+];
+function layoutPadrao() { return { ordem: BALOES.map(b => b.id), ocultos: [], tarja: true, pizzaOcultas: [] }; }
+function pizzaClasseOculta(id) { try { return layoutLer().pizzaOcultas.indexOf(id) >= 0; } catch (e) { return false; } }
 function layoutLer() {
     const base = layoutPadrao();
     try {
@@ -21,7 +26,7 @@ function layoutLer() {
             const ids = BALOES.map(b => b.id);
             const ordem = l.ordem.filter((id, i) => ids.indexOf(id) >= 0 && l.ordem.indexOf(id) === i);
             ids.forEach(id => { if (ordem.indexOf(id) < 0) ordem.push(id); });   // balão novo numa versão futura entra no fim
-            return { ordem, ocultos: (Array.isArray(l.ocultos) ? l.ocultos : []).filter(id => ids.indexOf(id) >= 0), tarja: l.tarja !== false };
+            return { ordem, ocultos: (Array.isArray(l.ocultos) ? l.ocultos : []).filter(id => ids.indexOf(id) >= 0), tarja: l.tarja !== false, pizzaOcultas: (Array.isArray(l.pizzaOcultas) ? l.pizzaOcultas : []).filter(id => PIZZA_CLASSES.some(c => c.id === id)) };
         }
     } catch (e) {}
     return base;
@@ -64,7 +69,7 @@ function layoutAlternar(id) {
 }
 function layoutAlternarTarja() { const l = layoutLer(); l.tarja = !l.tarja; layoutSalvar(l); renderizarLayout(); aplicarLayout(); }
 function layoutRestaurar() { if (!confirm('Voltar à ordem e aos balões padrão desta carteira?')) return; layoutSalvar(layoutPadrao()); renderizarLayout(); aplicarLayout(); }
-function layoutMover(id, indice) {   // usado pelo arrasto (e testável sem tocar no ecrã)
+function layoutMover(id, indice) {   // usado pelo arrasto (e testável sem tocar no tela)
     const l = layoutLer(), de = l.ordem.indexOf(id);
     if (de < 0 || indice < 0 || indice >= l.ordem.length || de === indice) return;
     l.ordem.splice(de, 1); l.ordem.splice(indice, 0, id);
@@ -140,3 +145,20 @@ function layoutPrepararArrasto() {
     c.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 document.addEventListener('DOMContentLoaded', aplicarLayout);
+
+
+// ----- Pizza: escolher quais classes de ativo aparecem (por carteira) -----
+function abrirPizzaClasses() { renderizarPizzaClasses(); document.getElementById('modalPizzaClasses').classList.add('active'); }
+function fecharPizzaClasses() { document.getElementById('modalPizzaClasses').classList.remove('active'); }
+function renderizarPizzaClasses() {
+    const c = document.getElementById('pizzaClassesCorpo'); if (!c) return;
+    const oc = layoutLer().pizzaOcultas;
+    c.innerHTML = '<p class="cart-nota" style="margin-top:0">Escolha o que aparece no gráfico. Vale só para esta carteira (' + _escC(carteiraAtiva().nome) + ').</p>'
+        + PIZZA_CLASSES.map(k => { const on = oc.indexOf(k.id) < 0; return `<div class="lay-topo"><span class="lay-nome">${k.ic} ${k.nome}</span><button type="button" class="lay-sw${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${k.nome}" onclick="pizzaClasseAlternar('${k.id}')"><i></i></button></div>`; }).join('');
+}
+function pizzaClasseAlternar(id) {
+    const l = layoutLer(), i = l.pizzaOcultas.indexOf(id);
+    if (i >= 0) l.pizzaOcultas.splice(i, 1); else l.pizzaOcultas.push(id);
+    layoutSalvar(l); renderizarPizzaClasses();
+    if (typeof desenharPizza === 'function') desenharPizza();
+}

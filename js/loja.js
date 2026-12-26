@@ -3,7 +3,7 @@
 // LOJA_ITENS abaixo é só um plano B (usado se o servidor não responder). COMO ADICIONAR aqui: copie um bloco dentro de LOJA_ITENS, preencha e salve. Exemplo (apague os // para usar):
 //   { tipo: 'livro', titulo: 'O Investidor Inteligente', autor: 'Benjamin Graham', descricao: 'Clássico sobre investir com margem de segurança.', link: 'https://SEU-LINK-DE-AFILIADO', imagem: '' },
 //   { tipo: 'curso', titulo: 'Nome do curso', autor: 'Quem ensina', descricao: 'Uma linha sobre o curso.', link: 'https://SEU-LINK-DE-AFILIADO', imagem: '' },
-// tipo: 'livro' ou 'curso' | imagem: URL da capa (opcional; sem ela aparece o emoji) | link: o seu link de afiliado.
+// tipo: 'livro' ou 'curso' | imagem: URL da capa (opcional; sem ela aparece o emoji) | link: seu link de afiliado.
 
     const LOJA_ITENS = [
     ];
@@ -51,7 +51,7 @@
         const r = await lojaChamar({ itens }, lojaChave);
         if (r.status === 200 && r.d.itens) { lojaRemota = r.d.itens; try { localStorage.setItem(LOJA_CACHE, JSON.stringify(r.d.itens)); } catch (e) {} renderizarLoja(); return true; }
         if (r.status === 401) { lojaChave = ''; try { sessionStorage.removeItem('agenda_loja_key'); } catch (e) {} alert('Sessão de editor expirou. Segure o título de novo.'); }
-        else alert('Não consegui guardar. Confira o link (tem de começar por https://).');
+        else alert('Não consegui salvar. Confira o link (tem de começar por https://).');
         renderizarLoja(); return false;
     }
     async function lojaAdicionar() {

@@ -3,7 +3,7 @@
     // ===== EXPORTAR PARA CSV/EXCEL =====
     function exportarCSV() {
         if (agenda.length === 0) { alert('Não existem dados para exportar.'); return; }
-        const cabecalho = ['Data','Ativo','Instrumento','Tipo Opção','Direção','Preço/Strike','Qtd','Valor ($)','Prémio Fechamento ($)','Data Exercício'];
+        const cabecalho = ['Data','Ativo','Instrumento','Tipo Opção','Direção','Preço/Strike','Qtd','Valor ($)','Prêmio Fechamento ($)','Data Exercício'];
         const linhasOrdenadas = [...agenda].sort((a, b) => {
             const da = a.data.split('/').reverse().join('-');
             const db = b.data.split('/').reverse().join('-');
@@ -41,7 +41,7 @@
             return;
         }
 
-        // Backup completo: junta tudo o que a app guarda separadamente
+        // Backup completo: junta tudo o que o app guarda separadamente
         // (antes só saía o "agenda", faltando Renda Fixa/Watchlist/Cash/Nome).
         const backupCompleto = {
             versao: 2,
@@ -85,8 +85,8 @@
                 const d = JSON.parse(e.target.result);
 
                 if (Array.isArray(d)) {
-                    // Formato antigo: só o registo de operações (sem Renda Fixa/Watchlist/Reserva)
-                    if (confirm('Backup antigo detetado (só o Registo — sem Renda Fixa/Watchlist/Reserva). O histórico atual será substituído. Continuar?')) {
+                    // Formato antigo: só o registro de operações (sem Renda Fixa/Watchlist/Reserva)
+                    if (confirm('Backup antigo detectado (só o Registro — sem Renda Fixa/Watchlist/Reserva). O histórico atual será substituído. Continuar?')) {
                         agenda = d; agenda.forEach(i => { if(!i.id) i.id = Date.now()+Math.floor(Math.random()*1000); });
                         persistirDadosAgenda(agenda); idItemEditando = null;
                         document.getElementById('zonaExportacao').style.display='none';
@@ -94,8 +94,8 @@
                         alert('Backup restaurado com sucesso!');
                     }
                 } else if (d && typeof d === 'object' && Array.isArray(d.agenda)) {
-                    // Formato completo (v2): Registo + Renda Fixa + Watchlist + Cash + Nome
-                    if (confirm('Ao importar, TODOS os dados atuais (Registo, Renda Fixa, Watchlist, Reserva, Nome) serão substituídos pelo backup. Continuar?')) {
+                    // Formato completo (v2): Registro + Renda Fixa + Watchlist + Cash + Nome
+                    if (confirm('Ao importar, TODOS os dados atuais (Registro, Renda Fixa, Watchlist, Reserva, Nome) serão substituídos pelo backup. Continuar?')) {
                         agenda = d.agenda;
                         agenda.forEach(i => { if(!i.id) i.id = Date.now()+Math.floor(Math.random()*1000); });
                         persistirDadosAgenda(agenda);
@@ -123,16 +123,16 @@
                         alert('Backup completo restaurado com sucesso!');
                     }
                 } else {
-                    alert('Ficheiro inválido.');
+                    alert('Arquivo inválido.');
                 }
-            } catch(e) { alert('Erro ao ler o ficheiro.'); }
+            } catch(e) { alert('Erro ao ler o arquivo.'); }
         };
         r.readAsText(f);
     }
     function imprimirSeguro() { if (agenda.length===0) { alert('Sem dados para imprimir.'); return; } fecharTela('telaDados'); mudarAba('historico'); setTimeout(()=>window.print(),300); }
     function limparTudo() {
         const nome = localStorage.getItem('agenda_owner_name') || "Proprietário";
-        if (confirm('Tem a certeza que deseja apagar todo o histórico?')) {
+        if (confirm('Tem certeza que deseja apagar todo o histórico?')) {
             if (confirm(nome + ', confirma a eliminação definitiva?')) {
                 agenda = []; idItemEditando = null;
                 localStorage.removeItem('agenda_operacional_data');
@@ -154,5 +154,5 @@
         }
     }
 
-    // nome da carteira aberta, seguro para nome de ficheiro (a Principal não leva prefixo, como sempre)
+    // nome da carteira aberta, seguro para nome de arquivo (a Principal não leva prefixo, como sempre)
     function _slugCarteira() { try { if (carteiraAtivaId === 'principal') return ''; return carteiraAtiva().nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') + '_'; } catch (e) { return ''; } }

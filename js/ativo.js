@@ -1,4 +1,4 @@
-// ativo.js — ecrã de detalhe de um ativo (toque numa linha da Watchlist)
+// ativo.js — tela de detalhe de um ativo (toque numa linha da Watchlist)
 // Mostra: cotação, gráfico (1D 5D 1M 6M 1A 5A), intervalo 52 semanas, indicadores,
 // dividendos, perfil da empresa e notícias. Dados vêm de /api/ativo (Yahoo Finance).
 
@@ -97,7 +97,7 @@
         const corpo = document.getElementById('ativoCorpo');
         const btn = document.getElementById('ativoRefresh');
         if (btn) btn.classList.add('girando');
-        if (!ativoDados) corpo.innerHTML = '<div class="ativo-vazio">A carregar informação…</div>';
+        if (!ativoDados) corpo.innerHTML = '<div class="ativo-vazio">Carregando informação…</div>';
 
         let dados = null, erro = null;
         try {
@@ -131,7 +131,7 @@
                 <div class="ativo-var" style="color:${sobe ? 'var(--pos)' : 'var(--neg)'};">${sobe ? '+' : ''}${fmtNum(basico.variacaoAbs)} (${sobe ? '+' : ''}${fmtNum(basico.variacao)}%)</div></div>` : ''}
             <div class="ativo-erro">
                 <div>Não consegui carregar os detalhes agora.</div>
-                <div class="ativo-mini">${ativoEsc(erro && erro.message || 'sem ligação')}</div>
+                <div class="ativo-mini">${ativoEsc(erro && erro.message || 'sem conexão')}</div>
                 <button class="ativo-btn" onclick="recarregarDetalheAtivo()">Tentar de novo</button>
             </div>`;
     }
@@ -205,7 +205,7 @@
                 ['Receita', ativoCompacto(i.receita, m)],
                 ['Margem líquida', i.margemLiquida !== null ? ativoPct(i.margemLiquida * 100, 1) : '—'],
                 ['ROE', i.roe !== null ? ativoPct(i.roe * 100, 1) : '—'],
-                ['Dívida / Património', i.dividaPatrimonio !== null ? ativoNum(i.dividaPatrimonio, 1) + '%' : '—'],
+                ['Dívida / Patrimônio', i.dividaPatrimonio !== null ? ativoNum(i.dividaPatrimonio, 1) + '%' : '—'],
                 ['Caixa', ativoCompacto(i.caixa, m)],
                 ['Ações em circulação', ativoCompacto(i.acoesEmCirculacao)],
                 ['Próximos resultados', i.proximosResultados ? ativoData(i.proximosResultados) : '—'],
@@ -254,7 +254,7 @@
                           : `<div class="ativo-nt">${corpoN}</div>`;
             }).join('');
         } else if (d.diagnostico && d.diagnostico.noticias) {
-            html += `<div class="ativo-secao">Notícias recentes</div><div class="ativo-vazio">Sem notícias de momento.</div>`;
+            html += `<div class="ativo-secao">Notícias recentes</div><div class="ativo-vazio">Sem notícias no momento.</div>`;
         }
 
         // diagnóstico (rodapé discreto)
@@ -295,8 +295,8 @@
         const nota = (r.qtd > 0 && !precoAtual)
             ? 'Não encontrei cotação para “' + ativoEsc(r.ticker) + '” na Yahoo, por isso não calculei o valor atual nem o resultado. Ativos fora dos EUA e da B3 precisam do sufixo da bolsa no ticker (ex.: VHYL.L = Londres, .DE = Frankfurt, .MI = Milão). Edite o ticker no Histórico.'
             : (r.qtd > 0 && precoAtual && moedaYahoo !== mo)
-            ? 'A moeda da cotação (' + ativoEsc(moedaYahoo) + ') é diferente da moeda dos seus registos (' + ativoEsc(mo) + '), por isso não calculei o resultado.'
-            : 'Resultado = valor atual − capital alocado (o capital já desconta os prémios de opções). Cálculo feito com os seus registos.';
+            ? 'A moeda da cotação (' + ativoEsc(moedaYahoo) + ') é diferente da moeda dos seus registros (' + ativoEsc(mo) + '), por isso não calculei o resultado.'
+            : 'Resultado = valor atual − capital alocado (o capital já desconta os prêmios de opções). Cálculo feito com seus registros.';
         return `<div class="ativo-secao">Sua posição</div><div class="ativo-grade">${linhas}</div><div class="ativo-mini" style="margin-top:6px;">${nota}</div>`;
     }
 

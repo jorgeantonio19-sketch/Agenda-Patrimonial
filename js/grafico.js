@@ -30,23 +30,27 @@
         const btnAtivo = document.getElementById(MAPA_BTN_PIZZA[modoPizza]);
         if (btnAtivo) btnAtivo.classList.add('active');
 
-        const capitalRFeur = rendaFixa.reduce((s,p) => s + p.capital, 0);
+        const capitalRFeur = rendaFixa.reduce((s,p) => s + rfCapEUR(p), 0);
         // A Renda Fixa está em EUR; as ações em USD. Converte (quando a taxa já chegou) para as fatias
         // serem comparáveis — mesma conta de atualizarCategoriasCarteira() em totais.js.
         const capitalRF = taxasCambio.EURUSD ? capitalRFeur * taxasCambio.EURUSD : capitalRFeur;
         let dados = [];
+        const oc = (id) => (typeof pizzaClasseOculta === 'function') && pizzaClasseOculta(id);
+        const clsT = classePorTicker();
+        const tickerOculto = (tk) => oc(clsT[tk] || 'ACAO');
 
         if (modoPizza === 'quantidade') {
             // Fatia por ticker, só com as ações detidas. As opções não entram: são apenas
-            // informativas (ganho acumulado) e não fazem parte do património.
+            // informativas (ganho acumulado) e não fazem parte do patrimônio.
             const porTicker = {};
             calcularAcoesDetidas().forEach(pos => {
                 if (pos.qtd > 0) porTicker[pos.ticker] = (porTicker[pos.ticker] || 0) + pos.qtd;
             });
             Object.keys(porTicker).forEach(ticker => {
+                if (tickerOculto(ticker)) return;
                 if (porTicker[ticker] > 0) dados.push({ nome: ticker, valor: porTicker[ticker] });
             });
-            if (capitalRFeur > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRFeur });
+            if (capitalRFeur > 0 && !oc('RF')) dados.push({ nome: 'Renda Fixa', valor: capitalRFeur });
 
         } else if (modoPizza === 'dinheiro') {
             // Fatia por ticker: valor de mercado das ações (preço em cache × quantidade).
@@ -60,9 +64,10 @@
                 }
             });
             Object.keys(porTicker).forEach(ticker => {
+                if (tickerOculto(ticker)) return;
                 if (porTicker[ticker] > 0) dados.push({ nome: ticker, valor: porTicker[ticker] });
             });
-            if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
+            if (capitalRF > 0 && !oc('RF')) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
 
         } else if (modoPizza === 'classe') {
             // Diversificação: valor de mercado somado por classe (Ações, FIIs, REITs, ETFs)
@@ -78,19 +83,19 @@
                     if (valor > 0) porClasse[cl] = (porClasse[cl] || 0) + valor;
                 }
             });
-            ['ACAO', 'FII', 'REIT', 'ETF'].forEach(cl => { if (porClasse[cl] > 0) dados.push({ nome: NOMES[cl], valor: porClasse[cl] }); });
-            if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
+            ['ACAO', 'FII', 'REIT', 'ETF'].forEach(cl => { if (porClasse[cl] > 0 && !oc(cl)) dados.push({ nome: NOMES[cl], valor: porClasse[cl] }); });
+            if (capitalRF > 0 && !oc('RF')) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
             const caixa = (typeof obterCashTastytrade === 'function') ? obterCashTastytrade() : 0;
-            if (caixa > 0) dados.push({ nome: 'Caixa', valor: caixa });
+            if (caixa > 0 && !oc('CAIXA')) dados.push({ nome: 'Caixa', valor: caixa });
 
         } else if (modoPizza === 'tipo') {
             // Só 2 fatias: Renda Variável (Ações) vs Renda Fixa
             const rendaVariavel = ultimoValorAplicado || 0;
-            if (rendaVariavel > 0) dados.push({ nome: 'Renda Variável', valor: rendaVariavel });
-            if (capitalRF > 0) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
+            if (rendaVariavel > 0 && !['ACAO','ETF','FII','REIT'].every(oc)) dados.push({ nome: 'Renda Variável', valor: rendaVariavel });
+            if (capitalRF > 0 && !oc('RF')) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
         }
 
-        // Canvas nítido em ecrãs retina: tamanho CSS fixo, resolução x devicePixelRatio
+        // Canvas nítido em telas retina: tamanho CSS fixo, resolução x devicePixelRatio
         const TAM = 180, dpr = window.devicePixelRatio || 1;
         if (canvas.width !== TAM * dpr) { canvas.width = TAM * dpr; canvas.height = TAM * dpr; canvas.style.width = TAM + 'px'; canvas.style.height = TAM + 'px'; }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -104,7 +109,7 @@
             ctx.strokeStyle = corCss('--ln'); ctx.lineWidth = R - r; ctx.beginPath(); ctx.arc(cx, cy, (R + r) / 2, 0, Math.PI * 2); ctx.stroke();
             ctx.fillStyle = '#475569'; ctx.font = '600 12px ' + FONTE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText('Sem dados', cx, cy - (modoPizza === 'dinheiro' ? 6 : 0));
-            if (modoPizza === 'dinheiro') { ctx.font = '10px ' + FONTE; ctx.fillText('a aguardar preços…', cx, cy + 10); }
+            if (modoPizza === 'dinheiro') { ctx.font = '10px ' + FONTE; ctx.fillText('aguardando preços…', cx, cy + 10); }
             return;
         }
 
@@ -130,7 +135,7 @@
         });
         pizzaGeom = { cx, cy, R, r, TAM, arcos, nomes: dados.map(d => d.nome) };
 
-        // Centro: percentagem, nome e (quando faz sentido) o valor da fatia selecionada
+        // Centro: porcentagem, nome e (quando faz sentido) o valor da fatia selecionada
         const sd = dados[selIdx];
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = corCss('--tx'); ctx.font = '800 22px ' + FONTE;

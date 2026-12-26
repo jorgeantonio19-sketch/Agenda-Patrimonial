@@ -16,7 +16,7 @@
             atualizarBotoesMoeda();
             processarAgenda();
             renderizarRendaFixa();
-            // 2) Cotações das ações e da Watchlist, em paralelo (tickers repetidos partilham o mesmo pedido).
+            // 2) Cotações das ações e da Watchlist, em paralelo (tickers repetidos compartilham o mesmo pedido).
             await Promise.all([calcularTotaisConsolidados(), renderizarWatchlist()]);
         } catch (e) {
             console.warn('[atualizarTudo] falhou parcialmente:', e);
@@ -28,7 +28,7 @@
     }
 
     // Se o sw.js mudou (CACHE_NAME novo), o navegador instala a versão nova, o SW assume o
-    // controlo e avisa a página, que recarrega sozinha (ver app.js: mensagem SW_ATUALIZADO).
+    // controle e avisa a página, que recarrega sozinha (ver app.js: mensagem SW_ATUALIZADO).
     function verificarNovaVersaoApp() {
         if (!('serviceWorker' in navigator)) return;
         navigator.serviceWorker.getRegistration()
@@ -130,7 +130,7 @@
             if (resto > 0) await new Promise(r => setTimeout(r, resto));
             ind.classList.remove('carregando'); ind.classList.add('ok');
             seta.textContent = '✓';
-            texto.textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+            texto.textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
             await new Promise(r => setTimeout(r, 600));
             posicionar(0, true);
             setTimeout(reiniciarVisual, 280);

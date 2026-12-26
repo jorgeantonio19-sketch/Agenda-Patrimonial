@@ -95,7 +95,7 @@ function textoTarja(id, agora) {
         const pm = proximaMudanca(id, agora);
         if (pm) {
             const ms = pm.quando - agora;
-            const dia = (d) => d.toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '') + ' ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+            const dia = (d) => d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
             // quando é o pré-mercado que vem a seguir, o que interessa é a abertura do pregão (hora local do aparelho)
             let alvo = pm.quando;
             if (est !== 'REGULAR' && pm.para !== 'REGULAR') { for (let t = pm.quando.getTime(); t < agora.getTime() + 8 * 86400000; t += 60000) { if (estadoPorHorario(id, new Date(t)) === 'REGULAR') { alvo = new Date(t); break; } } }

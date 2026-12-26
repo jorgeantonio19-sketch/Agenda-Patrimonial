@@ -114,7 +114,7 @@
             const [a, m] = pos.dataInicio.split('-').map(Number);
             if (!a || !m) return;
             const ini = idxMes(a, m - 1);
-            if (ini <= mesAtual) somar(fluxo, ini, converterParaUSD(pos.capital, 'EUR'));
+            if (ini <= mesAtual) somar(fluxo, ini, converterParaUSD(rfCapEUR(pos), 'EUR'));
         });
 
         const chaves = Object.keys(fluxo).map(Number).concat(Object.keys(caixaMes).map(Number));
@@ -188,10 +188,10 @@
             corpo.innerHTML = '<div class="vazio-msg">Ainda não há dados para comparar.<br>Registe compras (botão <b>+</b>) ou uma posição de Renda Fixa.</div>';
             return;
         }
-        corpo.innerHTML = '<div class="vazio-msg">⏳ A carregar o histórico de preços…</div>';
+        corpo.innerHTML = '<div class="vazio-msg">⏳ Carregando o histórico de preços…</div>';
         const simbolos = simbolosRentabilidade();
         const [spx, ibov, ...lista] = await Promise.all([buscarHistoricoMensal('^GSPC'), buscarHistoricoMensal('^BVSP'), ...simbolos.map(buscarHistoricoMensal)]);
-        if (meu !== rentPedido || relAba !== 'MERC') return;   // o utilizador mudou de aba entretanto
+        if (meu !== rentPedido || relAba !== 'MERC') return;   // o usuário mudou de aba entretanto
         const ativos = {}; const falhou = [];
         simbolos.forEach((s, i) => { if (lista[i]) ativos[s] = lista[i]; else falhou.push(s); });
         corpo.innerHTML = htmlRentabilidade(calcularRentabilidade(new Date(), { ativos, spx, ibov }), { spx: !!spx, ibov: !!ibov, falhou });
