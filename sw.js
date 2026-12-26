@@ -1,9 +1,10 @@
-const CACHE_NAME = 'agenda-patrimonial-v35-5';
+const CACHE_NAME = 'agenda-patrimonial-v35-6';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.png',
+  './capa-dinheiro-sem-fronteiras.jpg',
   './style.css',
   './js/estado.js',
   './js/persistencia.js',
