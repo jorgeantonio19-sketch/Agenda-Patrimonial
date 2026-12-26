@@ -651,3 +651,9 @@ que eu identifico o módulo certo a mexer.
 - **Copiar/Mover**: toque no ativo de uma linha do Histórico e escolha a carteira de destino.
 - Backups (JSON e "todas as carteiras") levam `reservas`, `layout` e cor.
 - Cache do service worker: `agenda-patrimonial-v35-2`.
+
+## v35 — 3ª entrega
+- Renda Fixa: o balão da Carteira abre a tela **Renda Fixa** (lista, editar, remover, nova posição). Cada posição tem moeda (EUR/USD/BRL); valores aparecem na moeda da carteira e a moeda original, pequena, só quando é diferente.
+- Histórico: nova coluna **Preço** (ação = preço, opção = prêmio por ação, dividendo = por cota); **Strike** só para opções.
+- Pizza: botão "Escolher o que aparece" (Ações, ETFs, FIIs, REITs, Renda Fixa, Reserva), salvo por carteira.
+- Textos revisados para português do Brasil. Cache do service worker: `agenda-patrimonial-v35-3`.

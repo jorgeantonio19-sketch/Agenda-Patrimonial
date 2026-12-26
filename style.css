@@ -665,3 +665,13 @@ header { padding-bottom: 14px; }
 .copiar-dest { width:100%; margin-bottom:8px; }
 .copiar-dest.sel { border-color:var(--cy); box-shadow:0 0 0 1px var(--cy) inset; }
 .cart-bk button:disabled { opacity:0.4; }
+
+/* Renda Fixa: balão clicável, moeda original pequena, tela própria */
+.cat-card-toque { cursor: pointer; }
+.cat-seta { float: right; opacity: 0.6; font-size: 16px; }
+.rf-orig { font-size: 10px; color: var(--tx3); font-weight: 600; margin-left: 4px; }
+.rf-cap-lin { display: flex; gap: 6px; }
+.rf-cap-lin input { flex: 1; min-width: 0; }
+.rf-cap-lin select { width: 92px; }
+
+.pizza-classes-btn { display:block; margin:8px auto 0; padding:6px 12px; border-radius:999px; border:1px dashed var(--ln); background:transparent; color:var(--tx3); font-size:11px; font-weight:700; cursor:pointer; }

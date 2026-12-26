@@ -23,7 +23,7 @@
         <button type="button" class="btn-add-fab" onclick="abrirMaisPop()" aria-label="Novo movimento ou nova carteira">+</button>
         <div class="mais-pop" id="maisPop"><button type="button" onclick="maisNovoMovimento()">📝 Novo movimento</button><button type="button" onclick="novaCarteira()">📁 Nova carteira</button></div>
         <h1>📈 AGENDA PATRIMONIAL</h1>
-        <p class="subtitle">Controlo de PM, Rolagens e Posições da Carteira</p>
+        <p class="subtitle">Controle de PM, Rolagens e Posições da Carteira</p>
         <div class="hdr-id">
             <div class="owner-zone">
                 <span class="owner-name" id="nomeProprietario" onclick="alterarNomeDono()">CLIQUE PARA DIGITAR SEU NOME</span>
@@ -45,6 +45,12 @@
     <div class="modal-registo-content">
         <div class="modal-registo-header"><span>📋 Copiar ou mover</span><button type="button" class="modal-close" onclick="fecharCopiar()">✕</button></div>
         <div class="modal-registo-body" id="copiarCorpo"></div>
+    </div></div>
+
+    <div class="modal-overlay" id="modalPizzaClasses" onclick="if(event.target===this) fecharPizzaClasses()">
+    <div class="modal-registo-content">
+        <div class="modal-registo-header"><span>⚙️ Classes no gráfico</span><button type="button" class="modal-close" onclick="fecharPizzaClasses()">✕</button></div>
+        <div class="modal-registo-body" id="pizzaClassesCorpo"></div>
     </div></div>
 
     <!-- MODAL: REGISTO — aberto pelo botão + do cabeçalho, fecha ao tocar fora ou no X -->
@@ -136,7 +142,7 @@
                         <input type="text" inputmode="decimal" class="num-fmt" id="valorFinanceiro" placeholder="0,00" style="font-weight: 700; color: var(--pos);" oninput="calcularPremioUnitarioDinamico()">
                     </div>
                     <div class="form-row" id="containerVagaOpcao">
-                        <label id="labelVagaDinamica" style="color: #eab308;">Prémio por Ação ($)</label>
+                        <label id="labelVagaDinamica" style="color: #eab308;">Prêmio por Ação ($)</label>
                         <div class="info-box-premio" id="boxPremioUnitario">$0,00 /ação</div>
                     </div>
                     <div class="form-row span-full" id="containerDataExercicio" style="display: none;">
@@ -145,7 +151,7 @@
                         <div id="infoDiasExercicio" style="font-size: 11px; color: var(--tx2); margin-top: 5px; font-weight: 600;"></div>
                     </div>
                     <div class="form-row span-full" id="containerPremioFechamento" style="display: none;">
-                        <label style="color: var(--cy2);">🔒 Prémio Pago/Recebido no Fechamento (opcional)</label>
+                        <label style="color: var(--cy2);">🔒 Prêmio Pago/Recebido no Fechamento (opcional)</label>
                         <input type="text" inputmode="decimal" class="num-fmt" id="premioFechamento" placeholder="Preencher só se já fechou/recomprou esta opção">
                     </div>
                     <div class="form-row" id="containerPrecoMedioData" style="display: none;">
@@ -167,8 +173,8 @@
                 </div>
                 <div class="rf-form-grid" style="margin-top:8px;">
                     <div>
-                        <label>💶 Capital Investido (€)</label>
-                        <input type="text" inputmode="decimal" class="num-fmt" id="rfCapital" placeholder="0,00">
+                        <label>💶 Capital investido</label>
+                        <div class="rf-cap-lin"><input type="text" inputmode="decimal" class="num-fmt" id="rfCapital" placeholder="0,00"><select id="rfMoeda"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="BRL">R$ BRL</option></select></div>
                     </div>
                     <div>
                         <label>📈 Taxa Anual — APY (%)</label>
@@ -181,7 +187,7 @@
                 </div>
                 <button type="button" onclick="adicionarRendaFixa()" id="rfBtnSalvar" class="btn-submit" style="margin-top:10px; background: linear-gradient(to right, #0369a1, #0891b2);">➕ Adicionar Renda Fixa</button>
                 <button type="button" onclick="cancelarEdicaoRendaFixa()" id="rfBtnCancelar" class="btn-submit" style="display:none; margin-top:8px; background:var(--bg3);">Cancelar edição</button>
-                <p class="cart-nota">As posições registadas aparecem no <b>Histórico</b>, onde pode editar ou remover.</p>
+                <p class="cart-nota">As posições registradas ficam no balão <b>Renda Fixa</b> da Carteira (toque nele para editar ou remover).</p>
             </div>
 
             <!-- FORMULÁRIO: RESERVA PARA INVESTIR (lista de contas) -->
@@ -208,15 +214,15 @@
             <div class="glossario-secao">🐂 CALL (Opção de Compra)</div>
             <div class="glossario-card">
                 <div class="glossario-termo">Definição</div>
-                <div class="glossario-def">Contrato que dá ao comprador (Titular) o <b>direito</b> — mas não a obrigação — de comprar o ativo por um preço fixado (Strike) até o vencimento. Quem vende (Lançador) assume a <b>obrigação</b> de entregar o ativo se for exercido, recebendo o Prémio por isso.</div>
+                <div class="glossario-def">Contrato que dá ao comprador (Titular) o <b>direito</b> — mas não a obrigação — de comprar o ativo por um preço fixado (Strike) até o vencimento. Quem vende (Lançador) assume a <b>obrigação</b> de entregar o ativo se for exercido, recebendo o Prêmio por isso.</div>
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Compra de Call</div>
-                <div class="glossario-def">Usada quando se espera <b>alta</b> no preço do ativo. Risco limitado ao prémio pago; ganho potencialmente ilimitado.</div>
+                <div class="glossario-def">Usada quando se espera <b>alta</b> no preço do ativo. Risco limitado ao prêmio pago; ganho potencialmente ilimitado.</div>
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Venda de Call</div>
-                <div class="glossario-def">Recebe o prémio na hora. Se descoberta (sem possuir o ativo), o risco é ilimitado; o ganho máximo é o prémio recebido.</div>
+                <div class="glossario-def">Recebe o prêmio na hora. Se descoberta (sem possuir o ativo), o risco é ilimitado; o ganho máximo é o prêmio recebido.</div>
             </div>
 
             <div class="glossario-secao">🐻 PUT (Opção de Venda)</div>
@@ -226,11 +232,11 @@
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Compra de Put</div>
-                <div class="glossario-def">Usada quando se espera <b>queda</b> no preço, ou como proteção (hedge) de uma posição comprada no ativo. Risco limitado ao prémio pago.</div>
+                <div class="glossario-def">Usada quando se espera <b>queda</b> no preço, ou como proteção (hedge) de uma posição comprada no ativo. Risco limitado ao prêmio pago.</div>
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Venda de Put</div>
-                <div class="glossario-def">Recebe o prémio na hora, assumindo a obrigação de comprar o ativo pelo Strike se for exercido — comum pra quem não se importa de "ser exercido" e adquirir o ativo mais barato.</div>
+                <div class="glossario-def">Recebe o prêmio na hora, assumindo a obrigação de comprar o ativo pelo Strike se for exercido — comum pra quem não se importa de "ser exercido" e adquirir o ativo mais barato.</div>
             </div>
 
             <div class="glossario-secao">📘 Minidicionário</div>
@@ -239,16 +245,16 @@
                 <div class="glossario-def">O preço fixado no contrato pelo qual o ativo pode ser comprado (Call) ou vendido (Put).</div>
             </div>
             <div class="glossario-card">
-                <div class="glossario-termo">Prémio</div>
+                <div class="glossario-termo">Prêmio</div>
                 <div class="glossario-def">Valor pago pelo comprador ao vendedor para adquirir o direito da opção.</div>
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Lançador (Writer)</div>
-                <div class="glossario-def">Quem <b>vende</b> a opção. Recebe o prémio e assume a obrigação.</div>
+                <div class="glossario-def">Quem <b>vende</b> a opção. Recebe o prêmio e assume a obrigação.</div>
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Titular (Holder)</div>
-                <div class="glossario-def">Quem <b>compra</b> a opção. Paga o prémio e detém o direito.</div>
+                <div class="glossario-def">Quem <b>compra</b> a opção. Paga o prêmio e detém o direito.</div>
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Vencimento</div>
@@ -272,11 +278,11 @@
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Valor Temporal (Extrínseco)</div>
-                <div class="glossario-def">Parte do prémio ligada ao tempo restante até o vencimento e à chance de a opção se tornar lucrativa.</div>
+                <div class="glossario-def">Parte do prêmio ligada ao tempo restante até o vencimento e à chance de a opção se tornar lucrativa.</div>
             </div>
             <div class="glossario-card">
                 <div class="glossario-termo">Volatilidade Implícita</div>
-                <div class="glossario-def">Estimativa da oscilação futura do ativo embutida no preço da opção — quanto maior, mais caro tende a ser o prémio.</div>
+                <div class="glossario-def">Estimativa da oscilação futura do ativo embutida no preço da opção — quanto maior, mais caro tende a ser o prêmio.</div>
             </div>
 
         </div>
@@ -377,7 +383,7 @@
                         <input type="number" id="rolCustoFechar" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
                     </div>
                     <div style="flex:1;">
-                        <label style="font-size:10px; color:var(--tx3);">PRÉMIO DA NOVA VENDA ($)</label>
+                        <label style="font-size:10px; color:var(--tx3);">PRÊMIO DA NOVA VENDA ($)</label>
                         <input type="number" id="rolPremioNovo" placeholder="0.00" step="0.01" oninput="calcularRolagem()">
                     </div>
                 </div>
@@ -411,13 +417,13 @@
             </div>
             <div class="rend-tot"><div><small id="rendTotalLbl">Total recebido</small><b id="rendTotal">—</b></div><div><small>Média por mês</small><b id="rendMedia">—</b></div></div>
             <div id="rendLista"></div>
-            <div id="rendRodape" style="color:#475569; font-size:10px; margin-top:14px;">Soma os lançamentos 💰 Dividendo do Registo, convertidos para a moeda de exibição. A média conta todos os meses desde o primeiro dividendo, inclusive os sem pagamento.</div>
+            <div id="rendRodape" style="color:#475569; font-size:10px; margin-top:14px;">Soma os lançamentos 💰 Dividendo do Registro, convertidos para a moeda de exibição. A média conta todos os meses desde o primeiro dividendo, inclusive os sem pagamento.</div>
         </div>
     </div>
 
-    <!-- TELA: 📈 Relatório de Património -->
+    <!-- TELA: 📈 Relatório de Patrimônio -->
     <div class="tela-sub" id="telaRelatorio">
-        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRelatorio')" aria-label="Voltar">←</button><span>📈 Relatório de Património</span></div>
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRelatorio')" aria-label="Voltar">←</button><span>📈 Relatório de Patrimônio</span></div>
         <div class="tela-corpo">
             <div class="seg3">
                 <button type="button" id="relAba12" class="active" onclick="relatorioAba('12')">12 meses</button>
@@ -435,6 +441,15 @@
     </div>
 
     <!-- TELA: 🎨 Estilos (skins) -->
+    <!-- TELA: 💰 Renda Fixa (lista das posições, editar / remover) -->
+    <div class="tela-sub" id="telaRendaFixa">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaRendaFixa')" aria-label="Voltar">←</button><span>💰 Renda Fixa</span></div>
+        <div class="tela-corpo">
+            <div id="rfListaContainer"></div>
+            <button type="button" class="btn-submit" style="margin-top:6px; background: linear-gradient(to right, #0369a1, #0891b2);" onclick="novaRendaFixa()">➕ Nova posição</button>
+        </div>
+    </div>
+
     <!-- TELA: ✏️ Editar minha carteira (mostrar/ocultar e arrastar os balões) -->
     <div class="tela-sub" id="telaLayout">
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaLayout')" aria-label="Voltar">←</button><span>✏️ Editar minha carteira</span></div>
@@ -474,7 +489,7 @@
     <div class="tela-sub" id="telaDados">
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaDados')" aria-label="Voltar">←</button><span>💾 Dados e Backups</span></div>
         <div class="tela-corpo">
-            <div class="sup-bloco"><h3>Cópia de segurança</h3>Os seus dados ficam só neste aparelho. Exporte de vez em quando para não os perder.</div>
+            <div class="sup-bloco"><h3>Cópia de segurança</h3>Seus dados ficam só neste aparelho. Exporte de vez em quando para não os perder.</div>
             <div class="backup-container" style="border-top:none; margin-top:0; padding-top:0;">
                 <button onclick="exportarBackupMobile()" class="btn-backup">📥 Exportar</button>
                 <button onclick="importarBackup()" class="btn-backup">📤 Importar</button>
@@ -499,28 +514,28 @@
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaSuporte')" aria-label="Voltar">←</button><span>🛟 Suporte e Informações</span></div>
         <div class="tela-corpo">
             <div class="sup-bloco"><h3>Sobre o aplicativo</h3>A <b>Agenda Patrimonial</b> é um caderno digital do investidor: regista compras, vendas, opções, dividendos e renda fixa, calcula preço médio, mostra a carteira, a Watchlist e algumas calculadoras. <span id="supVersao"></span></div>
-            <div class="sup-bloco"><h3>Para quem foi desenvolvido</h3>Para quem acompanha a própria carteira (ações, FIIs, REITs, ETFs e opções) e quer controlo simples, sem criar conta e sem enviar os seus dados para ninguém.</div>
+            <div class="sup-bloco"><h3>Para quem foi desenvolvido</h3>Para quem acompanha a própria carteira (ações, FIIs, REITs, ETFs e opções) e quer controle simples, sem criar conta e sem enviar seus dados para ninguém.</div>
             <div class="sup-bloco"><h3>Objetivo</h3>Ser o lugar único onde o investidor vê o que tem, o que ganhou e o que aprendeu: operações, rendimentos, ferramentas de cálculo e educação financeira.</div>
             <div class="sup-bloco"><h3>Contato</h3><div id="supContato"></div></div>
             <div class="sup-bloco"><h3>Perguntas frequentes</h3>
-                <details><summary>Onde ficam guardados os meus dados?</summary><p>Só no seu aparelho, no armazenamento do navegador/app. Não há conta nem base de dados na nuvem. Por isso faça backup (Histórico → Exportar) de vez em quando: se apagar os dados do site no iPhone, os registos desaparecem.</p></details>
-                <details><summary>Como atualizo os preços?</summary><p>Puxe qualquer ecrã para baixo, estando no topo. A app atualiza câmbio, cotações, Watchlist e Renda Fixa. Os preços também se atualizam sozinhos de minuto a minuto.</p></details>
+                <details><summary>Onde ficam salvos os meus dados?</summary><p>Só no seu aparelho, no armazenamento do navegador/app. Não há conta nem banco de dados na nuvem. Por isso faça backup (Histórico → Exportar) de vez em quando: se apagar os dados do site no iPhone, os registros desaparecem.</p></details>
+                <details><summary>Como atualizo os preços?</summary><p>Puxe qualquer tela para baixo, estando no topo. O app atualiza câmbio, cotações, Watchlist e Renda Fixa. Os preços também se atualizam sozinhos de minuto a minuto.</p></details>
                 <details><summary>Por que o preço pode estar atrasado?</summary><p>As cotações vêm da Yahoo Finance, que não é fonte oficial e pode ter atraso (e, em alguns ativos, falhas). Confirme na sua corretora antes de decidir.</p></details>
                 <details><summary>Como lanço um FII, REIT ou ETF?</summary><p>Botão + → Instrumento → escolha FII, REIT ou ETF. A quantidade aceita casas decimais. Para ativos da B3 use o sufixo .SA no ticker (ex.: XPLG11.SA) e a moeda R$ BRL.</p></details>
-                <details><summary>Como registo um dividendo?</summary><p>Botão + → escolha o instrumento → botão 💰 Dividendo → ticker, data e valor recebido. O dividendo não altera cotas nem preço médio. Veja o total em Menu → Rendimentos.</p></details>
+                <details><summary>Como registro um dividendo?</summary><p>Botão + → escolha o instrumento → botão 💰 Dividendo → ticker, data e valor recebido. O dividendo não altera cotas nem preço médio. Veja o total em Menu → Rendimentos.</p></details>
                 <details><summary>As calculadoras são recomendação de investimento?</summary><p>Não. São simulações com os números que você digita (sem impostos nem inflação). Servem para estudar cenários.</p></details>
             </div>
             <div class="sup-bloco"><h3>Política de privacidade</h3>
-                <p><b>Os seus registos ficam no seu aparelho.</b> Operações, Watchlist, Renda Fixa e preferências são guardados localmente. A app não tem conta de utilizador e não guarda a sua carteira em nenhum servidor.</p>
-                <p style="margin-top:8px;"><b>O que sai do aparelho:</b> para mostrar cotações, a app envia apenas o <i>símbolo</i> dos ativos (ex.: AAPL) ao servidor da própria app (Vercel), que consulta a Yahoo Finance. Se isso falhar, tenta serviços públicos de proxy (corsproxy.io, allorigins), que podem ver o símbolo consultado e o seu endereço IP. As imagens das notícias vêm dos servidores da Yahoo. Não são enviadas quantidades, preços de compra nem valores da sua carteira.</p>
-                <p style="margin-top:8px;">A app não tem publicidade nem ferramentas de análise de comportamento. Se no futuro existirem links de afiliados, serão identificados como tal.</p>
-                <p style="margin-top:8px;"><b>Apagar tudo:</b> limpe os dados do site nas definições do navegador (no iPhone: Ajustes → Safari → Avançado → Dados de Sites). Faça backup antes se quiser guardar os registos.</p>
+                <p><b>Seus registros ficam no seu aparelho.</b> Operações, Watchlist, Renda Fixa e preferências são salvos localmente. O app não tem conta de usuário e não guarda sua carteira em nenhum servidor.</p>
+                <p style="margin-top:8px;"><b>O que sai do aparelho:</b> para mostrar cotações, o app envia apenas o <i>símbolo</i> dos ativos (ex.: AAPL) ao servidor do próprio app (Vercel), que consulta a Yahoo Finance. Se isso falhar, tenta serviços públicos de proxy (corsproxy.io, allorigins), que podem ver o símbolo consultado e seu endereço IP. As imagens das notícias vêm dos servidores da Yahoo. Não são enviadas quantidades, preços de compra nem valores da sua carteira.</p>
+                <p style="margin-top:8px;">O app não tem publicidade nem ferramentas de análise de comportamento. Se no futuro existirem links de afiliados, serão identificados como tal.</p>
+                <p style="margin-top:8px;"><b>Apagar tudo:</b> limpe os dados do site nas configurações do navegador (no iPhone: Ajustes → Safari → Avançado → Dados de Sites). Faça backup antes se quiser salvar os registros.</p>
                 <p style="margin-top:8px; color:var(--tx3);">Última atualização: 20/12/2026.</p></div>
             <div class="sup-bloco"><h3>Termos de utilização</h3>
-                <p>1. A Agenda Patrimonial é uma ferramenta de <b>registo e informação</b>. Não é aconselhamento financeiro, jurídico ou fiscal, nem recomendação de compra ou venda.</p>
+                <p>1. A Agenda Patrimonial é uma ferramenta de <b>registro e informação</b>. Não é aconselhamento financeiro, jurídico ou fiscal, nem recomendação de compra ou venda.</p>
                 <p style="margin-top:6px;">2. Cotações, indicadores, dividendos e notícias vêm de terceiros e podem ter atraso, erros ou lacunas. Confirme na fonte oficial antes de decidir.</p>
                 <p style="margin-top:6px;">3. Cálculos e simulações dependem dos dados inseridos e não consideram impostos, taxas nem inflação, salvo indicação em contrário.</p>
-                <p style="margin-top:6px;">4. A app é fornecida “como está”, sem garantias. Investir envolve risco de perda; as decisões e os resultados são da sua responsabilidade.</p>
+                <p style="margin-top:6px;">4. O app é fornecida “como está”, sem garantias. Investir envolve risco de perda; as decisões e os resultados são da sua responsabilidade.</p>
                 <p style="margin-top:6px;">5. Mantenha cópias de segurança (Exportar): os dados vivem só no seu aparelho. As funcionalidades podem mudar ao longo do tempo.</p>
                 <p style="margin-top:8px; color:var(--tx3);">Última atualização: 20/12/2026.</p></div>
         </div>
@@ -547,7 +562,7 @@
             <div class="glossario-card" id="simCarregarCard" style="display:none;">
                 <div class="glossario-termo">📥 Carregar posição da Agenda</div>
                 <select id="simSelectAgenda" onchange="simCarregarDaAgenda(this.value)" style="margin-top:6px;">
-                    <option value="">— escolher uma opção já registada —</option>
+                    <option value="">— escolher uma opção já registrada —</option>
                 </select>
             </div>
 
@@ -567,7 +582,7 @@
                 <input type="range" id="simStrike" min="0.5" max="200" step="0.05" value="10" oninput="simRecalcular()">
             </div>
             <div class="sim-slider-card">
-                <div class="sim-slider-label"><span>Prémio da Opção (por ação)</span><span class="sim-slider-valor" id="simPremioValor">$ 1.00</span></div>
+                <div class="sim-slider-label"><span>Prêmio da Opção (por ação)</span><span class="sim-slider-valor" id="simPremioValor">$ 1.00</span></div>
                 <input type="range" id="simPremio" min="0.01" max="20" step="0.01" value="1" oninput="simRecalcular()">
             </div>
             <div class="sim-slider-card">
@@ -589,7 +604,7 @@
                     <div class="sim-resultado-valor" id="simEquilibrio">$ 0.00</div>
                 </div>
                 <div class="sim-resultado-box">
-                    <div class="sim-resultado-titulo" id="simPremioTotalLabel">Prémio Total Pago</div>
+                    <div class="sim-resultado-titulo" id="simPremioTotalLabel">Prêmio Total Pago</div>
                     <div class="sim-resultado-valor" id="simPremioTotal">$ 0.00</div>
                 </div>
                 <div class="sim-resultado-box">
@@ -626,6 +641,7 @@
                             <button class="pizza-modo-btn" id="btnModoClasse" onclick="mudarModoPizza('classe')">🧩 Classe</button>
                             <button class="pizza-modo-btn" id="btnModoTipo" onclick="mudarModoPizza('tipo')">📊 Var/Fixa</button>
                         </div>
+                        <button type="button" class="pizza-classes-btn" onclick="abrirPizzaClasses()">⚙️ Escolher o que aparece</button>
                         <div class="chart-wrap">
                             <canvas id="pizzaCanvas" width="150" height="150"></canvas>
                             <div class="chart-legend" id="pizzaLegenda"></div>
@@ -644,14 +660,15 @@
                     <div class="cat-card cat-card-opcoes">
                         <div class="cat-card-titulo">🎲 Opções · Ganho Acumulado</div>
                         <div class="cat-card-valor" id="catOpcoesValor">$0,00</div>
-                        <div class="cat-card-sub">Prémios recebidos − recompras · só informativo, não entra no património</div>
+                        <div class="cat-card-sub">Prêmios recebidos − recompras · só informativo, não entra no patrimônio</div>
                     </div>
                 </div>
 
                 <div class="balao" data-balao="rendafixa">
-                    <div class="cat-card cat-card-rf">
-                        <div class="cat-card-titulo">💰 Renda Fixa</div>
+                    <div class="cat-card cat-card-rf cat-card-toque" role="button" tabindex="0" onclick="abrirRendaFixa()">
+                        <div class="cat-card-titulo">💰 Renda Fixa <span class="cat-seta">›</span></div>
                         <div class="cat-card-valor" id="catRendaFixaValor">€0,00</div>
+                        <div class="cat-card-sub" id="catRendaFixaSub"></div>
                     </div>
                 </div>
 
@@ -753,12 +770,6 @@
             </div>
             <div id="resumoDividendos" style="display:none; margin:-4px 0 12px; padding:8px 12px; border-radius:10px; background:rgba(6,95,70,0.18); border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; font-size:12px; text-align:center;"></div>
 
-            <!-- RENDA FIXA REGISTADA (editar / remover) -->
-            <div id="histRendaFixa" class="hist-rf" style="display:none;">
-                <div class="chart-title" style="text-align:left; margin: 0 0 8px 2px;">💰 Renda Fixa registada</div>
-                <div id="rfListaContainer"></div>
-            </div>
-
             <div class="table-container" id="zonaTabelaImpressao">
                 <div class="table-header">
                     <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--tx2);">Histórico</span>
@@ -769,7 +780,7 @@
                         <thead>
                             <tr>
                                 <th style="padding-left: 8px;">Data</th>
-                                <th>Ativo</th><th>Inst.</th><th>Dir.</th><th>Strike</th>
+                                <th>Ativo</th><th>Inst.</th><th>Dir.</th><th>Strike</th><th>Preço</th>
                                 <th>Qtd</th><th>Fluxo</th>
                                 <th style="color: var(--gold2);">Acum.</th>
                                 <th style="color: var(--pos);">PM Real</th>
@@ -815,7 +826,7 @@
                 <button type="button" class="menu-item" onclick="abrirDicionario()"><span class="mi-ic">📖</span><b>Dicionário</b><span class="mi-sub">Aprenda a investir</span></button>
                 <button type="button" class="menu-item" onclick="abrirTela('telaDados')"><span class="mi-ic">💾</span><b>Dados e Backups</b><span class="mi-sub">Exportar, importar, imprimir</span></button>
                 <button type="button" class="menu-item" onclick="abrirTela('telaSuporte')"><span class="mi-ic">🛟</span><b>Suporte</b><span class="mi-sub">Sobre, contato, FAQ</span></button>
-                <button type="button" class="menu-item" onclick="abrirRelatorio()"><span class="mi-ic">📈</span><b>Relatórios</b><span class="mi-sub">Evolução do património</span></button>
+                <button type="button" class="menu-item" onclick="abrirRelatorio()"><span class="mi-ic">📈</span><b>Relatórios</b><span class="mi-sub">Evolução do patrimônio</span></button>
                 <button type="button" class="menu-item" onclick="abrirEstilos()"><span class="mi-ic">🎨</span><b>Estilos</b><span class="mi-sub">Cores e temas do app</span></button>
                 <button type="button" class="menu-item" onclick="abrirLoja()"><span class="mi-ic">📚</span><b>Livros e Cursos</b><span class="mi-sub">Links de afiliados</span></button>
             </div>
