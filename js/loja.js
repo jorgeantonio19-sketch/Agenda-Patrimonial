@@ -8,6 +8,11 @@
     const LOJA_ITENS = [
     ];
 
+    // Itens fixos (sempre aparecem primeiro, sem depender do servidor): o livro do autor do app.
+    const LOJA_FIXOS = [
+        { tipo: 'livro', titulo: 'Dinheiro Sem Fronteiras', autor: 'Jorge Costa', descricao: 'Livro do autor do app. O manual de educação financeira para transformar hábitos em riqueza real.', link: 'https://www.amazon.com.br/dp/B0HXTFGHVR', imagem: '/capa-dinheiro-sem-fronteiras.jpg' }
+    ];
+
     let lojaFiltro = 'TODOS';   // TODOS | livro | curso
     const LOJA_CACHE = 'agenda_loja_cache';
     let lojaRemota = null;      // lista vinda do servidor (null = ainda não carregou)
@@ -86,7 +91,7 @@
         });
         const el = document.getElementById('lojaCorpo');
         if (!el) return;
-        const todos = lojaLista();
+        const todos = [...LOJA_FIXOS, ...lojaLista()];
         const itens = todos.filter(i => i && i.titulo && /^https?:\/\//i.test(i.link || '') && (lojaFiltro === 'TODOS' || i.tipo === lojaFiltro));
         const editor = lojaChave ? lojaEditorHtml() : '';
         if (!itens.length) {
@@ -94,7 +99,7 @@
             return;
         }
         el.innerHTML = editor + itens.map(i => {
-            const capa = /^https?:\/\//i.test(i.imagem || '')
+            const capa = /^(https?:\/\/|\/[^\/])/i.test(i.imagem || '')
                 ? `<img src="${escHtml(i.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
                 : (i.tipo === 'curso' ? '🎓' : '📘');
             return `<div class="loja-item"><div class="loja-capa">${capa}</div><div class="loja-info">
