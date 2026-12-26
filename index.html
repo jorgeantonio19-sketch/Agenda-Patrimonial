@@ -23,10 +23,13 @@
         <button type="button" class="btn-add-fab" onclick="abrirMaisPop()" aria-label="Novo movimento ou nova carteira">+</button>
         <div class="mais-pop" id="maisPop"><button type="button" onclick="maisNovoMovimento()">📝 Novo movimento</button><button type="button" onclick="novaCarteira()">📁 Nova carteira</button></div>
         <h1>📈 AGENDA PATRIMONIAL</h1>
-        <div class="owner-zone">
-            <span class="owner-name" id="nomeProprietario" onclick="alterarNomeDono()">CLIQUE PARA DIGITAR SEU NOME</span>
-        </div><button type="button" class="carteira-chip" id="carteiraChip" onclick="abrirCarteiras()" aria-label="Trocar de carteira">📁 Principal ▾</button>
         <p class="subtitle">Controlo de PM, Rolagens e Posições da Carteira</p>
+        <div class="hdr-id">
+            <div class="owner-zone">
+                <span class="owner-name" id="nomeProprietario" onclick="alterarNomeDono()">CLIQUE PARA DIGITAR SEU NOME</span>
+            </div>
+            <button type="button" class="carteira-chip" id="carteiraChip" onclick="abrirCarteiras()" aria-label="Trocar de carteira">📁 Principal ▾</button>
+        </div>
         <button type="button" class="tarja-bolsa" id="tarjaBolsa" onclick="abrirEscolhaBolsa()" aria-label="Estado da bolsa"></button>
     </header>
 
@@ -35,6 +38,13 @@
     <div class="modal-registo-content">
         <div class="modal-registo-header"><span>📁 Carteiras</span><button type="button" class="modal-close" onclick="fecharCarteiras()">✕</button></div>
         <div class="modal-registo-body" id="carteirasCorpo"></div>
+    </div></div>
+
+    <!-- MODAL: COPIAR / MOVER uma linha do Histórico para outra carteira -->
+    <div class="modal-overlay" id="modalCopiar" onclick="if(event.target===this) fecharCopiar()">
+    <div class="modal-registo-content">
+        <div class="modal-registo-header"><span>📋 Copiar ou mover</span><button type="button" class="modal-close" onclick="fecharCopiar()">✕</button></div>
+        <div class="modal-registo-body" id="copiarCorpo"></div>
     </div></div>
 
     <!-- MODAL: REGISTO — aberto pelo botão + do cabeçalho, fecha ao tocar fora ou no X -->
@@ -57,6 +67,8 @@
                     <button type="button" class="popup-btn" id="popBtnFii" onclick="selecionarInstrumento('FII')">🏢 FII</button>
                     <button type="button" class="popup-btn" id="popBtnReit" onclick="selecionarInstrumento('REIT')">🏙️ REIT</button>
                     <button type="button" class="popup-btn" id="popBtnEtf" onclick="selecionarInstrumento('ETF')">🧺 ETF</button>
+                    <button type="button" class="popup-btn" id="popBtnRf" onclick="mostrarFormulario('RF')">💰 RENDA FIXA</button>
+                    <button type="button" class="popup-btn" id="popBtnReserva" onclick="mostrarFormulario('RESERVA')">💵 RESERVA</button>
                 </div>
             </div>
 
@@ -64,7 +76,7 @@
             <div id="alertaExpiracao" style="display:none; background:rgba(153,27,27,0.18); border:1px solid var(--neg); border-radius:12px; padding:10px 12px; margin-bottom:12px;"></div>
 
             <!-- FORMULÁRIO -->
-            <div class="section-card">
+            <div class="section-card" id="secFormMovimento">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                     <h2 id="tituloFormulario" style="margin-bottom: 0;">✍️ Registar Movimento</h2>
                     <div class="bull-bear-container">
@@ -144,6 +156,41 @@
                         <button type="submit" id="btnSubmitForm" class="btn-submit">Gravar na Agenda</button>
                     </div>
                 </form>
+            </div>
+
+            <!-- FORMULÁRIO: RENDA FIXA (aberto pelo botão 🎸 Instrumento → 💰 Renda Fixa) -->
+            <div class="section-card" id="secFormRF" style="display:none;">
+                <h2 id="rfTituloForm" style="margin-bottom:10px;">💰 Renda Fixa</h2>
+                <div>
+                    <label>🏦 Corretora ou banco</label>
+                    <input type="text" id="rfCorretora" placeholder="Ex: Trading212, IBKR, Banco X">
+                </div>
+                <div class="rf-form-grid" style="margin-top:8px;">
+                    <div>
+                        <label>💶 Capital Investido (€)</label>
+                        <input type="text" inputmode="decimal" class="num-fmt" id="rfCapital" placeholder="0,00">
+                    </div>
+                    <div>
+                        <label>📈 Taxa Anual — APY (%)</label>
+                        <input type="text" inputmode="decimal" class="num-fmt" id="rfApy" placeholder="Ex: 2,40">
+                    </div>
+                </div>
+                <div style="margin-top:8px;">
+                    <label>📅 Data de Início</label>
+                    <input type="date" id="rfDataInicio">
+                </div>
+                <button type="button" onclick="adicionarRendaFixa()" id="rfBtnSalvar" class="btn-submit" style="margin-top:10px; background: linear-gradient(to right, #0369a1, #0891b2);">➕ Adicionar Renda Fixa</button>
+                <button type="button" onclick="cancelarEdicaoRendaFixa()" id="rfBtnCancelar" class="btn-submit" style="display:none; margin-top:8px; background:var(--bg3);">Cancelar edição</button>
+                <p class="cart-nota">As posições registadas aparecem no <b>Histórico</b>, onde pode editar ou remover.</p>
+            </div>
+
+            <!-- FORMULÁRIO: RESERVA PARA INVESTIR (lista de contas) -->
+            <div class="section-card" id="secFormReserva" style="display:none;">
+                <h2 style="margin-bottom:6px;">💵 Reserva para investir</h2>
+                <p class="cart-nota" style="margin:0 0 10px;">Uma linha por corretora ou banco. O balão da Carteira mostra a soma.</p>
+                <div id="reservaLista"></div>
+                <button type="button" onclick="adicionarContaReserva()" class="btn-submit" style="margin-top:8px; background: linear-gradient(to right, #047857, #059669);">➕ Adicionar conta</button>
+                <div id="reservaTotal" class="reserva-total"></div>
             </div>
         </div>
     </div><!-- fim modal-registo-content -->
@@ -388,6 +435,12 @@
     </div>
 
     <!-- TELA: 🎨 Estilos (skins) -->
+    <!-- TELA: ✏️ Editar minha carteira (mostrar/ocultar e arrastar os balões) -->
+    <div class="tela-sub" id="telaLayout">
+        <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaLayout')" aria-label="Voltar">←</button><span>✏️ Editar minha carteira</span></div>
+        <div class="tela-corpo" id="layoutCorpo"></div>
+    </div>
+
     <div class="tela-sub" id="telaEstilos">
         <div class="tela-topo"><button type="button" class="tela-voltar" onclick="fecharTela('telaEstilos')" aria-label="Voltar">←</button><span>🎨 Estilos</span></div>
         <div class="tela-corpo" id="estilosCorpo"></div>
@@ -562,125 +615,97 @@
 
         <!-- ABA 2: CARTEIRA -->
         <div class="tab-pane active" id="aba-carteira">
-            <!-- GRÁFICO DE PIZZA -->
-            <div class="chart-container">
-                <div class="chart-title">📈 Distribuição da Carteira</div>
-                <div class="pizza-modo-seletor">
-                    <button class="pizza-modo-btn" id="btnModoQtd" onclick="mudarModoPizza('quantidade')">🔢 Qtd.</button>
-                    <button class="pizza-modo-btn" id="btnModoValor" onclick="mudarModoPizza('dinheiro')">💰 Dinheiro</button>
-                    <button class="pizza-modo-btn" id="btnModoClasse" onclick="mudarModoPizza('classe')">🧩 Classe</button>
-                    <button class="pizza-modo-btn" id="btnModoTipo" onclick="mudarModoPizza('tipo')">📊 Var/Fixa</button>
-                </div>
-                <div class="chart-wrap">
-                    <canvas id="pizzaCanvas" width="150" height="150"></canvas>
-                    <div class="chart-legend" id="pizzaLegenda"></div>
-                </div>
-            </div>
-
-            <!-- TOTAIS CONSOLIDADOS (AÇÕES + RESERVA + RENDA FIXA) -->
-            <div class="totais-container">
-                <div class="totais-title"><span class="dot-live"></span> Totais Consolidados · Atualiza a cada 1 min</div>
-                <div class="totais-grid">
-                    <div class="totais-card">
-                        <p>Valor Aplicado (Ações)</p>
-                        <p id="totalValorAplicado" style="color: var(--pos);">A calcular...</p>
-                    </div>
-                    <div class="totais-card totais-card-info">
-                        <p>Opções · Ganho Acumulado</p>
-                        <p id="totalGanhoOpcoes" style="color: var(--gold2);">A calcular...</p>
-                    </div>
-                    <div class="totais-card totais-card-geral">
-                        <p style="color: var(--pos) !important;">Valor Geral (Patrimônio Líquido) · Ações + Reserva + Renda Fixa</p>
-                        <p id="totalValorGeral" style="color: var(--pos);">A calcular...</p>
+            <div id="carteiraBaloes">
+                <!-- Cada balão tem um data-balao; a ordem e a visibilidade vêm de "Editar minha carteira" (js/layout.js) -->
+                <div class="balao" data-balao="distribuicao">
+                    <div class="chart-container">
+                        <div class="chart-title">📈 Distribuição da Carteira</div>
+                        <div class="pizza-modo-seletor">
+                            <button class="pizza-modo-btn" id="btnModoQtd" onclick="mudarModoPizza('quantidade')">🔢 Qtd.</button>
+                            <button class="pizza-modo-btn" id="btnModoValor" onclick="mudarModoPizza('dinheiro')">💰 Dinheiro</button>
+                            <button class="pizza-modo-btn" id="btnModoClasse" onclick="mudarModoPizza('classe')">🧩 Classe</button>
+                            <button class="pizza-modo-btn" id="btnModoTipo" onclick="mudarModoPizza('tipo')">📊 Var/Fixa</button>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="pizzaCanvas" width="150" height="150"></canvas>
+                            <div class="chart-legend" id="pizzaLegenda"></div>
+                        </div>
                     </div>
                 </div>
-                <div class="totais-updated" id="totaisUltimaAtualizacao"></div>
-                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ln);">
-                    <label style="color: var(--cy2);">💵 Reserva para investir ($) — editar manualmente</label>
-                    <input type="text" inputmode="decimal" class="num-fmt" id="cashTastytrade" placeholder="0,00" style="color: var(--cy2); border-color: var(--cy);" oninput="salvarCashTastytrade()">
+
+                <div class="balao" data-balao="acoes">
+                    <div class="cat-card cat-card-acoes">
+                        <div class="cat-card-titulo">📊 Ações</div>
+                        <div class="cat-card-valor" id="catAcoesValor">$0,00</div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- ===== TOTAL ALOCADO POR CATEGORIA ===== -->
-            <div class="cat-card cat-card-acoes">
-                <div class="cat-card-titulo">📊 Ações</div>
-                <div class="cat-card-valor" id="catAcoesValor">$0,00</div>
-            </div>
-            <div class="cat-card cat-card-opcoes">
-                <div class="cat-card-titulo">🎲 Opções · Ganho Acumulado</div>
-                <div class="cat-card-valor" id="catOpcoesValor">$0,00</div>
-                <div class="cat-card-sub">Prémios recebidos − recompras · só informativo, não entra no património</div>
-            </div>
-            <div class="cat-card cat-card-rf">
-                <div class="cat-card-titulo">💰 Renda Fixa</div>
-                <div class="cat-card-valor" id="catRendaFixaValor">€0,00</div>
-            </div>
-
-            <div class="cat-card cat-card-geral">
-                <div class="cat-card-titulo">📦 Total Geral Alocado</div>
-                <div class="cat-card-valor" id="catGeralAlocado">$0,00</div>
-                <div class="cat-card-sub">Ações + Renda Fixa · as opções ficam de fora (só informativas)</div>
-                <div class="cat-card-lucro" id="catGeralLucro">+€0,00</div>
-                <div class="cat-card-sub">Lucro/Prejuízo — juros da Renda Fixa (Ações/Opções ainda sem custo de compra registado)</div>
-            </div>
-
-            <div class="cat-card cat-card-tudojunto">
-                <div class="cat-card-titulo">🌍 Tudo Junto — Ações + Reserva + Renda Fixa</div>
-                <div class="cat-card-valor" id="tjValorUSD">$0,00</div>
-                <div class="cat-card-sub" id="tjValorEUR" style="font-size:13px; color:rgba(255,255,255,0.75); margin-top:5px;">≈ €0,00</div>
-                <div class="cat-card-sub" id="tjValorBRL" style="font-size:13px; color:rgba(255,255,255,0.75);">≈ R$0,00</div>
-                <div class="cat-card-sub" id="tjTaxaInfo" style="margin-top:6px;">A obter taxas de câmbio...</div>
-            </div>
-
-            <!-- ===== RENDA FIXA ===== -->
-            <div class="chart-title" style="text-align:left; margin: 4px 0 8px 2px;">💰 Renda Fixa</div>
-            <div class="rf-lucros-grid">
-                <div class="rf-lucro-card"><p>Mês Passado</p><p id="rfLucroMes">€0,00</p></div>
-                <div class="rf-lucro-card"><p>Desde Sempre</p><p id="rfLucroTotal">€0,00</p></div>
-            </div>
-
-            <div class="totais-container">
-                <div class="totais-title"><span class="dot-live"></span> Estatísticas Renda Fixa</div>
-                <div class="totais-grid">
-                    <div class="totais-card">
-                        <p>Capital Investido</p>
-                        <p id="rfCapitalTotal" style="color: var(--cy2);">€0,00</p>
+                <div class="balao" data-balao="opcoes">
+                    <div class="cat-card cat-card-opcoes">
+                        <div class="cat-card-titulo">🎲 Opções · Ganho Acumulado</div>
+                        <div class="cat-card-valor" id="catOpcoesValor">$0,00</div>
+                        <div class="cat-card-sub">Prémios recebidos − recompras · só informativo, não entra no património</div>
                     </div>
-                    <div class="totais-card">
-                        <p>Taxa Média (APY)</p>
-                        <p id="rfTaxaMedia" style="color: var(--gold2);">0,00%</p>
+                </div>
+
+                <div class="balao" data-balao="rendafixa">
+                    <div class="cat-card cat-card-rf">
+                        <div class="cat-card-titulo">💰 Renda Fixa</div>
+                        <div class="cat-card-valor" id="catRendaFixaValor">€0,00</div>
                     </div>
-                    <div class="totais-card totais-card-geral">
-                        <p style="color: var(--pos) !important;">Juro Diário Estimado</p>
-                        <p id="rfJuroDiario" style="color: var(--pos);">€0,000</p>
+                </div>
+
+                <div class="balao" data-balao="reserva">
+                    <div class="cat-card cat-card-reserva">
+                        <div class="cat-card-titulo">💵 Reserva para investir</div>
+                        <div class="cat-card-valor" id="catReservaValor">$0,00</div>
+                        <div class="cat-card-sub" id="catReservaSub"></div>
+                    </div>
+                </div>
+
+                <div class="balao" data-balao="total">
+                    <div class="cat-card cat-card-geral">
+                        <div class="cat-card-titulo">📦 Total alocado</div>
+                        <div class="cat-card-valor" id="tjValorUSD">$0,00</div>
+                        <div class="cat-card-sub cat-card-sub2" id="tjValorEUR">≈ €0,00</div>
+                        <div class="cat-card-sub cat-card-sub2" id="tjValorBRL">≈ R$0,00</div>
+                        <div class="cat-card-sub">Ações + Renda Fixa · as opções e a reserva ficam de fora</div>
+                        <div class="cat-card-sub cat-card-sub2" id="tjComReserva" style="display:none;"></div>
+                        <div class="cat-card-sub" id="tjTaxaInfo" style="margin-top:6px;">A obter taxas de câmbio...</div>
+                    </div>
+                </div>
+
+                <div class="balao" data-balao="rfstats">
+                    <div class="chart-title" style="text-align:left; margin: 4px 0 8px 2px;">📉 Estatística Renda Fixa</div>
+                    <div class="rf-lucros-grid">
+                        <div class="rf-lucro-card"><p>Mês Passado</p><p id="rfLucroMes">€0,00</p></div>
+                        <div class="rf-lucro-card"><p>Desde Sempre</p><p id="rfLucroTotal">€0,00</p></div>
+                    </div>
+                    <div class="totais-container">
+                        <div class="totais-grid">
+                            <div class="totais-card">
+                                <p>Capital Investido</p>
+                                <p id="rfCapitalTotal" style="color: var(--cy2);">€0,00</p>
+                            </div>
+                            <div class="totais-card">
+                                <p>Taxa Média (APY)</p>
+                                <p id="rfTaxaMedia" style="color: var(--gold2);">0,00%</p>
+                            </div>
+                            <div class="totais-card totais-card-geral">
+                                <p style="color: var(--pos) !important;">Juro Diário Estimado</p>
+                                <p id="rfJuroDiario" style="color: var(--pos);">€0,000</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="section-card">
-                <label style="color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase;">✍️ Adicionar Renda Fixa</label>
-                <div style="margin-top:8px;">
-                    <label>🏦 Corretora</label>
-                    <input type="text" id="rfCorretora" placeholder="Ex: Trading212, IBKR, Banco X">
-                </div>
-                <div class="rf-form-grid" style="margin-top:8px;">
-                    <div>
-                        <label>💶 Capital Investido (€)</label>
-                        <input type="text" inputmode="decimal" class="num-fmt" id="rfCapital" placeholder="0,00">
-                    </div>
-                    <div>
-                        <label>📈 Taxa Anual — APY (%)</label>
-                        <input type="text" inputmode="decimal" class="num-fmt" id="rfApy" placeholder="Ex: 2,40">
-                    </div>
-                </div>
-                <div style="margin-top:8px;">
-                    <label>📅 Data de Início</label>
-                    <input type="date" id="rfDataInicio">
-                </div>
-                <button onclick="adicionarRendaFixa()" class="btn-submit" style="margin-top:10px; background: linear-gradient(to right, #0369a1, #0891b2);">➕ Adicionar Renda Fixa</button>
+            <div class="totais-updated" id="totaisUltimaAtualizacao"></div>
+            <!-- elementos de cálculo (não aparecem; o balão "Total alocado" e os cartões acima mostram os valores) -->
+            <div id="totaisLegado" style="display:none;">
+                <span id="totalValorAplicado"></span><span id="totalGanhoOpcoes"></span><span id="totalValorGeral"></span>
             </div>
-
-            <div id="rfListaContainer"></div>
+            <button type="button" class="btn-editar-carteira" onclick="abrirLayout()">✏️ Editar minha carteira</button>
         </div>
 
         <!-- ABA 3: HISTÓRICO -->
@@ -727,6 +752,12 @@
                 </div>
             </div>
             <div id="resumoDividendos" style="display:none; margin:-4px 0 12px; padding:8px 12px; border-radius:10px; background:rgba(6,95,70,0.18); border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; font-size:12px; text-align:center;"></div>
+
+            <!-- RENDA FIXA REGISTADA (editar / remover) -->
+            <div id="histRendaFixa" class="hist-rf" style="display:none;">
+                <div class="chart-title" style="text-align:left; margin: 0 0 8px 2px;">💰 Renda Fixa registada</div>
+                <div id="rfListaContainer"></div>
+            </div>
 
             <div class="table-container" id="zonaTabelaImpressao">
                 <div class="table-header">
@@ -813,6 +844,7 @@
 <script src="/js/watchlist.js"></script>
 <script src="/js/precos.js"></script>
 <script src="/js/totais.js"></script>
+<script src="/js/reserva.js"></script>
 <script src="/js/agenda.js"></script>
 <script src="/js/grafico.js"></script>
 <script src="/js/backup.js"></script>
@@ -826,6 +858,8 @@
 <script src="/js/loja.js"></script>
 <script src="/js/dicionario.js"></script>
 <script src="/js/bolsas.js"></script>
+<script src="/js/layout.js"></script>
+<script src="/js/copiar.js"></script>
 <script src="/js/atualizar.js"></script>
 <script src="/js/ativo.js"></script>
 <script src="/js/app.js"></script>

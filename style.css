@@ -91,7 +91,7 @@
         h1 { color: var(--gold); font-size: 20px; font-weight: 950; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
         .owner-zone { margin-top: 4px; display: inline-block; }
         .owner-name { color: var(--info); font-size: 12px; font-weight: 700; border-bottom: 1px dashed var(--info); cursor: pointer; padding: 2px 6px; border-radius: 4px; }
-        p.subtitle { color: var(--tx2); font-size: 11px; margin-top: 4px; }
+        p.subtitle { color: var(--tx3); font-size: 10.5px; margin-top: 2px; letter-spacing: 0.2px; }
 
         /* ABAS — agora fixa embaixo da tela, como apps de corretora (IBKR, TradingView) */
         .tabs-nav { flex-shrink: 0; display: flex; width: calc(100% + 24px); background-color: rgba(var(--bg2-rgb),0.95); border-radius: 12px 12px 0 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 8px)) 8px; margin: 12px -12px -12px -12px; gap: 4px; border-top: 1px solid rgba(var(--ln-rgb),0.6); }
@@ -489,7 +489,7 @@ i.dv { background: var(--pos); } i.op { background: var(--gold2); } i.rf { backg
         .dic-ex b { display: inline; color: var(--info); font-size: inherit; font-weight: 700; }
 
 /* ===== v33 — tarja da bolsa ===== */
-.tarja-bolsa { display:flex; align-items:center; justify-content:center; gap:8px; margin:-4px auto 10px; padding:5px 12px; border-radius:999px; font-size:11.5px; font-weight:700; color:var(--tx2); background:rgba(var(--cd-rgb),0.7); border:1px solid rgba(var(--ln-rgb),0.9); cursor:pointer; -webkit-appearance:none; appearance:none; width:max-content; max-width:100%; }
+.tarja-bolsa { display:flex; align-items:center; justify-content:center; gap:8px; margin:10px auto 0; max-width:100%; padding:5px 12px; border-radius:999px; font-size:11.5px; font-weight:700; color:var(--tx2); background:rgba(var(--cd-rgb),0.7); border:1px solid rgba(var(--ln-rgb),0.9); cursor:pointer; -webkit-appearance:none; appearance:none; width:max-content; max-width:100%; }
 .tarja-bolsa:active { transform:scale(0.98); }
 .tarja-bolsa .tb-dot { width:8px; height:8px; border-radius:50%; background:var(--tx3); flex:none; }
 .tarja-bolsa.aberta .tb-dot { background:var(--pos); box-shadow:0 0 8px var(--pos); }
@@ -619,3 +619,49 @@ html[data-fx] input:focus, html[data-fx] select:focus { border-color: var(--cy);
 .cart-bk button { flex:1; padding:10px 6px; border-radius:10px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.9); color:var(--tx2); font-size:12px; font-weight:700; cursor:pointer; }
 .cart-nota { color:var(--tx3); font-size:11px; line-height:1.5; margin-top:12px; }
 @media print { .carteira-chip, .mais-pop { display:none !important; } }
+
+/* v35: topo mais arrumado — título, frase, nome + carteira, bolsa */
+.hdr-id { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; flex-wrap:nowrap; }
+.hdr-id .owner-zone { margin-top:0; min-width:0; }
+.hdr-id .owner-name { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; padding:3px 6px; }
+.hdr-id .carteira-chip { margin:0; max-width:50%; }
+header { padding-bottom: 14px; }
+
+/* v35: balões da Carteira */
+.balao-oculto { display:none !important; }
+.balao { width:100%; }
+.balao .chart-container, .balao .cat-card { margin-bottom:10px; }
+.cat-card-reserva { background: linear-gradient(135deg, rgba(34,197,94,0.20), rgba(var(--bg2-rgb),0.94)); border-color: rgba(34,197,94,0.35); }
+.cat-card-sub2 { font-size:13px; color:var(--tx2); margin-top:5px; }
+.btn-editar-carteira { width:100%; margin:6px 0 14px; padding:12px; border-radius:12px; border:1.5px dashed var(--ln); background:none; color:var(--tx2); font-size:13px; font-weight:700; cursor:pointer; }
+.hist-rf { margin-bottom:12px; }
+.rf-ed-btn { background:none; border:1px solid var(--ln); color:var(--tx2); border-radius:8px; padding:4px 8px; font-size:12px; cursor:pointer; }
+.tk-mv { cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; }
+@media print { .btn-editar-carteira { display:none !important; } .tk-mv { text-decoration:none; } }
+
+/* v35: reserva (lista de contas) */
+.res-lin { padding:10px; margin-bottom:8px; border-radius:10px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.6); }
+.res-lin .res-nome { width:100%; margin-bottom:6px; }
+.res-v { display:flex; gap:6px; align-items:center; }
+.res-v .res-valor { flex:1; min-width:0; }
+.res-v .res-moeda { width:92px; }
+.res-x { width:40px; height:40px; border-radius:10px; border:1px solid var(--ln); background:none; font-size:15px; cursor:pointer; }
+.reserva-total { margin-top:10px; text-align:right; font-weight:800; color:var(--pos); font-family:monospace; }
+
+/* v35: editar minha carteira */
+.lay-row, .lay-topo { display:flex; align-items:center; gap:10px; padding:12px; margin-bottom:8px; border-radius:12px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.9); touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+.lay-topo { margin-top:12px; margin-bottom:14px; }
+.lay-grip { color:var(--tx3); font-size:18px; }
+.lay-nome { flex:1; font-weight:700; font-size:14px; color:var(--tx); }
+.lay-off .lay-nome { color:var(--tx3); text-decoration:line-through; }
+.lay-row.lay-arrastando { position:relative; z-index:20; box-shadow:0 12px 30px rgba(0,0,0,0.65); border-color:var(--cy); background:rgba(var(--cd-rgb),0.98); transition:none; }
+.lay-sw { position:relative; width:46px; height:28px; border-radius:999px; border:1px solid var(--ln); background:rgba(var(--ln-rgb),0.6); cursor:pointer; flex:none; padding:0; }
+.lay-sw i { position:absolute; top:2px; left:2px; width:22px; height:22px; border-radius:50%; background:var(--tx3); transition:transform .15s, background .15s; }
+.lay-sw.on { background:rgba(var(--cy-rgb),0.35); border-color:var(--cy); }
+.lay-sw.on i { transform:translateX(18px); background:var(--cy2); }
+
+/* v35: copiar / mover */
+.copiar-resumo { padding:12px; border-radius:10px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.6); font-size:13px; line-height:1.5; }
+.copiar-dest { width:100%; margin-bottom:8px; }
+.copiar-dest.sel { border-color:var(--cy); box-shadow:0 0 0 1px var(--cy) inset; }
+.cart-bk button:disabled { opacity:0.4; }

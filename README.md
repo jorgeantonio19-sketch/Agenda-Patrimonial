@@ -642,3 +642,12 @@ que eu identifico o módulo certo a mexer.
 - Semáforo dos próximos dividendos com cores fixas (verde/amarelo/vermelho), independentes do tema.
 - Tarja da bolsa: mostra a abertura do **pregão** na hora do aparelho; "estim." no lugar de "est.".
 - `sw.js`: o nome do cache agora é `agenda-patrimonial-v35-N` (N sobe a cada entrega; só serve para o iPhone baixar os ficheiros novos).
+
+## v35 — balões, reserva em lista, editar minha carteira (2ª entrega)
+- **Carteira** agora só lê: balões Total alocado, Distribuição, Ações, Opções, Renda Fixa, Reserva e Estatística Renda Fixa. "Total alocado" = Ações + Renda Fixa (linha "Com a reserva" à parte).
+- **Reserva** é uma lista de contas (banco/corretora, valor, moeda): + → Novo movimento → Instrumento → Reserva. O valor antigo virou a conta "Reserva".
+- **Renda Fixa** é registada em Novo movimento → Instrumento; a lista (editar/remover) fica no Histórico.
+- **Editar minha carteira** (fim da aba Carteira): ligar/desligar e arrastar balões, horário da bolsa, cores. Layout e cor são por carteira.
+- **Copiar/Mover**: toque no ativo de uma linha do Histórico e escolha a carteira de destino.
+- Backups (JSON e "todas as carteiras") levam `reservas`, `layout` e cor.
+- Cache do service worker: `agenda-patrimonial-v35-2`.
