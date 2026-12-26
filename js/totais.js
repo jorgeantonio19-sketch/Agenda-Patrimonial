@@ -109,7 +109,10 @@
         acoesAtuais.forEach((pos, i) => {
             const dados = resultadosAcoes[i];
             if (dados && dados.preco) valorAplicado += converterParaUSD(dados.preco * pos.qtd, pos.moeda || 'USD');
-            else falhaAcao = true;
+            else {
+                falhaAcao = true;   // sem cotação: usa o preço da última operação para não sumir dos totais
+                valorAplicado += converterParaUSD(precoUltimaOperacao(pos.ticker) * pos.qtd, pos.moeda || 'USD');
+            }
         });
 
         elAplicado.innerText = formatarMoeda(valorAplicado, 'USD');

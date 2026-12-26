@@ -58,8 +58,9 @@
             const porTicker = {};
             calcularAcoesDetidas().forEach(pos => {
                 const dp = cachePrecos[pos.ticker];
-                if (dp && dp.preco) {
-                    const valor = converterParaUSD(dp.preco * pos.qtd, pos.moeda || 'USD');
+                const pr = (dp && dp.preco) ? dp.preco : precoUltimaOperacao(pos.ticker);
+                if (pr) {
+                    const valor = converterParaUSD(pr * pos.qtd, pos.moeda || 'USD');
                     if (valor > 0) porTicker[pos.ticker] = (porTicker[pos.ticker] || 0) + valor;
                 }
             });
@@ -79,8 +80,9 @@
             const porClasse = {};
             calcularAcoesDetidas().forEach(pos => {
                 const dp = cachePrecos[pos.ticker];
-                if (dp && dp.preco) {
-                    const valor = converterParaUSD(dp.preco * pos.qtd, pos.moeda || 'USD');
+                const pr = (dp && dp.preco) ? dp.preco : precoUltimaOperacao(pos.ticker);
+                if (pr) {
+                    const valor = converterParaUSD(pr * pos.qtd, pos.moeda || 'USD');
                     const cl = classes[pos.ticker] || 'ACAO';
                     if (valor > 0) porClasse[cl] = (porClasse[cl] || 0) + valor;
                 }

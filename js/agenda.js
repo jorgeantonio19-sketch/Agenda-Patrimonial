@@ -425,6 +425,17 @@
     // AÇÃO por ticker, na ordem cronológica. Se der zero ou negativo, a posição
     // já foi encerrada e não aparece. Roda de novo sempre que chamada — nunca
     // fica desatualizada quando um item é adicionado, editado ou apagado.
+    // Sem cotação (Yahoo não achou o ticker, ex.: ativo fora dos EUA sem sufixo): usa o preço da última
+    // compra/venda do Histórico, para o ativo não sumir da pizza nem dos totais. Devolve 0 se nunca houve operação.
+    function precoUltimaOperacao(ticker) {
+        let melhor = null, dm = '';
+        agenda.forEach(op => {
+            if (op.ticker !== ticker || op.instrumento !== 'ACAO' || !(op.preco > 0) || op.direcao === 'DIVIDENDO') return;
+            const d = op.data.split('/').reverse().join('-');
+            if (!melhor || d > dm || (d === dm && op.id > melhor.id)) { melhor = op; dm = d; }
+        });
+        return melhor ? melhor.preco : 0;
+    }
     function calcularAcoesDetidas() {
         const posicoes = {};
         const ordenada = [...agenda].sort((a, b) => {
