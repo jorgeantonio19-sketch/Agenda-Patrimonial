@@ -68,6 +68,8 @@
                 if (porTicker[ticker] > 0) dados.push({ nome: ticker, valor: porTicker[ticker] });
             });
             if (capitalRF > 0 && !oc('RF')) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
+            const ganhoOp = (typeof calcularGanhoAcumuladoOpcoes === 'function') ? calcularGanhoAcumuladoOpcoes() : 0;
+            if (ganhoOp > 0 && !oc('OPCAO')) dados.push({ nome: 'Opções', valor: ganhoOp });
 
         } else if (modoPizza === 'classe') {
             // Diversificação: valor de mercado somado por classe (Ações, FIIs, REITs, ETFs)
@@ -87,6 +89,8 @@
             if (capitalRF > 0 && !oc('RF')) dados.push({ nome: 'Renda Fixa', valor: capitalRF });
             const caixa = (typeof obterCashTastytrade === 'function') ? obterCashTastytrade() : 0;
             if (caixa > 0 && !oc('CAIXA')) dados.push({ nome: 'Caixa', valor: caixa });
+            const ganhoOp = (typeof calcularGanhoAcumuladoOpcoes === 'function') ? calcularGanhoAcumuladoOpcoes() : 0;
+            if (ganhoOp > 0 && !oc('OPCAO')) dados.push({ nome: 'Opções', valor: ganhoOp });
 
         } else if (modoPizza === 'tipo') {
             // Só 2 fatias: Renda Variável (Ações) vs Renda Fixa

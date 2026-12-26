@@ -227,7 +227,7 @@
             idItemEditando = null;
             document.getElementById('btnSubmitForm').innerText = "Gravar na Agenda";
             document.getElementById('btnSubmitForm').classList.remove('btn-edit-mode');
-            document.getElementById('tituloFormulario').innerText = "✍️ Registar Movimento";
+            document.getElementById('tituloFormulario').innerText = "✍️ Registrar Movimento";
         } else {
             agenda.push({ id: Date.now() + Math.floor(Math.random()*1000), ticker, data: dataFormatada, direcao, instrumento, classe, dividendo, tipoOpcao, preco: precoGravar, qtdOriginal: qtdGravar, qtdEfeito, valorEfeito, precoMedioData, dataExercicio, premioFechamento, moeda: formMoedaSelecionada });
         }
@@ -292,7 +292,7 @@
                 document.getElementById('dataOp').value = new Date().toISOString().split('T')[0];
                 document.getElementById('btnSubmitForm').innerText = "Gravar na Agenda";
                 document.getElementById('btnSubmitForm').classList.remove('btn-edit-mode');
-                document.getElementById('tituloFormulario').innerText = "✍️ Registar Movimento";
+                document.getElementById('tituloFormulario').innerText = "✍️ Registrar Movimento";
             }
             document.getElementById('zonaExportacao').style.display = 'none';
             atualizarListaFiltros(); processarAgenda(); iniciarTickerLoop();

@@ -147,7 +147,7 @@
         if (!d) { alert('Nenhum backup automático encontrado.'); return; }
         const b = JSON.parse(d);
         if (b.length === 0) { alert('Backup automático vazio.'); return; }
-        if (confirm(`Encontrámos ${b.length} operações em backup. Restaurar?`)) {
+        if (confirm(`Encontramos ${b.length} operações em backup. Restaurar?`)) {
             agenda = b; localStorage.setItem('agenda_operacional_data', d);
             idItemEditando = null; atualizarListaFiltros('TODOS'); processarAgenda(); iniciarTickerLoop();
             alert('Histórico recuperado da Caixa Negra!');

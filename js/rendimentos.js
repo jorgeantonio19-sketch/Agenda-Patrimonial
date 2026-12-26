@@ -228,7 +228,7 @@
         const { proximos, semBase } = proximosDividendos(new Date());
         if (!proximos.length && !semBase.length) { el.innerHTML = ''; return; }
         if (oculto) { el.innerHTML = '<button type="button" class="rp-mostrar" onclick="ocultarProximosDividendos(false)">📅 Mostrar próximos dividendos</button>'; return; }
-        const quando = (d) => d < 0 ? `previsto há ${-d} dia${d === -1 ? '' : 's'} · já registou?` : d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias`;
+        const quando = (d) => d < 0 ? `previsto há ${-d} dia${d === -1 ? '' : 's'} · já registrou?` : d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias`;
         let h = '<div class="rend-prox"><div class="rp-tit"><span>📅 Próximos dividendos<small>estimativa pelo seu histórico</small></span><button type="button" class="rp-x" aria-label="Ocultar" onclick="ocultarProximosDividendos(true)">✕</button></div>';
         h += proximos.slice(0, 6).map(p => {
             const dd = String(p.data.getDate()).padStart(2, '0') + '/' + String(p.data.getMonth() + 1).padStart(2, '0');

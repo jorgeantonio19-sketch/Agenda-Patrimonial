@@ -89,7 +89,7 @@ function duracaoCurta(ms) {
 function textoTarja(id, agora) {
     const b = BOLSAS[id], hor = estadoPorHorario(id, agora), yah = estadoYahooDaBolsa(id);
     const est = yah || hor, estimativa = !yah;
-    const rotulo = { REGULAR: 'Aberta', PRE: 'Pré-mercado', POST: (id === 'EUA' ? 'Pós-mercado' : 'Leilão de fecho'), CLOSED: 'Encerrada' }[est];
+    const rotulo = { REGULAR: 'Aberta', PRE: 'Pré-mercado', POST: (id === 'EUA' ? 'Pós-mercado' : 'Leilão de fechamento'), CLOSED: 'Encerrada' }[est];
     let extra = '';
     if (est === hor) { // contagem só quando coerente com o horário
         const pm = proximaMudanca(id, agora);

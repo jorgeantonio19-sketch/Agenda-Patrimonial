@@ -14,9 +14,9 @@ const LAYOUT_CHAVE = 'agenda_layout';
 
 const PIZZA_CLASSES = [
     { id: 'ACAO', nome: 'Ações', ic: '📊' }, { id: 'ETF', nome: 'ETFs', ic: '🧺' }, { id: 'FII', nome: 'FIIs', ic: '🏢' },
-    { id: 'REIT', nome: 'REITs', ic: '🏘️' }, { id: 'RF', nome: 'Renda Fixa', ic: '💰' }, { id: 'CAIXA', nome: 'Reserva (caixa)', ic: '💵' }
+    { id: 'REIT', nome: 'REITs', ic: '🏘️' }, { id: 'RF', nome: 'Renda Fixa', ic: '💰' }, { id: 'OPCAO', nome: 'Opções (prêmios recebidos)', ic: '🎲' }, { id: 'CAIXA', nome: 'Reserva (caixa)', ic: '💵' }
 ];
-function layoutPadrao() { return { ordem: BALOES.map(b => b.id), ocultos: [], tarja: true, pizzaOcultas: [] }; }
+function layoutPadrao() { return { ordem: BALOES.map(b => b.id), ocultos: [], tarja: true, pizzaOcultas: ['OPCAO'] }; }
 function pizzaClasseOculta(id) { try { return layoutLer().pizzaOcultas.indexOf(id) >= 0; } catch (e) { return false; } }
 function layoutLer() {
     const base = layoutPadrao();
@@ -26,7 +26,7 @@ function layoutLer() {
             const ids = BALOES.map(b => b.id);
             const ordem = l.ordem.filter((id, i) => ids.indexOf(id) >= 0 && l.ordem.indexOf(id) === i);
             ids.forEach(id => { if (ordem.indexOf(id) < 0) ordem.push(id); });   // balão novo numa versão futura entra no fim
-            return { ordem, ocultos: (Array.isArray(l.ocultos) ? l.ocultos : []).filter(id => ids.indexOf(id) >= 0), tarja: l.tarja !== false, pizzaOcultas: (Array.isArray(l.pizzaOcultas) ? l.pizzaOcultas : []).filter(id => PIZZA_CLASSES.some(c => c.id === id)) };
+            return { ordem, ocultos: (Array.isArray(l.ocultos) ? l.ocultos : []).filter(id => ids.indexOf(id) >= 0), tarja: l.tarja !== false, pizzaOcultas: (Array.isArray(l.pizzaOcultas) ? l.pizzaOcultas : ['OPCAO']).filter(id => PIZZA_CLASSES.some(c => c.id === id)) };
         }
     } catch (e) {}
     return base;

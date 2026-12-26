@@ -21,7 +21,7 @@
     // fechamento registrado e sem ter passado da data de exercício) direto do
     // Histórico. A antiga lista manual POSICOES_CONSOLIDADAS foi removida —
     // não há mais nada pra editar aqui quando abrir/fechar/rolar uma opção,
-    // só registar no Registro normalmente.
+    // só registrar no Registro normalmente.
 
     // ===== VALOR RETIDO EM OPÇÕES, AGRUPADO POR TICKER =====
     // Preenchido por calcularTotaisConsolidados() (totais.js) sempre que os preços
