@@ -7,6 +7,7 @@
     let ultimoValorRetido = 0;
     let ultimoGanhoOpcoes = 0;   // ganho acumulado LÍQUIDO das opções (USD) — só informativo
     let ultimoCapitalRF = 0, ultimoJurosRF = 0;
+    let avisosPreco = [];        // [{ticker, preco, ref, moeda}] — ver renderizarAvisoPreco()
     let totaisProntos = false;   // vira true após a 1ª cotação das ações (evita mostrar um Valor Geral parcial)
 
     // Ganho/prejuízo com sinal explícito ("+$12.00" / "-$3.50"), na moeda de exibição escolhida.
@@ -106,16 +107,25 @@
         // Valor Aplicado (Ações): quantidade x preço atual
         let valorAplicado = 0;
         let falhaAcao = false;
+        const avisos = [];   // cotação muito diferente da última operação: o ticker pode ser outro ativo
         acoesAtuais.forEach((pos, i) => {
             const dados = resultadosAcoes[i];
-            if (dados && dados.preco) valorAplicado += converterParaUSD(dados.preco * pos.qtd, pos.moeda || 'USD');
-            else {
+            if (dados && dados.preco) {
+                valorAplicado += converterParaUSD(dados.preco * pos.qtd, pos.moeda || 'USD');
+                const ref = precoUltimaOperacao(pos.ticker);
+                if (ref > 0) {
+                    const razao = dados.preco / ref;
+                    if (razao >= 1.6 || razao <= 0.6) avisos.push({ ticker: pos.ticker, preco: dados.preco, ref, moeda: pos.moeda || 'USD' });
+                }
+            } else {
                 falhaAcao = true;   // sem cotação: usa o preço da última operação para não sumir dos totais
                 valorAplicado += converterParaUSD(precoUltimaOperacao(pos.ticker) * pos.qtd, pos.moeda || 'USD');
             }
         });
 
         elAplicado.innerText = formatarMoeda(valorAplicado, 'USD');
+        avisosPreco = avisos;
+        renderizarAvisoPreco();
 
         // Opções · Ganho Acumulado (líquido): prêmios recebidos nas vendas de CALL/PUT
         // menos o que foi pago nas recompras (Prêmio de Fechamento). Só informativo —
@@ -144,3 +154,31 @@
     }
 
     // Ticker rotativo removido — os preços em tempo real agora vivem só na aba WATCHLIST.
+
+
+    // ===== AVISO: cotação muito diferente do que você pagou =====
+    // Ex.: o app busca "JEPQ" (ETF dos EUA, ~$55) mas o seu é o JEPQ de Londres (~$25, ticker JEPQ.L).
+    // O aviso some para sempre num ativo se você tocar em "Ignorar" (ex.: ação que realmente dobrou).
+    function _avisoIgnorados() {
+        try { const l = JSON.parse(localStorage.getItem('agenda_aviso_ignorados') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+    }
+    function avisoIgnorar(i) {
+        const a = avisosPreco[i]; if (!a) return;
+        const l = _avisoIgnorados(); if (l.indexOf(a.ticker) === -1) l.push(a.ticker);
+        try { localStorage.setItem('agenda_aviso_ignorados', JSON.stringify(l)); } catch (e) {}
+        renderizarAvisoPreco();
+    }
+    function renderizarAvisoPreco() {
+        const box = document.getElementById('avisoPrecoBox'); if (!box) return;
+        const ign = _avisoIgnorados();
+        const lista = avisosPreco.filter(a => ign.indexOf(a.ticker) === -1);
+        if (!lista.length) { box.hidden = true; box.innerHTML = ''; return; }
+        box.hidden = false;
+        box.innerHTML = lista.map(a => {
+            const i = avisosPreco.indexOf(a), sm = simboloMoeda(a.moeda);
+            return `<div class="aviso-preco-lin"><div>⚠️ <b>${_escC(a.ticker)}</b> cota ${sm}${fmtNum(a.preco)}, mas sua última operação foi a ${sm}${fmtNum(a.ref)}. ` +
+                `Pode ser outro ativo com o mesmo nome. Confira o código na Yahoo (o da bolsa de Londres, por exemplo, termina em .L).</div>` +
+                `<div class="aviso-preco-bt"><button type="button" onclick="abrirRenomear(avisosPreco[${i}].ticker)">✏️ Renomear</button>` +
+                `<button type="button" onclick="avisoIgnorar(${i})">Ignorar</button></div></div>`;
+        }).join('');
+    }

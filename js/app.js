@@ -25,6 +25,7 @@
     // ===== MODAL DE GLOSSÁRIO (aba Menu) =====
     function abrirModalGlossario() {
         document.getElementById('modalGlossario').classList.add('active');
+        if (typeof renderizarGlossario === 'function') renderizarGlossario();
     }
     function fecharModalGlossario() {
         document.getElementById('modalGlossario').classList.remove('active');
@@ -108,6 +109,7 @@
         if (ficha && ficha.classList.contains('active') && typeof fecharDetalheAtivo === 'function') fecharDetalheAtivo();
         document.querySelectorAll('.tela-sub.active').forEach(t => fecharTela(t.id));
         const gl = document.getElementById('modalGlossario'); if (gl) gl.classList.remove('active');
+        const rn = document.getElementById('modalRenomear'); if (rn) rn.classList.remove('active');
         mudarAba('carteira');
     }
     document.addEventListener('visibilitychange', () => {
