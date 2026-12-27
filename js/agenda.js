@@ -198,10 +198,10 @@
         const classe = (tipoSel === 'FII' || tipoSel === 'REIT' || tipoSel === 'ETF') ? tipoSel : 'ACAO';
         const ehDividendo = instrumento === 'ACAO' && direcao === 'DIVIDENDO';
         const tipoOpcao = instrumento === 'OPCAO' ? document.getElementById('tipoOpcao').value : 'N/A';
-        const preco = lerNumero(document.getElementById('precoAtivo').value);
+        const preco = lerPreco(document.getElementById('precoAtivo').value);
         const qtd = arredQtd(lerNumero(document.getElementById('qtdAcoes').value));
         const valorBruto = lerNumero(document.getElementById('valorFinanceiro').value);
-        const precoMedioData = (instrumento === 'ACAO' && !ehDividendo) ? lerNumero(document.getElementById('precoMedioData').value) : 0;
+        const precoMedioData = (instrumento === 'ACAO' && !ehDividendo) ? lerPreco(document.getElementById('precoMedioData').value) : 0;
         const dataExercicio = instrumento === 'OPCAO' ? document.getElementById('dataExercicio').value : '';
         const premioFechamentoRaw = instrumento === 'OPCAO' ? document.getElementById('premioFechamento').value : '';
         const premioFechamento = premioFechamentoRaw.trim() !== '' ? lerNumero(premioFechamentoRaw) : null;
@@ -268,7 +268,7 @@
             document.getElementById('dataExercicio').value = item.dataExercicio || '';
             document.getElementById('premioFechamento').value = (item.premioFechamento !== null && item.premioFechamento !== undefined) ? fmtCampoValor(item.premioFechamento) : '';
             atualizarDiasExercicio();
-        } else document.getElementById('precoMedioData').value = fmtCampoValor(item.precoMedioData || 0, 3);
+        } else { const pmv = item.precoMedioData || 0; document.getElementById('precoMedioData').value = (pmv && item.preco && pmv / item.preco >= 100) ? '' : fmtCampoValor(pmv, 3); /* PM absurdo (ex.: 23.500 lido como 23500) volta vazio para redigitar */ }
         document.getElementById('direcao').value = item.direcao;
         document.getElementById('precoAtivo').value = fmtCampoValor(item.preco);
         document.getElementById('qtdAcoes').value = fmtCampoValor(item.qtdOriginal, 0);

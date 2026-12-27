@@ -22,6 +22,14 @@ function lerNumero(str, vazioNaN) {
     return isNaN(v) ? (vazioNaN ? NaN : 0) : (neg ? -v : v);
 }
 
+// Preço (por cota): "23.500" ou "23,500" com um só separador e 3 casas é 23,5 (decimal), não 23500.
+// Em campos de preço ninguém compra 1 cota por 23 mil; o caso comum é digitar o ponto do teclado como decimal.
+function lerPreco(str, vazioNaN) {
+    const t = String(str === null || str === undefined ? '' : str).trim();
+    if (/^\d{1,3}[.,]\d{3}$/.test(t) && Number(t.slice(0, t.search(/[.,]/))) !== 0) return parseFloat(t.replace(',', '.'));
+    return lerNumero(t, vazioNaN);
+}
+
 // Número para mostrar: 1.234,50. casas = nº fixo de decimais (padrão 2).
 function fmtNum(v, casas) {
     v = Number(v);
@@ -42,7 +50,7 @@ function fmtCampoValor(v, min) {
 // Ao sair de um campo .num-fmt reescreve o que foi digitado na forma correta (1.000,00).
 function formatarCampo(el) {
     if (!el || !el.value || !el.value.trim()) return;
-    const v = lerNumero(el.value, true);
+    const v = el.dataset.preco ? lerPreco(el.value, true) : lerNumero(el.value, true);
     if (isNaN(v)) return;
     const min = el.dataset.min !== undefined ? Number(el.dataset.min) : 2;
     const novo = fmtCampoValor(v, min);
