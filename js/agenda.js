@@ -531,27 +531,6 @@
         };
     }
 
-    // ===== DIVIDENDOS RECEBIDOS (informativo) =====
-    // Soma as operações "Dividendo". Com um ativo filtrado: valor na moeda do ativo + rendimento
-    // acumulado sobre o capital alocado. Com "TODOS": total convertido para USD.
-    function atualizarResumoDividendos(filtro, capitalAlocado, moedaAtivo) {
-        const el = document.getElementById('resumoDividendos');
-        if (!el) return;
-        const divs = agenda.filter(op => op.direcao === 'DIVIDENDO' && (filtro === 'TODOS' || op.ticker === filtro));
-        if (!divs.length) { el.style.display = 'none'; return; }
-        let texto;
-        if (filtro === 'TODOS') {
-            const totalUSD = divs.reduce((s, op) => s + converterParaUSD(op.dividendo || 0, op.moeda || 'USD'), 0);
-            texto = `💰 Dividendos recebidos (todos): <b>${formatarMoeda(totalUSD, 'USD')}</b> · ${divs.length} pagamento(s)`;
-        } else {
-            const total = divs.reduce((s, op) => s + (op.dividendo || 0), 0);
-            const rend = capitalAlocado > 0 ? ` · rendimento s/ custo: <b>${fmtNum(total / capitalAlocado * 100)}%</b>` : '';
-            texto = `💰 Dividendos de ${filtro}: <b>${formatarNativo(total, moedaAtivo)}</b> · ${divs.length} pagamento(s)${rend}`;
-        }
-        el.innerHTML = texto;
-        el.style.display = 'block';
-    }
-
     // ===== PROCESSAR AGENDA =====
     function processarAgenda() {
         const filtro = document.getElementById('filtroAtivo').value || 'TODOS';
@@ -635,7 +614,6 @@
             document.getElementById('resumoTotalAcoes').innerText = fmtQtd(total);
             document.getElementById('resumoPM').innerText = "Múltiplos Ativos";
             document.getElementById('resumoPM').style.color = "var(--tx2)";
-            atualizarResumoDividendos('TODOS', 0, 'USD');
         } else {
             const din = dineroPorAtivo[filtro] || 0;
             const acoes = acoesPorAtivo[filtro] || 0;
@@ -650,7 +628,6 @@
             document.getElementById('resumoTotalAcoes').innerText = fmtQtd(acoes);
             document.getElementById('resumoPM').innerText = `${simboloMoeda(moedaAtivo)}${fmtNum(pm, 3)}`;
             document.getElementById('resumoPM').style.color = "var(--pos)";
-            atualizarResumoDividendos(filtro, din, moedaAtivo);
         }
         atualizarPrecoAtivoFiltrado();
     }

@@ -61,19 +61,23 @@
         const rendaFixaEmUSD = taxaEurUsd ? (ultimoCapitalRF * taxaEurUsd) : ultimoCapitalRF;
         const totalUSD = ultimoValorAplicado + rendaFixaEmUSD;
 
-        el.textContent = '$' + fmtNum(totalUSD);
-
         const elEur = document.getElementById('tjValorEUR');
         const elBrl = document.getElementById('tjValorBRL');
         const elTaxa = document.getElementById('tjTaxaInfo');
 
-        elEur.textContent = taxaEurUsd
-            ? '≈ €' + fmtNum(totalUSD / taxaEurUsd)
-            : '≈ €?? (câmbio EUR indisponível agora)';
-
-        elBrl.textContent = taxaUsdBrl
-            ? '≈ R$' + fmtNum(totalUSD * taxaUsdBrl)
-            : '≈ R$?? (câmbio BRL indisponível agora)';
+        // Valor principal na moeda da carteira (Menu → Moeda de exibição); as outras duas vêm em "≈".
+        // Sem câmbio (app acabou de abrir) cai para dólar, como o resto do app.
+        const fmtEm = (m, usd) => m === 'EUR' ? (taxaEurUsd ? '€' + fmtNum(usd / taxaEurUsd) : null)
+            : m === 'BRL' ? (taxaUsdBrl ? 'R$' + fmtNum(usd * taxaUsdBrl) : null)
+            : '$' + fmtNum(usd);
+        const principal = (taxaEurUsd && taxaUsdBrl) ? moedaExibicao : 'USD';
+        el.textContent = fmtEm(principal, totalUSD);
+        const indisp = { EUR: '≈ €?? (câmbio EUR indisponível agora)', BRL: '≈ R$?? (câmbio BRL indisponível agora)', USD: '≈ $??' };
+        [elEur, elBrl].forEach((slot, k) => {
+            const m = ['USD', 'EUR', 'BRL'].filter(x => x !== principal)[k];
+            const v = fmtEm(m, totalUSD);
+            slot.textContent = v ? '≈ ' + v : indisp[m];
+        });
 
         const elCom = document.getElementById('tjComReserva');
         if (elCom) {
