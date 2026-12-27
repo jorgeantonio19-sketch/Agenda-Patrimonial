@@ -559,10 +559,10 @@
             const pmEvo = acoesPorAtivo[t] > 0 ? (dineroPorAtivo[t] / acoesPorAtivo[t]) : 0;
             const passaFiltroAtivo = (filtro === 'TODOS' || t === filtro);
             const passaFiltroTipo = (filtroTipo === 'TODOS')
-                || (filtroTipo === 'ACAO' && op.instrumento === 'ACAO' && classeDoItem(op) === 'ACAO')
-                || (filtroTipo === 'FII' && op.instrumento === 'ACAO' && classeDoItem(op) === 'FII')
-                || (filtroTipo === 'REIT' && op.instrumento === 'ACAO' && classeDoItem(op) === 'REIT')
-                || (filtroTipo === 'ETF' && op.instrumento === 'ACAO' && classeDoItem(op) === 'ETF')
+                || (filtroTipo === 'ACAO' && op.direcao !== 'DIVIDENDO' && op.instrumento === 'ACAO' && classeDoItem(op) === 'ACAO')
+                || (filtroTipo === 'FII' && op.direcao !== 'DIVIDENDO' && op.instrumento === 'ACAO' && classeDoItem(op) === 'FII')
+                || (filtroTipo === 'REIT' && op.direcao !== 'DIVIDENDO' && op.instrumento === 'ACAO' && classeDoItem(op) === 'REIT')
+                || (filtroTipo === 'ETF' && op.direcao !== 'DIVIDENDO' && op.instrumento === 'ACAO' && classeDoItem(op) === 'ETF')
                 || (filtroTipo === 'DIV' && op.direcao === 'DIVIDENDO')
                 || (filtroTipo === 'CALL' && op.instrumento === 'OPCAO' && op.tipoOpcao === 'CALL')
                 || (filtroTipo === 'PUT' && op.instrumento === 'OPCAO' && op.tipoOpcao === 'PUT');

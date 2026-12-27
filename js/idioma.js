@@ -95,6 +95,13 @@ IDIOMA_DICIONARIOS.en = [
     ['Movida para', 'Moved to'], ['Copiada para', 'Copied to'], ['Já existe uma linha igual nessa carteira.', 'An identical row already exists in that portfolio.'],
     ['Mover esta linha para a outra carteira? Ela deixa de aparecer aqui.', 'Move this row to the other portfolio? It will no longer appear here.'],
     // ---- menu
+    ['Conversor de Moedas', 'Currency Converter'], ['Aposentadoria e Renda Passiva', 'Retirement and Passive Income'], ['Conversor, aposentadoria, juros, strike, rolagem, payoff', 'Converter, retirement, interest, strike, roll, payoff'],
+    ['Valor em', 'Amount in'], ['Convertido para', 'Converted to'], ['Ver as 50 moedas de uma vez', 'See all 50 currencies at once'], ['expressão incompleta', 'incomplete expression'],
+    ['Cotações buscadas a cada 60 segundos enquanto esta tela está aberta. A fonte pode atualizar uma vez por dia; é referência, não valor de operação de câmbio.', 'Rates are fetched every 60 seconds while this screen is open. The source may update once a day; this is a reference, not an exchange trade price.'],
+    ['Atualizado às', 'Updated at'], ['Buscando cotações…', 'Fetching rates…'], ['Sem cotações. Verifique a internet.', 'No rates. Check your internet.'],
+    ['RENDA MENSAL QUE QUER', 'DESIRED MONTHLY INCOME'], ['PATRIMÔNIO ATUAL', 'CURRENT WEALTH'], ['TAXA AO ANO (%)', 'RATE PER YEAR (%)'], ['ANOS ATÉ SE APOSENTAR', 'YEARS UNTIL RETIREMENT'],
+    ['Patrimônio necessário', 'Wealth needed'], ['Renda mensal projetada', 'Projected monthly income'], ['Aporte mensal necessário', 'Monthly contribution needed'], ['Com seu aporte atual, chega em', 'With your current contribution, you get there in'],
+    ['Rendimento por mês', 'Yield per month'], ['Editar gráfico pizza', 'Edit pie chart'],
     ['Calculadoras', 'Calculators'], ['Juros, strike, rolagem, payoff', 'Interest, strike, roll, payoff'],
     ['Rendimentos', 'Income'], ['Dividendos recebidos', 'Dividends received'], ['Dicionário', 'Dictionary'], ['Aprenda a investir', 'Learn to invest'],
     ['Dados e Backups', 'Data and Backups'], ['Exportar, importar, imprimir', 'Export, import, print'],

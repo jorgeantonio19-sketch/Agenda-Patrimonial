@@ -58,7 +58,8 @@ function renderizarLayout() {
     c.innerHTML = '<p class="cart-nota" style="margin-top:0">Ligue ou desligue cada balão. <b>Segure um balão e arraste</b> para mudar a ordem. Vale só para esta carteira (' + _escC(carteiraAtiva().nome) + ').</p>'
         + '<div id="layoutLista">' + l.ordem.map(id => linha(BALOES.find(b => b.id === id))).join('') + '</div>'
         + `<div class="lay-topo"><span class="lay-nome">🕒 Horário da bolsa (no topo)</span><button type="button" class="lay-sw${l.tarja ? ' on' : ''}" role="switch" aria-checked="${l.tarja}" aria-label="Horário da bolsa" onclick="layoutAlternarTarja()"><i></i></button></div>`
-        + '<button type="button" class="cart-nova" onclick="abrirEstilos()">🎨 Cores desta carteira (Estilos)</button>'
+        + '<button type="button" class="cart-nova" onclick="abrirPizzaClasses()">🥧 Editar gráfico pizza</button>'
+        + '<button type="button" class="cart-nova" style="margin-top:8px" onclick="abrirEstilos()">🎨 Cores desta carteira (Estilos)</button>'
         + '<button type="button" class="cart-nova" style="border-color:var(--ln);color:var(--tx3);margin-top:8px" onclick="layoutRestaurar()">↺ Restaurar o padrão</button>';
     layoutPrepararArrasto();
 }

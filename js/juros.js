@@ -61,12 +61,12 @@
         const meses = Math.round(jurosPrazoTipo === 'ANO' ? prazo * 12 : prazo);
 
         if (meses < 1 || (capital === 0 && aporte === 0)) {
-            res.textContent = '—'; det.innerHTML = 'Preencha capital (ou aporte), taxa e prazo.';
+            { const rm0 = document.getElementById('jurosRendaMes'); if (rm0) rm0.style.display = 'none'; } res.textContent = '—'; det.innerHTML = 'Preencha capital (ou aporte), taxa e prazo.';
             graf.style.display = 'none'; tab.style.display = 'none'; jurosUltimo = null;
             return;
         }
         if (meses > 1200 || taxa < 0 || taxa > 1000) {
-            res.textContent = '—'; det.innerHTML = 'Valores fora do limite (prazo até 100 anos, taxa de 0 a 1000%).';
+            { const rm1 = document.getElementById('jurosRendaMes'); if (rm1) rm1.style.display = 'none'; } res.textContent = '—'; det.innerHTML = 'Valores fora do limite (prazo até 100 anos, taxa de 0 a 1000%).';
             graf.style.display = 'none'; tab.style.display = 'none'; jurosUltimo = null;
             return;
         }
@@ -77,6 +77,8 @@
         jurosUltimo = r;
 
         res.textContent = jurosFmt(fim.total);
+        const rm = document.getElementById('jurosRendaMes');
+        if (rm) { rm.style.display = 'block'; rm.innerHTML = '<span>💸 Rendimento por mês</span><b>' + jurosFmt(fim.total * r.im) + '</b><small>valor final × ' + jurosPct(r.im * 100, 3) + ' ao mês</small>'; }
         det.innerHTML =
             `<div class="juros-lin"><span>Total investido</span><b>${jurosFmt(fim.investido)}</b></div>` +
             `<div class="juros-lin"><span>Juros ganhos</span><b style="color:var(--pos);">${jurosFmt(juros)}</b></div>` +

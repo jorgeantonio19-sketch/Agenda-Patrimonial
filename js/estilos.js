@@ -174,8 +174,10 @@ function renderizarEstilos() {
     const c = document.getElementById('estilosCorpo'); if (!c) return;
     const sw = (a, id) => `<i id="${id}" class="${id === 'swC0' ? 'sw-main' : ''}" style="background:${a}"></i>`;
     const cu = SKINS.custom, sel = skinAtual === 'custom';
-    const lin = (k, nome) => `<div class="cu-lin"><span>${nome}</span><input type="range" class="hue-sl${customCfg[k].n ? ' neu' : ''}" min="0" max="359" value="${customCfg[k].h}" data-k="${k}" aria-label="${nome}" oninput="customAjustar('${k}',this.value)" onchange="renderizarEstilos()"><button type="button" class="cu-neu${customCfg[k].n ? ' on' : ''}" onclick="customNeutro('${k}')" aria-label="Cor neutra (sem tonalidade)">⚪</button></div>`;
-    const cart = `<div class="skin-op cu${sel ? ' sel' : ''}"><div onclick="escolherSkin('custom')"><b>${cu.nome}${sel ? ' ✓' : ''}</b><small>Arraste cada barra para escolher a tonalidade. ⚪ = sem cor (cinza).</small></div>
+    const _tinta = pv => { const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); try { return _lum(rgb(pv[1])) > .4 ? ['#0f172a', '#334155'] : ['#f8fafc', '#cbd5e1']; } catch (e) { return ['#f8fafc', '#cbd5e1']; } };
+    const estCard = (pv, sel) => { const t = _tinta(pv); return ` style="background:${pv[1]} !important;border-color:${sel ? pv[2] : pv[2] + '88'} !important;color:${t[0]} !important;--tx:${t[0]};--tx2:${t[1]}"`; };
+    const lin = (k, nome) => `<div class="cu-lin"><span>${nome}</span><input type="range" class="hue-sl${customCfg[k].n ? ' neu' : ''}" min="0" max="439" value="${_slVal(customCfg[k])}" data-k="${k}" aria-label="${nome}" oninput="customAjustar('${k}',this.value)" onchange="renderizarEstilos()"><button type="button" class="cu-neu${customCfg[k].n ? ' on' : ''}" onclick="customNeutro('${k}')" aria-label="Cor neutra (sem tonalidade)">⚪</button></div>`;
+    const cart = `<div class="skin-op cu${sel ? ' sel' : ''}"${estCard(cu.prev, sel)}><div onclick="escolherSkin('custom')"><b>${cu.nome}${sel ? ' ✓' : ''}</b><small>Arraste cada barra para escolher a tonalidade. ⚪ = sem cor (cinza).</small></div>
         <span class="skin-sw" style="margin-bottom:10px">${cu.prev.map((x, i) => sw(x, 'swC' + i)).join('')}</span>
         ${lin('bg', 'Fundo')}${lin('card', 'Cartões')}${lin('acc', 'Botões')}${lin('dest', 'Destaque')}
         <div class="cu-modo"><button type="button" class="${customCfg.claro ? '' : 'on'}" onclick="customModo(false)">🌙 Escuro</button><button type="button" class="${customCfg.claro ? 'on' : ''}" onclick="customModo(true)">☀️ Claro</button><button type="button" onclick="customRestaurar()">↺ Padrão</button></div>
@@ -185,10 +187,10 @@ function renderizarEstilos() {
     const sws = a => `<span class="skin-sw">${a.map((c, i) => `<i class="${i === 0 ? 'sw-main' : ''}" style="background:${c}"></i>`).join('')}</span>`;
     const cfgAtual = JSON.stringify(customCfg);
     const minhas = paletasSalvas().map(pl => { const ativa = sel && JSON.stringify(pl.cfg) === cfgAtual;
-        return `<div class="skin-op${ativa ? ' sel' : ''}"><div class="skin-main" onclick="usarPaleta('${pl.id}')"><b>⭐ ${_esc(pl.nome)}${ativa ? ' ✓' : ''}</b><small>Sua paleta salva</small>${sws(_prevCfg(pl.cfg))}</div>${x(`apagarPaleta('${pl.id}')`, 'Apagar paleta')}</div>`; }).join('');
+        return `<div class="skin-op${ativa ? ' sel' : ''}"${estCard(_prevCfg(pl.cfg), ativa)}><div class="skin-main" onclick="usarPaleta('${pl.id}')"><b>⭐ ${_esc(pl.nome)}${ativa ? ' ✓' : ''}</b><small>Sua paleta salva</small>${sws(_prevCfg(pl.cfg))}</div>${x(`apagarPaleta('${pl.id}')`, 'Apagar paleta')}</div>`; }).join('');
     const base = Object.keys(SKINS).filter(id => id !== 'custom' && ocultas.indexOf(id) < 0).map(id => {
         const sk = SKINS[id];
-        return `<div class="skin-op${id === skinAtual ? ' sel' : ''}"><div class="skin-main" onclick="escolherSkin('${id}')"><b>${sk.nome}${id === skinAtual ? ' ✓' : ''}</b><small>${sk.desc}</small>${sws(sk.prev)}</div>${id === 'classico' ? '' : x(`ocultarSkin('${id}')`, 'Apagar estilo')}</div>`;
+        return `<div class="skin-op${id === skinAtual ? ' sel' : ''}"${estCard(sk.prev, id === skinAtual)}><div class="skin-main" onclick="escolherSkin('${id}')"><b>${sk.nome}${id === skinAtual ? ' ✓' : ''}</b><small>${sk.desc}</small>${sws(sk.prev)}</div>${id === 'classico' ? '' : x(`ocultarSkin('${id}')`, 'Apagar estilo')}</div>`;
     }).join('');
     c.innerHTML = cart + '<button type="button" class="cu-salvar" onclick="salvarPaleta()">💾 Salvar a minha paleta atual</button>'
         + (minhas ? '<div class="skin-sec">Minhas paletas</div>' + minhas : '')
@@ -202,7 +204,14 @@ function customAplicar(redesenhar) {
     SKINS.custom.prev.forEach((x, i) => { const e = document.getElementById('swC' + i); if (e) e.style.background = x; });
     if (redesenhar && typeof desenharPizza === 'function') { try { desenharPizza(); } catch (e) {} }
 }
-function customAjustar(k, v) { customCfg[k].h = +v; customCfg[k].n = false; const sl = document.querySelector('.hue-sl[data-k="' + k + '"]'); if (sl) sl.classList.remove('neu'); customAplicar(false); }
+// Barra: 0–39 = preto, 40–399 = todas as cores (matiz 0–359), 400–439 = branco. Preto e branco = "sem cor" (cinza).
+function _slVal(o) { return o.n ? (o.e === 'w' ? 439 : 0) : Math.max(40, Math.min(399, (+o.h || 0) + 40)); }
+function customAjustar(k, v) {
+    v = +v; const o = customCfg[k], sl = document.querySelector('.hue-sl[data-k="' + k + '"]');
+    if (v < 40) { o.n = true; o.e = 'k'; } else if (v >= 400) { o.n = true; o.e = 'w'; } else { o.h = v - 40; o.n = false; delete o.e; }
+    if (sl) sl.classList.toggle('neu', !!o.n);
+    customAplicar(false);
+}
 function customNeutro(k) { customCfg[k].n = !customCfg[k].n; customAplicar(true); renderizarEstilos(); }
 function customFx(on) { customCfg.fx = !!on; customAplicar(true); renderizarEstilos(); }
 function customModo(claro) { customCfg.claro = !!claro; customAplicar(true); renderizarEstilos(); }
