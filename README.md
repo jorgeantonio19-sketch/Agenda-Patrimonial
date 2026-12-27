@@ -677,3 +677,12 @@ que eu identifico o módulo certo a mexer.
 ## v35-9
 - **Total alocado** agora mostra o valor principal na moeda da carteira (Menu → Moeda de exibição); as outras duas moedas ficam nas linhas "≈".
 - Saíram do Histórico a faixa "Dividendos recebidos" (os dividendos continuam em Menu → Rendimentos) e o botão ✏️ Renomear. O Renomear continua disponível pelo aviso de preço na Carteira.
+
+## v35-10
+- Botão da pizza agora está em Editar minha carteira → "🥧 Editar gráfico pizza".
+- Histórico: dividendos só aparecem nos filtros Todos e Dividendos (não em Ações/FII/REIT/ETF).
+- Juros Compostos: novo balão "Rendimento por mês" (valor final × taxa mensal equivalente).
+- Estilos: cada cartão usa as cores da própria paleta; barras de cor vão de preto a branco, com primárias mais largas.
+- Cabeçalho: nome e carteira no mesmo alinhamento.
+- Novas calculadoras: 💱 Conversor de Moedas (calculadora completa, 50 moedas, atualiza a cada 60 s; usa o novo api/cambio.js) e 🏖️ Aposentadoria e Renda Passiva.
+- Ordem de publicação: api/cambio.js → js/ (calculadoras.js novo, agenda, estilos, idioma, juros, layout) → index.html, style.css → sw.js por último.
