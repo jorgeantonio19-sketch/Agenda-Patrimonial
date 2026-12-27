@@ -544,11 +544,11 @@ input[type="range"].hue-sl::-webkit-slider-thumb { -webkit-appearance:none; appe
 html[data-fx] body { background-image: radial-gradient(circle at 12% 8%, rgba(var(--cy-rgb),0.22), transparent 38%), radial-gradient(circle at 92% 38%, rgba(var(--ln2-rgb),0.55), transparent 42%), radial-gradient(ellipse 130% 55% at 50% 0%, var(--g1) 0%, var(--g2) 30%, var(--g3) 55%, var(--bg) 78%); background-attachment: fixed; }
 html[data-fx] .app-frame { backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); border-color: rgba(var(--cy-rgb),0.35); box-shadow: 0 0 30px rgba(var(--cy-rgb),0.16), 0 20px 40px -15px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.10); }
 /* cartões de vidro */
-html[data-fx] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.cat-card,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op) { backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%); }
-html[data-fx] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa,.tabs-nav) { box-shadow: 0 8px 32px rgba(0,0,0,0.35), 0 0 0 1px rgba(var(--cy-rgb),0.10), inset 0 1px 0 rgba(255,255,255,0.10); }
-html[data-fx="dark"] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa) { background-color: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.13); }
+html[data-fx] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.gl-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.cat-card,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op) { backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%); }
+html[data-fx] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.gl-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa,.tabs-nav) { box-shadow: 0 8px 32px rgba(0,0,0,0.35), 0 0 0 1px rgba(var(--cy-rgb),0.10), inset 0 1px 0 rgba(255,255,255,0.10); }
+html[data-fx="dark"] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.gl-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa) { background-color: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.13); }
 html[data-fx="dark"] .tabs-nav { background-color: rgba(255,255,255,0.07); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-html[data-fx="light"] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa) { background-color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.85); box-shadow: 0 8px 28px rgba(15,23,42,0.12), inset 0 1px 0 #fff; }
+html[data-fx="light"] :is(.section-card,.chart-container,.widget,.totais-container,.table-container,.menu-item,.dic-termo,.gl-termo,.sup-bloco,.loja-item,.skin-op,.popup-menu,.glossario-card,.ativo-grade,.ativo-nt,.sim-slider-card,.sim-resultado-box,.bolsa-op,.totais-card,.rf-item,.rf-lucro-card,.moeda-btn,.rend-tot div,.rel-tot div,.rel-svg,.tarja-bolsa) { background-color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.85); box-shadow: 0 8px 28px rgba(15,23,42,0.12), inset 0 1px 0 #fff; }
 html[data-fx="light"] .tabs-nav { background-color: rgba(255,255,255,0.7); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 /* brilho neon nos elementos ativos */
 html[data-fx] :is(.tab-btn.active,.seg3 button.active,.btn-submit,.btn-add-fab,.loja-btn,.ativo-btn,.cu-modo button.on,.juros-alt.active,.ativo-per.ativa) { box-shadow: 0 0 16px rgba(var(--cy-rgb),0.55), inset 0 1px 0 rgba(255,255,255,0.25); }
@@ -685,3 +685,40 @@ header { padding-bottom: 14px; }
 .idioma-op { display:flex; align-items:center; gap:12px; width:100%; padding:14px; margin-bottom:8px; border-radius:12px; border:1px solid var(--ln); background:var(--bg2, rgba(255,255,255,0.04)); color:var(--tx); font-size:15px; cursor:pointer; text-align:left; }
 .idioma-op.on { border-color: var(--cy2); background: rgba(var(--cy-rgb),0.12); }
 .idioma-flag { font-size:24px; } .idioma-op b { flex:1; } .idioma-ck { color: var(--cy2); font-weight:800; }
+
+
+/* ===== v35-7 — Dicionário e Glossário no novo modelo (cartões, categorias em pílulas) ===== */
+.dic-sub { text-align:center; color:var(--tx2); font-size:12.5px; line-height:1.45; margin:0 0 14px; }
+.dic-busca-box { position:relative; margin-bottom:14px; }
+.dic-busca-ic { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:15px; opacity:.7; pointer-events:none; }
+.dic-busca-box .dic-busca { width:100%; margin:0; padding:12px 14px 12px 40px; border-radius:12px; border:2px solid rgba(var(--ln2-rgb),0.9); background:rgba(var(--cd-rgb),0.7); color:var(--tx); font-size:15px; outline:none; box-sizing:border-box; -webkit-appearance:none; appearance:none; }
+.dic-busca-box .dic-busca:focus { border-color:var(--pos); }
+.dic-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-bottom:14px; }
+.dic-chip { background:rgba(var(--cd-rgb),0.7); border:1px solid rgba(var(--ln2-rgb),0.9); color:var(--tx2); padding:6px 13px; border-radius:999px; font-size:12px; cursor:pointer; -webkit-appearance:none; appearance:none; }
+.dic-chip.on { background:var(--pos); color:#0f172a; border-color:var(--pos); font-weight:700; }
+.dic-count { text-align:center; color:var(--tx2); font-size:12.5px; margin:0 0 12px; }
+.dic-gl-btn { width:100%; margin-bottom:12px; text-align:left; display:flex; justify-content:space-between; padding:12px 14px; font-size:13px; border-radius:12px; }
+.dic-termo, .gl-termo { background:rgba(var(--cd-rgb),0.7); border:1px solid rgba(var(--ln2-rgb),0.9); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+.dic-termo .dic-topo, .gl-termo .dic-topo { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
+.dic-termo .dic-t, .gl-termo .dic-t { font-size:17px; font-weight:800; color:var(--gold2); line-height:1.25; }
+.dic-termo .dic-tag, .gl-termo .dic-tag { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--pos); background:rgba(52,211,153,0.15); padding:3px 9px; border-radius:999px; white-space:nowrap; }
+.dic-termo .dic-def, .gl-termo .dic-def { color:var(--tx); font-size:13.5px; line-height:1.55; margin:0 0 4px; }
+.dic-termo .dic-ex, .gl-termo .dic-ex { margin-top:8px; padding:8px 10px; color:#bae6fd; font-size:12px; line-height:1.45; }
+
+
+/* ===== v35-8 — Copiar vários ativos, Renomear ticker, aviso de preço ===== */
+.copiar-todos { width:100%; margin-bottom:8px; padding:9px; border-radius:10px; border:1px dashed rgba(var(--ln2-rgb),0.9); background:transparent; color:var(--cy2); font-size:12.5px; font-weight:700; -webkit-appearance:none; appearance:none; }
+.copiar-ativos { display:flex; flex-direction:column; gap:6px; max-height:34vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.copiar-ativo { display:flex; justify-content:space-between; align-items:center; width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.9); color:var(--tx4); font-size:13px; text-align:left; -webkit-appearance:none; appearance:none; }
+.copiar-ativo b { color:var(--gold2); }
+.copiar-ativo small { color:var(--tx3); font-size:11px; }
+.copiar-ativo.sel { border-color:var(--cy); box-shadow:0 0 0 1px var(--cy) inset; }
+.ren-lnk { margin-left:6px; padding:1px 8px; border-radius:999px; border:1px solid rgba(var(--ln2-rgb),0.9); background:transparent; color:var(--cy2); font-size:10px; font-weight:700; text-transform:none; letter-spacing:0; cursor:pointer; -webkit-appearance:none; appearance:none; }
+.ren-lbl { display:block; color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase; margin:12px 0 4px; }
+.ren-lbl:first-child { margin-top:0; }
+#renomearCorpo select, #renomearCorpo input { width:100%; box-sizing:border-box; }
+.aviso-preco { margin:0 0 12px; }
+.aviso-preco-lin { padding:10px 12px; margin-bottom:8px; border-radius:12px; border:1px solid var(--gold2); background:rgba(245,158,11,0.10); color:var(--tx4); font-size:12px; line-height:1.5; }
+.aviso-preco-lin b { color:var(--gold2); }
+.aviso-preco-bt { display:flex; gap:8px; margin-top:8px; }
+.aviso-preco-bt button { flex:1; padding:8px 6px; border-radius:9px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.9); color:var(--tx2); font-size:12px; font-weight:700; -webkit-appearance:none; appearance:none; }

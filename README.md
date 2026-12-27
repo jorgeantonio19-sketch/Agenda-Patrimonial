@@ -663,3 +663,13 @@ que eu identifico o módulo certo a mexer.
 - **Pizza**: nova classe "Opções (prêmios recebidos)" (desligada por padrão).
 - **Topo**: nome e carteira viram dois botões iguais.
 - Cache do service worker: `agenda-patrimonial-v35-4`.
+
+## v35-5, v35-6 e v35-7
+- v35-5: ativo sem cotação do Yahoo usa o preço da última operação na pizza e no Total alocado (`precoUltimaOperacao`).
+- v35-6: livro "Dinheiro Sem Fronteiras" fixo em Livros e Cursos (`LOJA_FIXOS`, capa na raiz).
+- v35-7: Dicionário e Glossário de Opções no mesmo modelo (busca com lupa, categorias em pílulas, cartão com termo, categoria, definição e exemplo). O glossário agora vem de `GLOSSARIO_OPCOES` em `js/dicionario.js`. Novo aviso de afiliados em Livros e Cursos (com tradução em `js/idioma.js`). Conteúdo todo em português do Brasil.
+
+## v35-8
+- **Renomear ticker** (`js/renomear.js`): no Histórico, botão ✏️ Renomear ao lado de "Ativo". Troca o nome em todas as operações do ativo de uma vez (ex.: JEPQ → JEPQ.L). Avisa se o nome novo já existe (une os dois).
+- **Aviso de preço fora do normal** (`js/totais.js`): se a cotação ficar 60% acima ou 40% abaixo do preço da última operação, aparece um aviso na Carteira com ✏️ Renomear e Ignorar (o "ignorar" fica guardado em `agenda_aviso_ignorados`, vale para todas as carteiras).
+- **Copiar/Mover vários ativos** (`js/copiar.js`): o modal ganhou as abas "Só esta linha" e "Ativos inteiros", com marcação de vários ativos e "Selecionar todos". Vão todas as operações de cada ativo.

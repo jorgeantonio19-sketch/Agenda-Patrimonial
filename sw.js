@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agenda-patrimonial-v35-6';
+const CACHE_NAME = 'agenda-patrimonial-v35-8';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const ASSETS = [
   './js/relatorio.js',
   './js/rentabilidade.js',
   './js/loja.js', './js/carteiras.js',
-    './js/idioma.js', './js/reserva.js', './js/layout.js', './js/copiar.js', './js/numeros.js',
+    './js/idioma.js', './js/reserva.js', './js/layout.js', './js/copiar.js', './js/renomear.js', './js/numeros.js',
   './js/estilos.js', './js/bolsas.js',
   './js/dicionario.js',
   './js/atualizar.js',
