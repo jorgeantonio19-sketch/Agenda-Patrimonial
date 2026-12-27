@@ -719,3 +719,40 @@ header { padding-bottom: 14px; }
 .aviso-preco-lin b { color:var(--gold2); }
 .aviso-preco-bt { display:flex; gap:8px; margin-top:8px; }
 .aviso-preco-bt button { flex:1; padding:8px 6px; border-radius:9px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.9); color:var(--tx2); font-size:12px; font-weight:700; -webkit-appearance:none; appearance:none; }
+
+/* v35-10 — pílulas do cabeçalho no mesmo y */
+.hdr-id .owner-zone { display:flex; align-items:center; line-height:0; }
+.hdr-id .owner-name, .hdr-id .carteira-chip { box-sizing:border-box; height:24px; display:inline-flex; align-items:center; line-height:1; vertical-align:middle; }
+.hdr-id .owner-name { line-height:1; }
+
+/* v35-10 — balão "rendimento por mês" nos Juros Compostos */
+.juros-renda { margin:10px auto 0; max-width:280px; padding:8px 12px; border-radius:14px; border:1px solid var(--ln); background:rgba(var(--cy-rgb),0.10); text-align:center; display:flex; flex-direction:column; gap:2px; }
+.juros-renda span { font-size:11px; font-weight:700; color:var(--tx2); }
+.juros-renda b { font-size:18px; color:var(--pos); }
+.juros-renda small { font-size:10px; color:var(--tx3); }
+
+/* v35-10 — barras de cor: preto → todas as cores (primárias mais largas) → branco */
+input[type="range"].hue-sl { height:20px; background:linear-gradient(to right,#000 0%,#000 3%,#222 6.6%,hsl(0,100%,50%) 9.1%,hsl(12,100%,50%) 11.8%,hsl(30,100%,50%) 15.9%,hsl(60,100%,50%) 22.7%,hsl(108,100%,42%) 33.6%,hsl(132,100%,42%) 39.1%,hsl(180,100%,42%) 50.0%,hsl(228,100%,55%) 60.9%,hsl(252,100%,55%) 66.4%,hsl(285,100%,55%) 73.9%,hsl(320,100%,50%) 81.8%,hsl(347,100%,50%) 88.0%,hsl(359,100%,50%) 90.7%,#bbb 93.2%,#fff 97%,#fff 100%); }
+input[type="range"].hue-sl.neu { background:linear-gradient(to right,#000 0%,#000 3%,#222 6.6%,#bbb 93.2%,#fff 97%,#fff 100%); }
+
+/* v35-10 — Conversor de Moedas */
+.conv-card { margin-bottom:10px; }
+.conv-disp { background:rgba(0,0,0,0.25); border:1px solid var(--ln); border-radius:12px; padding:10px 12px; text-align:right; min-height:62px; }
+.conv-expr { font-size:22px; font-weight:800; color:var(--tx); word-break:break-all; }
+.conv-res { font-size:13px; color:var(--pos); font-weight:700; margin-top:2px; }
+.conv-teclas { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+.conv-teclas .tc { height:46px; border-radius:12px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.9); color:var(--tx); font-size:18px; font-weight:700; }
+.conv-teclas .tc-op { background:rgba(var(--cy-rgb),0.18); color:var(--cy2); }
+.conv-teclas .tc-fn { color:var(--tx2); }
+.conv-lbl { display:block; margin:12px 0 4px; font-size:10px; font-weight:700; text-transform:uppercase; color:var(--tx3); }
+.conv-sel { width:100%; height:38px; border-radius:10px; border:1px solid var(--ln); background:rgba(var(--cd-rgb),0.9); color:var(--tx); font-size:13px; padding:0 8px; }
+.conv-status { margin-top:8px; font-size:11px; color:var(--tx3); text-align:center; }
+.conv-alvo { padding:8px 0; border-bottom:1px solid rgba(var(--ln-rgb),0.6); }
+.conv-alvo:last-child { border-bottom:0; }
+.conv-val { font-size:20px; font-weight:800; color:var(--tx); margin-top:6px; text-align:right; }
+.conv-tx { display:block; text-align:right; font-size:10px; color:var(--tx3); }
+.conv-sum { font-size:12px; font-weight:700; color:var(--tx2); cursor:pointer; }
+.conv-grade { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:8px; }
+.conv-grade div { display:flex; justify-content:space-between; font-size:12px; color:var(--tx2); border-bottom:1px solid rgba(var(--ln-rgb),0.5); padding:3px 0; }
+.conv-grade b { color:var(--tx); }
+.conv-teclas .tc-eq { grid-column:span 4; background:var(--acc); color:#fff; }
