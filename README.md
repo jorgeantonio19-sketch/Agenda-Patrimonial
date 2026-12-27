@@ -696,3 +696,6 @@ que eu identifico o módulo certo a mexer.
 ## v35-13
 - Estilos: pontas das barras agora dão preto puro e branco puro (fundo e cartões; o modo claro/escuro acompanha e o texto se ajusta). Destaque na ponta branca fica branco. Botões continuam em cinza nas pontas (texto branco precisa de contraste). Bolinhas de prévia mostram a cor escolhida na barra.
 - Impressão do Histórico: sem quebrar números no meio; cabe em folha em pé ou deitada.
+
+## v35-14
+- Impressão do Histórico: letra menor para caber em qualquer folha sem quebrar números, colunas numéricas alinhadas à direita e ajuste automático de escala se a tabela ainda passar da largura (js/layout.js).

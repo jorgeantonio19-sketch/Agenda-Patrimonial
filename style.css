@@ -762,9 +762,15 @@ input[type="range"].hue-sl.neu { background:linear-gradient(to right,#000 0%,#00
 @media print {
   html, body, .app-frame { width: 100% !important; max-width: none !important; }
   .app-frame, .app-scroll, #aba-historico, #aba-historico .table-container, #aba-historico .table-wrapper, #zonaTabelaImpressao { overflow: visible !important; width: 100% !important; max-width: none !important; }
-  #aba-historico table, #tabelaReal { min-width: 0 !important; width: 100% !important; table-layout: auto; font-size: 8px !important; }
-  #aba-historico th, #aba-historico td { padding: 4px 2px !important; white-space: nowrap !important; word-break: normal !important; }
+  #aba-historico table, #tabelaReal { min-width: 0 !important; width: 100% !important; table-layout: auto; font-size: 6.5px !important; }
+  #aba-historico th, #aba-historico td { padding: 3px 1px !important; white-space: nowrap !important; word-break: normal !important; }
   #aba-historico td:nth-child(11), #aba-historico th:nth-child(11) { white-space: normal !important; }
-  #aba-historico .badge { padding: 1px 3px !important; font-size: 8px !important; }
+  #aba-historico .badge { padding: 0 2px !important; font-size: 6px !important; border-radius: 4px !important; white-space: nowrap !important; }
   #aba-historico tr { break-inside: avoid; page-break-inside: avoid; }
+}
+
+/* v35-14 — impressão: números alinhados à direita e cabeçalho do mesmo tamanho */
+@media print {
+  #aba-historico th { font-size: 6.5px !important; }
+  #aba-historico :is(td,th):is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8),:nth-child(9),:nth-child(10),:nth-child(12)) { text-align: right !important; padding-right: 4px !important; font-variant-numeric: tabular-nums; }
 }
