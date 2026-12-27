@@ -756,3 +756,13 @@ input[type="range"].hue-sl.neu { background:linear-gradient(to right,#000 0%,#00
 .conv-grade div { display:flex; justify-content:space-between; font-size:12px; color:var(--tx2); border-bottom:1px solid rgba(var(--ln-rgb),0.5); padding:3px 0; }
 .conv-grade b { color:var(--tx); }
 .conv-teclas .tc-eq { grid-column:span 4; background:var(--acc); color:#fff; }
+
+/* v35-12 — impressão do Histórico: a tabela inteira cabe na largura da folha (nada cortado à direita) */
+@page { size: A4 landscape; margin: 8mm; }
+@media print {
+  html, body, .app-frame { width: 100% !important; max-width: none !important; }
+  .app-frame, .app-scroll, #aba-historico, #aba-historico .table-container, #aba-historico .table-wrapper, #zonaTabelaImpressao { overflow: visible !important; width: 100% !important; max-width: none !important; }
+  #aba-historico table, #tabelaReal { min-width: 0 !important; width: 100% !important; table-layout: auto; font-size: 9px !important; }
+  #aba-historico th, #aba-historico td { padding: 4px 3px !important; white-space: normal !important; word-break: break-word; }
+  #aba-historico tr { break-inside: avoid; page-break-inside: avoid; }
+}

@@ -686,3 +686,9 @@ que eu identifico o módulo certo a mexer.
 - Cabeçalho: nome e carteira no mesmo alinhamento.
 - Novas calculadoras: 💱 Conversor de Moedas (calculadora completa, 50 moedas, atualiza a cada 60 s; usa o novo api/cambio.js) e 🏖️ Aposentadoria e Renda Passiva.
 - Ordem de publicação: api/cambio.js → js/ (calculadoras.js novo, agenda, estilos, idioma, juros, layout) → index.html, style.css → sw.js por último.
+
+## v35-11
+- Campos de preço (Preço da cota e PM do ativo na data): "23.500" passa a ser lido como 23,5 (antes virava 23.500). Ao editar, um PM claramente absurdo (100x o preço) volta vazio para redigitar.
+
+## v35-12
+- Impressão do Histórico: a tabela agora cabe na largura da folha (A4 deitado), sem cortar PM REAL, EXPIRA e P&L.
