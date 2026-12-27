@@ -673,3 +673,7 @@ que eu identifico o módulo certo a mexer.
 - **Renomear ticker** (`js/renomear.js`): no Histórico, botão ✏️ Renomear ao lado de "Ativo". Troca o nome em todas as operações do ativo de uma vez (ex.: JEPQ → JEPQ.L). Avisa se o nome novo já existe (une os dois).
 - **Aviso de preço fora do normal** (`js/totais.js`): se a cotação ficar 60% acima ou 40% abaixo do preço da última operação, aparece um aviso na Carteira com ✏️ Renomear e Ignorar (o "ignorar" fica guardado em `agenda_aviso_ignorados`, vale para todas as carteiras).
 - **Copiar/Mover vários ativos** (`js/copiar.js`): o modal ganhou as abas "Só esta linha" e "Ativos inteiros", com marcação de vários ativos e "Selecionar todos". Vão todas as operações de cada ativo.
+
+## v35-9
+- **Total alocado** agora mostra o valor principal na moeda da carteira (Menu → Moeda de exibição); as outras duas moedas ficam nas linhas "≈".
+- Saíram do Histórico a faixa "Dividendos recebidos" (os dividendos continuam em Menu → Rendimentos) e o botão ✏️ Renomear. O Renomear continua disponível pelo aviso de preço na Carteira.

@@ -359,7 +359,6 @@
         .btn-div.active { background-color: #78350f !important; color: #ffffff !important; border-color: var(--gold2) !important; }
         .bull-bear-container { gap: 6px; }
         .btn-animal { min-width: 60px; padding: 6px 8px; }
-        @media print { #resumoDividendos { display: none !important; } }
 
         /* ===== JUROS COMPOSTOS ===== */
         .juros-alterna { display: flex; gap: 4px; margin-top: 4px; }
@@ -430,7 +429,6 @@
 #aba-historico .widget { padding: 6px 4px; }
 #aba-historico .widget.pm-highlight { grid-column: auto; }
 #aba-historico .widget p:last-child { font-size: 12px; }
-#aba-historico #resumoDividendos { margin: 0 0 8px; }
 /* Histórico: filtros/resumo em cima e a tabela ocupa o resto da altura (cabeçalho continua fixo) */
 @supports (height: 1cqh) {
     #aba-historico.active { display: flex; flex-direction: column; height: 100cqh; }
@@ -713,7 +711,6 @@ header { padding-bottom: 14px; }
 .copiar-ativo b { color:var(--gold2); }
 .copiar-ativo small { color:var(--tx3); font-size:11px; }
 .copiar-ativo.sel { border-color:var(--cy); box-shadow:0 0 0 1px var(--cy) inset; }
-.ren-lnk { margin-left:6px; padding:1px 8px; border-radius:999px; border:1px solid rgba(var(--ln2-rgb),0.9); background:transparent; color:var(--cy2); font-size:10px; font-weight:700; text-transform:none; letter-spacing:0; cursor:pointer; -webkit-appearance:none; appearance:none; }
 .ren-lbl { display:block; color:var(--tx2); font-size:11px; font-weight:700; text-transform:uppercase; margin:12px 0 4px; }
 .ren-lbl:first-child { margin-top:0; }
 #renomearCorpo select, #renomearCorpo input { width:100%; box-sizing:border-box; }
