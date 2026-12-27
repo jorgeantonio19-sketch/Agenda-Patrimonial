@@ -692,3 +692,7 @@ que eu identifico o módulo certo a mexer.
 
 ## v35-12
 - Impressão do Histórico: a tabela agora cabe na largura da folha (A4 deitado), sem cortar PM REAL, EXPIRA e P&L.
+
+## v35-13
+- Estilos: pontas das barras agora dão preto puro e branco puro (fundo e cartões; o modo claro/escuro acompanha e o texto se ajusta). Destaque na ponta branca fica branco. Botões continuam em cinza nas pontas (texto branco precisa de contraste). Bolinhas de prévia mostram a cor escolhida na barra.
+- Impressão do Histórico: sem quebrar números no meio; cabe em folha em pé ou deitada.
