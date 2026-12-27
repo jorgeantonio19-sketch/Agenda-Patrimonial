@@ -77,10 +77,13 @@ function _garantir(h, s, l, fundos, min, dir) {
     return c;
 }
 function gerarCustom(cfg) {
-    const claro = !!cfg.claro, S = (o, v) => o.n ? 0 : v, H = o => ((+o.h % 360) + 360) % 360;
-    const bg = claro ? _hsl(H(cfg.bg), S(cfg.bg, 45), 95) : _hsl(H(cfg.bg), S(cfg.bg, 55), 5);
-    const bg2 = claro ? _hsl(H(cfg.bg), S(cfg.bg, 45), 98) : _hsl(H(cfg.bg), S(cfg.bg, 55), 4);
-    const card = claro ? _hsl(H(cfg.card), S(cfg.card, 40), 98) : _hsl(H(cfg.card), S(cfg.card, 40), 12);
+    // Pontas das barras: fundo preto puro (modo escuro) ou branco puro (modo claro); os textos se ajustam sozinhos.
+    const claro = cfg.bg.n && cfg.bg.e === 'w' ? true : (cfg.bg.n && cfg.bg.e === 'k' ? false : !!cfg.claro), S = (o, v) => o.n ? 0 : v, H = o => ((+o.h % 360) + 360) % 360;
+    const bgPuro = cfg.bg.n && (cfg.bg.e === 'k' || cfg.bg.e === 'w');
+    const bg = bgPuro ? (claro ? [255, 255, 255] : [0, 0, 0]) : (claro ? _hsl(H(cfg.bg), S(cfg.bg, 45), 95) : _hsl(H(cfg.bg), S(cfg.bg, 55), 5));
+    const bg2 = bgPuro ? bg : (claro ? _hsl(H(cfg.bg), S(cfg.bg, 45), 98) : _hsl(H(cfg.bg), S(cfg.bg, 55), 4));
+    const cardPuro = cfg.card.n && ((cfg.card.e === 'k' && !claro) || (cfg.card.e === 'w' && claro));
+    const card = cardPuro ? (claro ? [255, 255, 255] : [0, 0, 0]) : (claro ? _hsl(H(cfg.card), S(cfg.card, 40), 98) : _hsl(H(cfg.card), S(cfg.card, 40), 12));
     const ln = claro ? _hsl(H(cfg.card), S(cfg.card, 30), 88) : _hsl(H(cfg.card), S(cfg.card, 35), 19);
     const ln2 = claro ? _hsl(H(cfg.card), S(cfg.card, 30), 80) : _hsl(H(cfg.card), S(cfg.card, 35), 28);
     const g = L => _hex(_hsl(H(cfg.bg), S(cfg.bg, claro ? 50 : 55), L));
@@ -90,8 +93,10 @@ function gerarCustom(cfg) {
     const tx3 = _garantir(H(cfg.bg), S(cfg.bg, 12), claro ? 40 : 64, fundos, 4.5, claro ? -1 : 1);
     const tx4 = _hsl(H(cfg.bg), S(cfg.bg, 15), claro ? 25 : 82), tx5 = _hsl(H(cfg.bg), S(cfg.bg, 15), claro ? 18 : 90);
     const acc = _garantir(H(cfg.acc), S(cfg.acc, 75), 44, [[255, 255, 255]], 4.5, -1);
-    const gold = _garantir(H(cfg.dest), S(cfg.dest, 90), claro ? 40 : 58, fundos, 4.5, d);
-    const gold2 = claro ? gold : _garantir(H(cfg.dest), S(cfg.dest, 90), 68, fundos, 4.5, 1);
+    const destBranco = cfg.dest.n && cfg.dest.e === 'w' && !claro;
+    const gold0 = _garantir(H(cfg.dest), S(cfg.dest, 90), claro ? 40 : 58, fundos, 4.5, d);
+    const gold = destBranco ? [255, 255, 255] : gold0;
+    const gold2 = (claro || destBranco) ? gold : _garantir(H(cfg.dest), S(cfg.dest, 90), 68, fundos, 4.5, 1);
     const info = _garantir(H(cfg.acc), S(cfg.acc, 85), claro ? 36 : 64, fundos, 4.5, d);
     const cy2 = claro ? info : _garantir(H(cfg.acc), S(cfg.acc, 85), 76, fundos, 4.5, 1);
     const rgb = c => c.join(',');
@@ -144,6 +149,9 @@ function _gravarJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); }
 function paletasSalvas() { const a = _lerJson(PALETAS_CHAVE, []); return Array.isArray(a) ? a.filter(p => p && p.id && p.cfg && p.cfg.bg && p.cfg.card && p.cfg.acc && p.cfg.dest) : []; }
 function skinsOcultas() { const a = _lerJson(OCULTAS_CHAVE, []); return Array.isArray(a) ? a.filter(id => id !== 'classico' && SKINS[id] && id !== 'custom') : []; }
 const _esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Cores "vivas" escolhidas nas barras (o que a pessoa vê no controle). Preto/branco/cinza quando a barra está nas pontas.
+function _vivo(o) { return o.n ? (o.e === 'k' ? '#000000' : o.e === 'w' ? '#ffffff' : '#888888') : _hex(_hsl(((+o.h % 360) + 360) % 360, 85, 50)); }
+function _vivoCfg(cfg) { return [_vivo(cfg.bg), _vivo(cfg.card), _vivo(cfg.acc), _vivo(cfg.dest)]; }
 function _prevCfg(cfg) { const v = gerarCustom(cfg); return [v['--bg'], v['--bg3'], v['--acc'], v['--gold']]; }
 function salvarPaleta() {
     const lista = paletasSalvas();
@@ -178,7 +186,7 @@ function renderizarEstilos() {
     const estCard = (pv, sel) => { const t = _tinta(pv); return ` style="background:${pv[1]} !important;border-color:${sel ? pv[2] : pv[2] + '88'} !important;color:${t[0]} !important;--tx:${t[0]};--tx2:${t[1]}"`; };
     const lin = (k, nome) => `<div class="cu-lin"><span>${nome}</span><input type="range" class="hue-sl${customCfg[k].n ? ' neu' : ''}" min="0" max="439" value="${_slVal(customCfg[k])}" data-k="${k}" aria-label="${nome}" oninput="customAjustar('${k}',this.value)" onchange="renderizarEstilos()"><button type="button" class="cu-neu${customCfg[k].n ? ' on' : ''}" onclick="customNeutro('${k}')" aria-label="Cor neutra (sem tonalidade)">⚪</button></div>`;
     const cart = `<div class="skin-op cu${sel ? ' sel' : ''}"${estCard(cu.prev, sel)}><div onclick="escolherSkin('custom')"><b>${cu.nome}${sel ? ' ✓' : ''}</b><small>Arraste cada barra para escolher a tonalidade. ⚪ = sem cor (cinza).</small></div>
-        <span class="skin-sw" style="margin-bottom:10px">${cu.prev.map((x, i) => sw(x, 'swC' + i)).join('')}</span>
+        <span class="skin-sw" style="margin-bottom:10px">${_vivoCfg(customCfg).map((x, i) => sw(x, 'swC' + i)).join('')}</span>
         ${lin('bg', 'Fundo')}${lin('card', 'Cartões')}${lin('acc', 'Botões')}${lin('dest', 'Destaque')}
         <div class="cu-modo"><button type="button" class="${customCfg.claro ? '' : 'on'}" onclick="customModo(false)">🌙 Escuro</button><button type="button" class="${customCfg.claro ? 'on' : ''}" onclick="customModo(true)">☀️ Claro</button><button type="button" onclick="customRestaurar()">↺ Padrão</button></div>
         <div class="cu-modo"><button type="button" class="${customCfg.fx ? 'on' : ''}" onclick="customFx(${!customCfg.fx})">✨ Efeito vidro e neon: ${customCfg.fx ? 'ligado' : 'desligado'}</button></div></div>`;
@@ -187,7 +195,7 @@ function renderizarEstilos() {
     const sws = a => `<span class="skin-sw">${a.map((c, i) => `<i class="${i === 0 ? 'sw-main' : ''}" style="background:${c}"></i>`).join('')}</span>`;
     const cfgAtual = JSON.stringify(customCfg);
     const minhas = paletasSalvas().map(pl => { const ativa = sel && JSON.stringify(pl.cfg) === cfgAtual;
-        return `<div class="skin-op${ativa ? ' sel' : ''}"${estCard(_prevCfg(pl.cfg), ativa)}><div class="skin-main" onclick="usarPaleta('${pl.id}')"><b>⭐ ${_esc(pl.nome)}${ativa ? ' ✓' : ''}</b><small>Sua paleta salva</small>${sws(_prevCfg(pl.cfg))}</div>${x(`apagarPaleta('${pl.id}')`, 'Apagar paleta')}</div>`; }).join('');
+        return `<div class="skin-op${ativa ? ' sel' : ''}"${estCard(_prevCfg(pl.cfg), ativa)}><div class="skin-main" onclick="usarPaleta('${pl.id}')"><b>⭐ ${_esc(pl.nome)}${ativa ? ' ✓' : ''}</b><small>Sua paleta salva</small>${sws(_vivoCfg(pl.cfg))}</div>${x(`apagarPaleta('${pl.id}')`, 'Apagar paleta')}</div>`; }).join('');
     const base = Object.keys(SKINS).filter(id => id !== 'custom' && ocultas.indexOf(id) < 0).map(id => {
         const sk = SKINS[id];
         return `<div class="skin-op${id === skinAtual ? ' sel' : ''}"${estCard(sk.prev, id === skinAtual)}><div class="skin-main" onclick="escolherSkin('${id}')"><b>${sk.nome}${id === skinAtual ? ' ✓' : ''}</b><small>${sk.desc}</small>${sws(sk.prev)}</div>${id === 'classico' ? '' : x(`ocultarSkin('${id}')`, 'Apagar estilo')}</div>`;
@@ -201,7 +209,7 @@ function renderizarEstilos() {
 function customSalvar() { try { localStorage.setItem(CUSTOM_CHAVE, JSON.stringify(customCfg)); localStorage.setItem(SKIN_CHAVE, 'custom'); } catch (e) {} }
 function customAplicar(redesenhar) {
     atualizarSkinCustom(); aplicarSkin('custom'); customSalvar();
-    SKINS.custom.prev.forEach((x, i) => { const e = document.getElementById('swC' + i); if (e) e.style.background = x; });
+    _vivoCfg(customCfg).forEach((x, i) => { const e = document.getElementById('swC' + i); if (e) e.style.background = x; });
     if (redesenhar && typeof desenharPizza === 'function') { try { desenharPizza(); } catch (e) {} }
 }
 // Barra: 0–39 = preto, 40–399 = todas as cores (matiz 0–359), 400–439 = branco. Preto e branco = "sem cor" (cinza).
@@ -214,7 +222,7 @@ function customAjustar(k, v) {
 }
 function customNeutro(k) { customCfg[k].n = !customCfg[k].n; customAplicar(true); renderizarEstilos(); }
 function customFx(on) { customCfg.fx = !!on; customAplicar(true); renderizarEstilos(); }
-function customModo(claro) { customCfg.claro = !!claro; customAplicar(true); renderizarEstilos(); }
+function customModo(claro) { customCfg.claro = !!claro; if (customCfg.bg.n && customCfg.bg.e) customCfg.bg.e = claro ? 'w' : 'k'; customAplicar(true); renderizarEstilos(); }
 function customRestaurar() { customCfg = JSON.parse(JSON.stringify(CUSTOM_PADRAO)); customAplicar(true); renderizarEstilos(); }
 function abrirEstilos() { renderizarEstilos(); abrirTela('telaEstilos'); }
 
