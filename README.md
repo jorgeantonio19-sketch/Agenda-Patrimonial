@@ -699,3 +699,6 @@ que eu identifico o módulo certo a mexer.
 
 ## v35-14
 - Impressão do Histórico: letra menor para caber em qualquer folha sem quebrar números, colunas numéricas alinhadas à direita e ajuste automático de escala se a tabela ainda passar da largura (js/layout.js).
+
+## v35-15
+- Bolsas (tarja): agora 12 — EUA (NYSE/Nasdaq), Xangai, Tóquio, Euronext, Shenzhen, Hong Kong, Toronto, Taiwan, Índia, B3, Londres e Frankfurt. Asiáticas com intervalo de almoço; sufixos Yahoo (.SS .SZ .T .HK .TO .TW .NS/.BO .PA/.AS/.LS…) apontam para a bolsa certa. Horários por tabela, "estim." (feriados locais não considerados, só os principais).
