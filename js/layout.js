@@ -164,10 +164,3 @@ function pizzaClasseAlternar(id) {
     if (typeof desenharPizza === 'function') desenharPizza();
 }
 
-// Impressão: se a tabela do Histórico for mais larga que a folha, reduz só o que for preciso (nada fica cortado nem quebrado).
-window.addEventListener('beforeprint', function () {
-    var t = document.getElementById('tabelaReal'); if (!t) return;
-    t.style.zoom = ''; var w = t.parentElement ? t.parentElement.clientWidth : 0;
-    if (w && t.scrollWidth > w + 1) t.style.zoom = String(Math.max(0.4, (w - 2) / t.scrollWidth));
-});
-window.addEventListener('afterprint', function () { var t = document.getElementById('tabelaReal'); if (t) t.style.zoom = ''; });
