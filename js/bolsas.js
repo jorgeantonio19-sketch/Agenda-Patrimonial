@@ -6,6 +6,14 @@
 // · Frankfurt/Xetra 09:00–17:30 CET (leilão até 17:35).
 const BOLSAS = {
     EUA: { nome: 'EUA', longo: 'EUA (NYSE/Nasdaq)', tz: 'America/New_York', info: '09:30–16:00 hora de Nova Iorque' },
+    SHA: { nome: 'Xangai', longo: 'Xangai (Shanghai SE)', tz: 'Asia/Shanghai', info: '09:30–11:30 e 13:00–15:00, hora de Xangai (intervalo de almoço)', sess: [[570, 690], [780, 900]], fer: [[1, 1]] },
+    TYO: { nome: 'Tóquio', longo: 'Tóquio (Japan Exchange)', tz: 'Asia/Tokyo', info: '09:00–11:30 e 12:30–15:30, hora de Tóquio (intervalo de almoço)', sess: [[540, 690], [750, 930]], fer: [[12, 31], [1, 1], [1, 2], [1, 3]] },
+    EUR: { nome: 'Euronext', longo: 'Euronext (Paris, Amsterdã, Lisboa…)', tz: 'Europe/Paris', info: '09:00–17:30 hora de Paris (08:00–16:30 em Lisboa)', sess: [[540, 1050]], leilao: 5 },
+    SHE: { nome: 'Shenzhen', longo: 'Shenzhen (Shenzhen SE)', tz: 'Asia/Shanghai', info: '09:30–11:30 e 13:00–15:00, hora de Xangai (intervalo de almoço)', sess: [[570, 690], [780, 900]], fer: [[1, 1]] },
+    HKG: { nome: 'Hong Kong', longo: 'Hong Kong (HKEX)', tz: 'Asia/Hong_Kong', info: '09:30–12:00 e 13:00–16:00, hora de Hong Kong (intervalo de almoço)', sess: [[570, 720], [780, 960]], leilao: 10, fer: [[12, 25], [12, 26], [1, 1]] },
+    TOR: { nome: 'Toronto', longo: 'Toronto (TMX)', tz: 'America/Toronto', info: '09:30–16:00 hora de Toronto', sess: [[570, 960]] },
+    TWN: { nome: 'Taiwan', longo: 'Taiwan (TWSE)', tz: 'Asia/Taipei', info: '09:00–13:30 hora de Taipé', sess: [[540, 810]], fer: [[1, 1]] },
+    IND: { nome: 'Índia', longo: 'Índia (BSE/NSE)', tz: 'Asia/Kolkata', info: '09:15–15:30 hora da Índia', sess: [[555, 930]], fer: [[12, 25], [1, 1]] },
     B3:  { nome: 'B3', longo: 'B3 (Brasil)', tz: 'America/Sao_Paulo', info: '10:00–17:55 (16:55 no horário de verão dos EUA), hora de Brasília' },
     LON: { nome: 'Londres', longo: 'Londres (LSE)', tz: 'Europe/London', info: '08:00–16:30 hora de Londres' },
     FRA: { nome: 'Frankfurt', longo: 'Frankfurt (Xetra)', tz: 'Europe/Berlin', info: '09:00–17:30 hora de Frankfurt' }
@@ -24,8 +32,15 @@ function partesNaBolsa(tz, data) {
 function estadoPorHorario(id, data) {
     const b = BOLSAS[id], t = partesNaBolsa(b.tz, data);
     if (t.dow === 0 || t.dow === 6) return 'CLOSED';
-    if ((t.mes === 12 && t.dia === 25) || (t.mes === 1 && t.dia === 1)) return 'CLOSED';
+    const fer = b.fer || [[12, 25], [1, 1]];
+    if (fer.some(f => f[0] === t.mes && f[1] === t.dia)) return 'CLOSED';
     const m = t.min, h = (a, mm) => a * 60 + (mm || 0);
+    if (b.sess) { // bolsas por tabela de sessões (com intervalo de almoço e leilão de fecho)
+        const fim = b.sess[b.sess.length - 1][1];
+        if (b.sess.some(x => m >= x[0] && m < x[1])) return 'REGULAR';
+        if (b.leilao && m >= fim && m < fim + b.leilao) return 'POST';
+        return b.sess.length > 1 && m > b.sess[0][1] && m < b.sess[1][0] ? 'BREAK' : 'CLOSED';
+    }
     if (id === 'EUA') return m >= h(9, 30) && m < h(16) ? 'REGULAR' : m >= h(4) && m < h(9, 30) ? 'PRE' : m >= h(16) && m < h(20) ? 'POST' : 'CLOSED';
     if (id === 'B3') {
         const verao = /DT/.test(partesNaBolsa('America/New_York', data).tzn); // EDT = horário de verão dos EUA
@@ -56,6 +71,14 @@ function bolsaDoTicker(ticker, moeda) {
     if (/\.SA$/.test(t)) return 'B3';
     if (/\.L$/.test(t)) return 'LON';
     if (/\.(DE|F)$/.test(t)) return 'FRA';
+    if (/\.SS$/.test(t)) return 'SHA';
+    if (/\.SZ$/.test(t)) return 'SHE';
+    if (/\.T$/.test(t)) return 'TYO';
+    if (/\.HK$/.test(t)) return 'HKG';
+    if (/\.(TO|V)$/.test(t)) return 'TOR';
+    if (/\.(TW|TWO)$/.test(t)) return 'TWN';
+    if (/\.(BO|NS)$/.test(t)) return 'IND';
+    if (/\.(PA|AS|BR|LS|MI|IR|OL)$/.test(t)) return 'EUR';
     if (t.indexOf('.') === -1 && moeda === 'BRL') return 'B3';
     return 'EUA';
 }
@@ -89,7 +112,7 @@ function duracaoCurta(ms) {
 function textoTarja(id, agora) {
     const b = BOLSAS[id], hor = estadoPorHorario(id, agora), yah = estadoYahooDaBolsa(id);
     const est = yah || hor, estimativa = !yah;
-    const rotulo = { REGULAR: 'Aberta', PRE: 'Pré-mercado', POST: (id === 'EUA' ? 'Pós-mercado' : 'Leilão de fechamento'), CLOSED: 'Encerrada' }[est];
+    const rotulo = { REGULAR: 'Aberta', PRE: 'Pré-mercado', POST: (id === 'EUA' ? 'Pós-mercado' : 'Leilão de fechamento'), CLOSED: 'Encerrada', BREAK: 'Intervalo de almoço' }[est];
     let extra = '';
     if (est === hor) { // contagem só quando coerente com o horário
         const pm = proximaMudanca(id, agora);
@@ -101,12 +124,12 @@ function textoTarja(id, agora) {
             if (est !== 'REGULAR' && pm.para !== 'REGULAR') { for (let t = pm.quando.getTime(); t < agora.getTime() + 8 * 86400000; t += 60000) { if (estadoPorHorario(id, new Date(t)) === 'REGULAR') { alvo = new Date(t); break; } } }
             const msA = alvo - agora;
             if (est === 'REGULAR') extra = 'fecha em ' + duracaoCurta(ms);
-            else if (est === 'POST') extra = 'muda em ' + duracaoCurta(ms);
+            else if (est === 'POST' && est !== 'BREAK') extra = 'muda em ' + duracaoCurta(ms);
             else if (msA < 24 * 3600000) extra = 'pregão abre em ' + duracaoCurta(msA);
             else extra = 'pregão abre ' + dia(alvo);
         }
     }
-    const classe = est === 'REGULAR' ? 'aberta' : est === 'CLOSED' ? 'fechada' : est === 'PRE' ? 'pre' : 'pos';
+    const classe = est === 'REGULAR' ? 'aberta' : est === 'CLOSED' ? 'fechada' : (est === 'PRE' || est === 'BREAK') ? 'pre' : 'pos';
     return { classe, html: `<span class="tb-dot"></span><b>${b.nome}</b><span>${rotulo}${extra ? ' · ' + extra : ''}</span>${estimativa ? '<span class="tb-est">estim.</span>' : ''}` };
 }
 function atualizarTarja() {

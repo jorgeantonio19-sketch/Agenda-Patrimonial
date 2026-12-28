@@ -80,6 +80,9 @@ IDIOMA_DICIONARIOS.en = [
     ['Cores desta carteira (Estilos)', 'Colors of this portfolio (Styles)'], ['Restaurar o padrão', 'Restore default'],
     ['Horário da bolsa', 'Market hours'], ['Voltar à ordem e aos balões padrão desta carteira?', 'Restore the default order and cards of this portfolio?'],
     ['Bolsa da tarja', 'Banner exchange'],
+    ['Xangai (Shanghai SE)', 'Shanghai (SSE)'], ['Tóquio (Japan Exchange)', 'Tokyo (Japan Exchange)'], ['Euronext (Paris, Amsterdã, Lisboa…)', 'Euronext (Paris, Amsterdam, Lisbon…)'], ['Shenzhen (Shenzhen SE)', 'Shenzhen (SZSE)'], ['Toronto (TMX)', 'Toronto (TMX)'], ['Taiwan (TWSE)', 'Taiwan (TWSE)'], ['Índia (BSE/NSE)', 'India (BSE/NSE)'],
+    ['intervalo de almoço', 'lunch break'], ['Intervalo de almoço', 'Lunch break'], ['hora de Xangai', 'Shanghai time'], ['hora de Tóquio', 'Tokyo time'], ['hora de Paris', 'Paris time'], ['em Lisboa', 'in Lisbon'], ['hora de Hong Kong', 'Hong Kong time'], ['hora de Toronto', 'Toronto time'], ['hora de Taipé', 'Taipei time'], ['hora da Índia', 'India time'],
+
     // ---- histórico
     ['Ativo', 'Asset'], ['Tipo', 'Type'], ['Todos', 'All'], ['TODOS', 'ALL'], ['FIIs', 'FIIs'], ['REITs', 'REITs'], ['ETFs', 'ETFs'],
     ['Capital Alocado', 'Capital Allocated'], ['Selecione Ativo', 'Select Asset'], ['Ações Detidas', 'Shares Held'],
