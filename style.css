@@ -774,3 +774,6 @@ input[type="range"].hue-sl.neu { background:linear-gradient(to right,#000 0%,#00
   #aba-historico th { font-size: 6.5px !important; }
   #aba-historico :is(td,th):is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8),:nth-child(9),:nth-child(10),:nth-child(12)) { text-align: right !important; padding-right: 4px !important; font-variant-numeric: tabular-nums; }
 }
+
+/* v35-16 — impressão: cabeçalho da tabela repete em cada página */
+@media print { #aba-historico thead { display: table-header-group; } }

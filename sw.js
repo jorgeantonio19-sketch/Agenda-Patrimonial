@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agenda-patrimonial-v35-15';
+const CACHE_NAME = 'agenda-patrimonial-v35-16';
 const ASSETS = [
   './',
   './index.html',

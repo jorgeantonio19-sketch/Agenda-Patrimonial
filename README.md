@@ -702,3 +702,6 @@ que eu identifico o módulo certo a mexer.
 
 ## v35-15
 - Bolsas (tarja): agora 12 — EUA (NYSE/Nasdaq), Xangai, Tóquio, Euronext, Shenzhen, Hong Kong, Toronto, Taiwan, Índia, B3, Londres e Frankfurt. Asiáticas com intervalo de almoço; sufixos Yahoo (.SS .SZ .T .HK .TO .TW .NS/.BO .PA/.AS/.LS…) apontam para a bolsa certa. Horários por tabela, "estim." (feriados locais não considerados, só os principais).
+
+## v35-16
+- Impressão do Histórico: removido o ajuste automático de escala (js/layout.js), que encolhia demais a tabela no iPhone; cabeçalho da tabela repete em cada página.
